@@ -126,10 +126,13 @@ let revisando=false;$('b-pend').onclick=async()=>{if(revisando){revisando=false;
   const L=vivas().filter(d=>!d.lista);revisando=true;let luz=null;try{luz=await navigator.wakeLock?.request('screen')}catch(e){}
   for(let i=0;i<L.length&&revisando;i++){$('b-pend').textContent=`Revisando ${i+1} de ${L.length}. Toca para parar`;await analiza(L[i].id)}
   revisando=false;luz?.release();pinta()};
-$('b-add').onclick=()=>{$('d-err').textContent='';$('d-add').showModal()};$('d-no').onclick=()=>$('d-add').close();$('d-file').onclick=()=>$('d-inp').click();
+/* plan B sin conexión directa: chess.com da el mes en un archivo PGN que se abre aquí */
+function enlaceMes(){const u=(aj().usuario||'').trim().toLowerCase(),h=new Date();$('d-mes').hidden=!u;if(u)$('d-mes').querySelector('a').href=`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/${h.getFullYear()}/${String(h.getMonth()+1).padStart(2,'0')}/pgn`}
+const cuando=h=>{const t=Date.parse(`${(h.UTCDate||'').replace(/\./g,'-')}T${h.UTCTime||''}Z`);return t>0?t:0};
+$('b-add').onclick=()=>{enlaceMes();$('d-err').textContent='';$('d-add').showModal()};$('d-no').onclick=()=>$('d-add').close();$('d-file').onclick=()=>$('d-inp').click();
 $('d-inp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)mete(await f.text())};$('d-ok').onclick=()=>mete($('d-pgn').value);
 function mete(t){const v=leeVarias(t);if(!v.length){$('d-err').textContent='No encuentro jugadas en ese texto. Tiene que llevar algo como «1. e4 e5 2. Nf3».';return}
-  const r=v.map((x,i)=>nueva(x.p,{orden:-i}));$('d-pgn').value='';$('d-add').close();
+  const r=v.map((x,i)=>nueva(x.p,{orden:-i,alta:v.length>1&&cuando(x.p.h)}));$('d-pgn').value='';$('d-add').close();
   if(v.length===1){if(v[0].p.resto)aviso('Había una jugada que no se entiende; la leo hasta ahí.');abre(r[0].id)}else{const n=r.filter(x=>!x.rep).length;aviso(`${n} partidas añadidas${n<v.length?`, ${v.length-n} ya estaban`:''}`);ve('partidas')}}
 $('b-aj').onclick=()=>{$('a-usu').value=aj().usuario||'';pintaNot();$('a-est').textContent=`Tus datos: ${sinc}. Motor: ${estMotor()}`;$('a-cla').value=clave_();pintaRit();$('d-aj').showModal()};
 const pintaNot=()=>document.querySelectorAll('#a-not button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===NOTA));
@@ -432,7 +435,7 @@ async function pideCC(p){
     if(b!=='cc/'){if(r.status===404)throw new Error('nousu');if(r.status===429)throw new Error('muchas')}
     if(r.ok&&/json/.test(r.headers.get('content-type')||''))return r.json()}
   throw new Error('red')}
-const FALLOCC={nousu:'chess.com no encuentra ese usuario.',muchas:'chess.com pide esperar un poco. Prueba en un minuto.',red:'No he podido conectar con chess.com.'};
+const FALLOCC={nousu:'chess.com no encuentra ese usuario.',muchas:'chess.com pide esperar un poco. Prueba en un minuto.',red:'No he podido conectar con chess.com. En Añadir puedes descargar el mes en un archivo.'};
 /* a: lo ha pedido la persona. todo: el historial completo; si no, desde el último mes traído (o los 3 últimos la primera vez) */
 async function traeCC(a,todo){
   const u=(aj().usuario||'').trim().toLowerCase();if(!SOLO)return;if(trayendo){if(a)paraCC=true;return}if(!u){if(a)$('b-aj').click();return}
