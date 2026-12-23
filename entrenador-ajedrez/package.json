@@ -1,0 +1,9 @@
+{
+  "name": "entrenador-ajedrez",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild fuente/claude.mjs --bundle --format=esm --minify --target=es2022 --legal-comments=eof --outfile=claude.js"
+  },
+  "devDependencies": { "@anthropic-ai/sdk": "1.25.0", "esbuild": "^0.25.0" }
+}
