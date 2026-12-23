@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+// La web de la carpeta de arriba viaja dentro del APK.
+def web = tasks.register('copiaWeb', Sync) {
+    from('../..') { include '*.js', '*.css', '*.txt', '*.html', '*.woff2', 'icons/*'; exclude 'sw.js' }
+    into layout.buildDirectory.dir('web/www')
+}
+def firma = new Properties()
+def f = rootProject.file('firma/firma.properties')
+if (f.exists()) f.withInputStream { firma.load(it) }
+
+android {
+    namespace 'es.ajedrez.entrenador'
+    compileSdk 34
+    defaultConfig { applicationId 'es.ajedrez.entrenador'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+    sourceSets { main { assets.srcDir layout.buildDirectory.dir('web') } }
+    signingConfigs { propia { if (f.exists()) { storeFile rootProject.file('firma/ajedrez.p12'); storePassword firma.clave; keyAlias 'ajedrez'; keyPassword firma.clave } } }
+    buildTypes { release { signingConfig f.exists() ? signingConfigs.propia : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+tasks.named('preBuild') { dependsOn web }

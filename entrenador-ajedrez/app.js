@@ -5,7 +5,7 @@ const aviso=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(av
 const rico=t=>esc(t).split(/\n{2,}/).map(p=>/^\s*[-*•] /.test(p)?'<ul>'+p.split('\n').map(l=>'<li>'+l.replace(/^\s*[-*•] /,'')+'</li>').join('')+'</ul>':'<p>'+p.replace(/^#+ /gm,'').replace(/\n/g,'<br>')+'</p>').join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 
 /* ---------- datos: primero en el navegador, luego sincronizados con la base del artifact ---------- */
-const SOLO=!window.claude;
+const SOLO=!window.claude,NATIVA=window.Nativo||null; // Nativo: puente de la app Android (android/)
 const D={partidas:{},cartas:{},ajustes:{},lineas:{}},cola=new Map();let db=null,sinc='solo en este dispositivo',vacia=false;
 for(const k in D)try{D[k]=JSON.parse(localStorage.getItem('aj2-'+k)||'{}')}catch(e){}
 const local=k=>{try{localStorage.setItem('aj2-'+k,JSON.stringify(D[k]))}catch(e){}};
@@ -123,9 +123,9 @@ function pinta(){
 $('lista').onclick=e=>{const b=e.target.closest('.par');if(b)abre(b.dataset.id)};
 $('hoy-b').onclick=()=>{if(SOLO&&!vivas().length)return traeCC(true);if(toca().length)return entrena(toca().slice(0,12));const L=vivas(),p=L.find(d=>!d.lista);!L.length?$('d-add').showModal():p?abre(p.id):ve('jugar')};
 let revisando=false;$('b-pend').onclick=async()=>{if(revisando){revisando=false;$('b-pend').textContent='Parando…';return}
-  const L=vivas().filter(d=>!d.lista);revisando=true;let luz=null;try{luz=await navigator.wakeLock?.request('screen')}catch(e){}
+  const L=vivas().filter(d=>!d.lista);revisando=true;let luz=null;NATIVA?.despierta(true);try{luz=await navigator.wakeLock?.request('screen')}catch(e){}
   for(let i=0;i<L.length&&revisando;i++){$('b-pend').textContent=`Revisando ${i+1} de ${L.length}. Toca para parar`;await analiza(L[i].id)}
-  revisando=false;luz?.release();pinta()};
+  revisando=false;luz?.release();NATIVA?.despierta(false);pinta()};
 /* plan B sin conexión directa: chess.com da el mes en un archivo PGN que se abre aquí */
 function enlaceMes(){const u=(aj().usuario||'').trim().toLowerCase(),h=new Date();$('d-mes').hidden=!u;if(u)$('d-mes').querySelector('a').href=`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/${h.getFullYear()}/${String(h.getMonth()+1).padStart(2,'0')}/pgn`}
 const cuando=h=>{const t=Date.parse(`${(h.UTCDate||'').replace(/\./g,'-')}T${h.UTCTime||''}Z`);return t>0?t:0};
@@ -431,13 +431,13 @@ async function repasaLib(){if(!LIB)return;for(const d of vivas())if(d.lv!==2){co
 /* ---------- chess.com (solo en la app instalada: el visor de Claude no deja conectar) ---------- */
 let trayendo=false,paraCC=false;
 async function pideCC(p){
-  for(const b of ['https://api.chess.com/pub/player/','cc/']){let r;try{r=await fetch(b+p,{cache:'no-cache'})}catch(e){continue}
-    if(b!=='cc/'){if(r.status===404)throw new Error('nousu');if(r.status===429)throw new Error('muchas')}
+  for(const b of NATIVA?['cc/','https://api.chess.com/pub/player/']:['https://api.chess.com/pub/player/','cc/']){let r;try{r=await fetch(b+p,{cache:'no-cache'})}catch(e){continue}
+    if(NATIVA||b!=='cc/'){if(r.status===404)throw new Error('nousu');if(r.status===429)throw new Error('muchas')}
     if(r.ok&&/json/.test(r.headers.get('content-type')||''))return r.json()}
   throw new Error('red')}
 const FALLOCC={nousu:'chess.com no encuentra ese usuario.',muchas:'chess.com pide esperar un poco. Prueba en un minuto.',red:'No he podido conectar con chess.com. En Añadir puedes descargar el mes en un archivo.'};
 /* a: lo ha pedido la persona. todo: el historial completo; si no, desde el último mes traído (o los 3 últimos la primera vez) */
-async function traeCC(a,todo){
+async function traeCC(a,todo,rapido){
   const u=(aj().usuario||'').trim().toLowerCase();if(!SOLO)return;if(trayendo){if(a)paraCC=true;return}if(!u){if(a)$('b-aj').click();return}
   trayendo=true;paraCC=false;const bot=t=>$('b-cc').textContent=t;bot('Buscando…');let n=0;const ids=[];
   try{
@@ -455,7 +455,7 @@ async function traeCC(a,todo){
     if(n)aviso(n===1?'1 partida nueva de chess.com':`${n} partidas nuevas de chess.com`);else if(a)aviso('No hay partidas nuevas.');
   }catch(e){if(a)aviso(FALLOCC[e.message]||FALLOCC.red)}
   trayendo=false;bot('Traer de chess.com');pinta();
-  for(const id of ids.sort((a,b)=>D.partidas[b].alta-D.partidas[a].alta).slice(0,5))await analiza(id);
+  if(!rapido)for(const id of ids.sort((a,b)=>D.partidas[b].alta-D.partidas[a].alta).slice(0,5))await analiza(id);
 }
 $('b-cc').hidden=!SOLO;$('b-cc').onclick=()=>traeCC(true);
 document.querySelectorAll('[data-solo]').forEach(x=>x.hidden=!SOLO);document.querySelectorAll('[data-visor]').forEach(x=>x.hidden=SOLO);
@@ -466,7 +466,7 @@ if(SOLO){document.addEventListener('visibilitychange',()=>document.visibilitySta
 
 /* ---------- copia de seguridad: también sirve para pasar los datos del artifact a la app ---------- */
 $('a-sal').onclick=async()=>{const h=new Date(),n=`ajedrez-${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.json`,b=new Blob([JSON.stringify({ajedrez:1,...D})],{type:'application/json'});
-  try{if(SOLO){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+  try{if(NATIVA)NATIVA.guarda(n,await b.text());else if(SOLO){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
     else{const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:b})}}catch(e){if(e?.code!=='cancelled')aviso('No he podido guardar la copia.')}};
 $('a-ent').onclick=()=>$('a-inp').click();
 $('a-inp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -491,12 +491,23 @@ let pideP=false;$('p-pide').onclick=async()=>{if(pideP)return;pideP=true;const b
 Partidas revisadas: ${s.L.length}. Precisión por partida: ${s.pre.join(', ')}. Errores por tema: ${JSON.stringify(s.tem)}. Por fase: ${JSON.stringify(s.fas)}. Aperturas: ${s.L.slice(-10).map(d=>d.ape).join('; ')}. Ejemplos: ${JSON.stringify(C.map(c=>[c.tema,c.texto]))}`,{cache:false,onText:({text})=>{$('p-plan').innerHTML=rico(text)}});ponAj({plan:r.text})}
   catch(e){$('p-plan').textContent=fallo(e)}pideP=false;b.disabled=false;pintaPro()};
 
+/* ---------- app Android: botón atrás y lo que se comparte desde la app de chess.com (PGN o enlace) ---------- */
+let lista_=false;
+window.atrasApp=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(FULL.includes(vista)){history.back();return true}if(vista!=='partidas'){ve('partidas');return true}return false};
+function recogeCompartido(){
+  const t=NATIVA?.compartido();if(!t)return false;
+  const id=/chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?game\/(?:(?:live|daily|rapid|blitz|bullet)\/)?(\d+)/.exec(t)?.[1],mia=()=>vivas().find(d=>d.url&&d.url.split('/').pop()===id);
+  if(!id||/\n\s*1\.\s*\S/.test(t)){enlaceMes();$('d-err').textContent='';$('d-pgn').value=t;$('d-add').showModal();mete(t);return true}
+  (async()=>{if(!mia()){aviso('Buscando esa partida en chess.com…');await traeCC(true,false,true)}const d=mia();d?abre(d.id):aviso('No encuentro esa partida entre las tuyas de estos meses.')})();return true;
+}
+window.alCompartir=()=>{if(lista_)recogeCompartido()};
+
 /* ---------- arranque ---------- */
 const estMotor=()=>Motor.estado==='listo'?(Motor.kind==='rapido'?`Stockfish 18 listo${Motor.workers.length>1?`, ${Motor.workers.length} hilos`:''}`:'Stockfish 18 en modo lento'):Motor.estado==='error'?'no arranca: '+Motor.error:Motor.kind==='pagina'?'cargando la versión lenta…':`cargando ${Motor.pct} %`;
 Motor.onestado=()=>{$('mot').textContent=cap(estMotor().replace(/^cargando/,'Cargando el motor,'));if(R&&!G_(R.id).d.lista)pintaRev(true)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:$('d-pgn').value,dlg:$('d-add').open,rev:R&&{id:R.id,ply:R.ply}}));
 const vuelve=d=>{if(d?.pgn){$('d-pgn').value=d.pgn;if(d.dlg)$('d-add').showModal()}if(d?.rev&&D.partidas[d.rev.id]&&!D.partidas[d.rev.id].borrada)abre(d.rev.id,d.rev.ply)};
 Motor.arranca();
-(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();traeCC()})();
-if(SOLO&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;if(!recogeCompartido())traeCC()})();
+if(SOLO&&!NATIVA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

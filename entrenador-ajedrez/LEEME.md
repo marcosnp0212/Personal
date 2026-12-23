@@ -1,12 +1,24 @@
 # Entrenador de ajedrez, app para el móvil
 
-App web instalable (iPhone y Android). Trae tus partidas de chess.com con su API pública, las revisa con Stockfish 18 en el propio móvil y convierte tus errores en ejercicios. Funciona sin conexión una vez abierta.
+App Android nativa (carpeta `android/`) y web instalable. Trae tus partidas de chess.com con su API pública, las revisa con Stockfish 18 en el propio móvil y convierte tus errores en ejercicios. Funciona sin conexión una vez abierta.
 
-## Publicarla
+## App Android
+
+`android/` mete esta web en un APK. Las partidas las pide Android, así que no hace falta publicar nada. También acepta lo que compartas desde la app de chess.com.
+
+Para compilar hacen falta JDK 17 o posterior, Gradle 8.13 o posterior y el SDK de Android (plataforma 34):
+
+    cd android && gradle assembleRelease
+
+La firma va en `android/firma/`, que no se sube al repositorio. Hay que conservarla: Android solo actualiza la app si el APK nuevo lleva la misma firma. Sube `versionCode` en `app/build.gradle` en cada versión.
+
+## Versión web
+
+### Publicarla
 
 Tiene que servirse por HTTPS. Con GitHub Pages: Settings → Pages → Deploy from a branch → elige la rama y `/ (root)`. Queda en `https://<usuario>.github.io/<repositorio>/entrenador-ajedrez/`.
 
-## Instalarla
+### Instalarla
 
 - iPhone: ábrela en Safari → Compartir → Añadir a pantalla de inicio. Hazlo antes de poner tus datos: la app instalada guarda los suyos aparte de Safari.
 - Android: ábrela en Chrome → menú → Instalar aplicación.
@@ -21,4 +33,4 @@ No hay que compilar nada salvo `claude.js`, que sale de `fuente/claude.mjs` con 
 
 ## Licencias
 
-Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)), piezas de Colin M.L. Burnett (GPLv2+), chess.js (BSD), libro de aperturas de lichess-org/chess-openings (CC0), SDK de Anthropic (MIT).
+Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)), piezas de Colin M.L. Burnett (GPLv2+), chess.js (BSD), libro de aperturas de lichess-org/chess-openings (CC0), SDK de Anthropic (MIT), tipografía Onest (OFL).
