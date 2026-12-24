@@ -76,7 +76,7 @@ self.addEventListener('error',e=>postMessage('__err '+e.message));
     }
   }
   function res(c){
-    const s=c.fen.split(' ')[1]==='w'?1:-1,f=i=>({cp:i.t==='cp'?i.v*s:null,mate:i.t==='mate'?i.v*s:null,best:i.pv[0],pv:i.pv.slice(0,10),depth:i.d});
+    const s=c.fen.split(' ')[1]==='w'?1:-1,f=i=>({cp:i.t==='cp'?i.v*s:null,mate:i.t==='mate'?i.v*s:null,best:i.pv[0],pv:i.pv.slice(0,14),depth:i.d});
     const ls=c.inf.filter(Boolean).map(f);
     return {...(ls[0]||{cp:0,mate:null,best:c.best,pv:c.best?[c.best]:[],depth:0}),lineas:ls};
   }

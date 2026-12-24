@@ -36,3 +36,7 @@ No hay que compilar nada salvo `claude.js`, que sale de `fuente/claude.mjs` con 
 ## Licencias
 
 Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)), piezas de Colin M.L. Burnett (GPLv2+), chess.js (BSD), libro de aperturas de lichess-org/chess-openings (CC0), SDK de Anthropic (MIT), tipografía Onest (OFL).
+
+## Explicaciones
+
+`explica.js` convierte el análisis en palabras. Regla: solo se afirma lo que se puede comprobar con las reglas del juego o con la línea de Stockfish; si no hay nada demostrable, se enseña la idea del motor. Si cambian los textos, sube `VEX` en `app.js` y las partidas ya revisadas se vuelven a explicar al abrirlas.

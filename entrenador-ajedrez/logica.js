@@ -19,89 +19,8 @@ function evTxt(ev){if(!ev)return '…';if(ev.term!=null)return ev.term===50?'tab
 function juega(fen,pv,n=8){const c=new Chess(fen),o=[];for(const u of (pv||[]).slice(0,n)){const m=c.move(uci(u));if(!m)break;o.push({...m,fen:c.fen()})}return o}
 function numera(fen,ms){const p=fen.split(' ');let n=+p[5],w=p[1]==='w',s='';ms.forEach((m,i)=>{const t=san(m.san||m);if(w)s+=n+'.'+t+' ';else{s+=(i?'':n+'…')+t+' ';n++}w=!w});return s.trim()}
 function mater(fen){let s=0;for(const ch of fen.split(' ')[0]){const v=VAL[ch.toLowerCase()];if(v)s+=ch<'a'?v:-v}return s}
-/* Saldo de material de una línea para un bando, contado solo en posiciones tranquilas (la siguiente jugada no captura) */
-function saldo(fen,pv,c,n=8){const s=c==='w'?1:-1,m0=mater(fen),ls=juega(fen,pv,n);let r=0;ls.forEach((m,i)=>{if(!ls[i+1]||!ls[i+1].captured)r=(mater(m.fen)-m0)*s});return r}
-const legales=f=>{try{return new Chess(f).moves({verbose:true})}catch(e){return []}};
-const atacan=(fen,sq,porColor)=>legales(turno(fen)===porColor?fen:flipT(fen)).filter(m=>m.to===sq&&m.captured);
-
-/* piezas del rival que quedan atacadas de verdad por la pieza que acaba de llegar a `sq` */
-function doble(fenTras,sq){
-  const c=new Chess(fenTras),yo=turno(fenTras)==='w'?'b':'w',p=c.get(sq);if(!p)return [];
-  const f=flipT(fenTras),r=[];
-  if(c.in_check())r.push({t:'k'});
-  for(const m of legales(f))if(m.from===sq&&m.captured){
-    const d=new Chess(f);d.move(m);const def=d.moves({verbose:true}).some(x=>x.to===m.to);
-    if(VAL[m.captured]>VAL[p.type]||(!def&&VAL[m.captured]>=3))r.push({t:m.captured,sq:m.to});
-  }
-  return r;
-}
-const lista=(a,pos)=>a.map(x=>pos(x.t)+' '+NOM[x.t]+(x.sq?' de '+x.sq:'')).join(' y ');
-
-/* Por qué falla una jugada. d={fen,mv,a,b,mia}: posición previa, jugada verbose, evaluación antes y después */
-function motivo({fen,mv,a,b,mia=true}){
-  const c=mv.color,s=c==='w'?1:-1,fT=mv.fen,mejor=juega(fen,a.pv,8),resp=b&&b.pv&&b.term==null?juega(fT,b.pv,8):[];
-  const B=mejor[0],R=resp[0],nB=B?san(B.san):'',nR=R?san(R.san):'';
-  const tu=()=>mia?'tu':'su',su=()=>mia?'su':'tu';
-  const o=(tema,texto,pista)=>({tema,texto,pista});
-  if(a.mate!=null&&a.mate*s>0&&!(b.mate!=null&&b.mate*s>0)&&b.term==null)
-    return o('Mate que no viste',`${mia?'Tenías':'Tu rival tenía'} mate en ${Math.abs(a.mate)}, empezando por ${nB}.`,'Hay mate. Mira primero todos los jaques.');
-  if((b.mate!=null&&b.mate*s<0)&&!(a.mate!=null&&a.mate*s<0))
-    return o('Mate permitido',`${mia?'Permite que el rival dé':'Te deja dar'} mate en ${Math.abs(b.mate)} con ${nR}. Había que jugar ${nB}.`,'Tu rey está en peligro. Busca cómo protegerlo.');
-  const cobrado=mv.captured?VAL[mv.captured]:0;
-  const pierde=R?saldo(fT,b.pv,c)+cobrado:0,gana=B?saldo(fen,a.pv,c):0;
-  const extra=()=>{if(!B)return '';if(B.captured&&gana>=1)return ` Mejor era ${nB}, que captura ${el_(B.captured)} de ${B.to}.`;return ` Mejor era ${nB}.`};
-  const pistaDef='Antes de mover, mira qué piezas tuyas están atacadas.';
-  if(R&&pierde<=-2){
-    if(R.captured){
-      const recupera=legales(R.fen).some(x=>x.to===R.to),q=tu()+' '+NOM[R.captured]+' de '+R.to,movida=R.to===mv.to;
-      const ya=!movida&&atacan(fen,R.to,c==='w'?'b':'w').length>0;
-      const ini=movida?`Lleva${mia?'s':''} ${el_(R.captured)} a ${R.to}, donde ${mia?'el rival lo gana':'puedes ganarlo'} con ${nR}.`.replace(/ lo gana/,FEM[R.captured]?' la gana':' lo gana').replace(/ganarlo/,FEM[R.captured]?'ganarla':'ganarlo')
-        :ya?`${mia?'Tu':'Su'} ${NOM[R.captured]} de ${R.to} ya estaba atacad${FEM[R.captured]?'a':'o'} y ${mia?'no lo resuelves':'no lo resuelve'}: ${mia?'el rival juega':'puedes jugar'} ${nR}.`
-        :`Deja${mia?'s':''} ${q} al alcance de ${nR}.`;
-      return o(recupera?'Cambio malo':'Pieza sin defensa',ini+extra(),B&&B.captured?'Hay una captura buena. Compara todas las que tienes.':pistaDef);
-    }
-    const d=doble(R.fen,R.to);
-    if(d.length>1)return o('Ataque doble',`Permite ${nR}, que ataca a la vez ${lista(d,tu)}.`+extra(),'Mira qué casillas puede usar el rival para atacar dos cosas a la vez.');
-    return o('Material en pocas jugadas',`${mia?'El rival gana':'Ganas'} material con ${numera(fT,resp.slice(0,5))}.`+extra(),B&&B.captured?'Hay una captura buena. Compara todas las que tienes.':'Piensa en la respuesta más incómoda del rival.');
-  }
-  const captura=()=>{const lib=!legales(B.fen).some(x=>x.to===B.to),d=doble(B.fen,B.to);
-    return o(d.length>1?'Ataque doble':'Captura que no viste',`${mia?'Podías':'Tu rival podía'} capturar ${el_(B.captured)} de ${B.to} con ${nB}${d.length?`, que además ataca ${lista(d,su)}`:lib?', y nadie podía recapturar':''}.`,'Hay una captura buena. Compara todas las que tienes.')};
-  if(B&&gana>=1&&gana-pierde>=1){
-    if(B.captured)return captura();
-    const d=doble(B.fen,B.to);
-    if(d.length>1)return o('Ataque doble',`${nB} atacaba a la vez ${lista(d,su)}.`,`Busca una jugada que ataque dos piezas a la vez.`);
-    return o('Material en pocas jugadas',`Con ${numera(fen,mejor.slice(0,5))} ${mia?'ganabas':'ganaba'} material.`,'Busca la jugada más forzada: jaques, capturas y amenazas.');
-  }
-  if(B&&B.captured&&(gana>=1||!legales(B.fen).some(x=>x.to===B.to)))return captura();
-  const pq=B?porque(fen,a):'';
-  return o('Posición',`No pierde material enseguida, pero la posición empeora (de ${evTxt(a)} a ${evTxt(b)}). Mejor era ${nB}${pq?': '+pq:''}.`,'No hay táctica directa. Busca la jugada que más mejora tus piezas o tu rey.');
-}
-/* Qué consigue la mejor jugada, en una frase corta */
-function porque(fen,ev){
-  const ls=juega(fen,ev.pv,8),B=ls[0];if(!B)return '';const c=B.color,riv=c==='w'?'b':'w';
-  if(B.san.includes('#'))return 'es mate';
-  if(ev.mate!=null&&(ev.mate>0)===(c==='w'))return `lleva a mate en ${Math.abs(ev.mate)}`;
-  const g=saldo(fen,ev.pv,c);
-  const d=doble(B.fen,B.to);if(B.captured)return `${g>=1?'gana':legales(B.fen).some(x=>x.to===B.to)?'cambia':'captura'} ${el_(B.captured)} de ${B.to}${d.length?` y ataca ${lista(d,()=>'su')}`:''}`;
-  if(d.length>1&&g>=1)return `ataca a la vez ${lista(d,()=>'su')}`;
-  if(/^O-O/.test(B.san))return 'pone tu rey a salvo';
-  if(new Chess(fen).in_check())return 'es la mejor forma de salir del jaque';
-  const am=legales(flipT(fen)).filter(m=>m.captured&&VAL[m.captured]>=3&&(VAL[m.captured]>VAL[m.piece]||!defendida(fen,m)));
-  for(const m of am){
-    if(m.to===B.from)return `aparta ${el_(B.piece)}, que estaba atacad${FEM[B.piece]?'a':'o'}`;
-    if(!legales(B.fen).some(x=>x.to===m.to&&x.captured&&(VAL[x.captured]>VAL[x.piece]||!defendida(flipT(B.fen),x))))return `protege ${el_(m.captured)} de ${m.to}`;
-  }
-  if(g>=1)return 'gana material en pocas jugadas';
-  if(B.san.includes('+'))return 'da jaque y obliga al rival a responder';
-  const fila=c==='w'?'1':'8';
-  if((B.piece==='n'||B.piece==='b')&&B.from[1]===fila)return `saca ${el_(B.piece)} a jugar`;
-  if(B.piece==='p'&&'de'.includes(B.to[0])&&'45'.includes(B.to[1]))return 'ocupa el centro';
-  if(B.piece==='p'&&(c==='w'?+B.to[1]>=6:+B.to[1]<=3))return 'acerca el peón a la coronación';
-  if(B.piece==='r')return 'activa la torre';
-  return 'mejora tu posición';
-}
-/* tras capturar con m (en el turno contrario a fen), ¿puede recapturar el dueño? */
-function defendida(fen,m){const d=new Chess(flipT(fen));if(!d.move(m))return true;return d.moves({verbose:true}).some(x=>x.to===m.to)}
+const LEG=new Map();
+const legales=f=>{let r=LEG.get(f);if(!r){try{r=new Chess(f).moves({verbose:true})}catch(e){r=[]}if(LEG.size>600)LEG.clear();LEG.set(f,r)}return r.slice()};
 
 /* ---------- PGN ---------- */
 function limpia(t){
@@ -127,10 +46,10 @@ function monta(d){
   const c=new Chess(d.fen0||INI),pos=[{fen:c.fen()}],mv=[];
   for(const s of d.jug){const f=c.fen(),m=c.move(s,{sloppy:true});if(!m)break;mv.push({...m,fb:f,fen:c.fen(),num:+f.split(' ')[5],uci:m.from+m.to+(m.promotion||'')});pos.push({fen:c.fen()})}
   const u=pos[pos.length-1];if(c.in_checkmate())u.ev={term:c.turn()==='w'?0:100};else if(c.in_draw())u.ev={term:50};
-  (d.ev||[]).forEach((e,k)=>{if(e&&pos[k]&&!pos[k].ev)pos[k].ev={cp:e[0],mate:e[1],pv:e[2]?e[2].split(' '):[],best:(e[2]||'').split(' ')[0]||null,depth:e[3]}});
+  (d.ev||[]).forEach((e,k)=>{if(e&&pos[k]&&!pos[k].ev)pos[k].ev={cp:e[0],mate:e[1],pv:e[2]?e[2].split(' '):[],best:(e[2]||'').split(' ')[0]||null,depth:e[3],...e[4]}});
   const G={d,pos,mv};clasifica(G);return G;
 }
-const guardaEv=G=>G.pos.map(p=>p.ev&&p.ev.term==null?[p.ev.cp??null,p.ev.mate??null,(p.ev.pv||[]).join(' '),p.ev.depth||0]:null);
+const guardaEv=G=>G.pos.map(p=>p.ev&&p.ev.term==null?[p.ev.cp??null,p.ev.mate??null,(p.ev.pv||[]).join(' '),p.ev.depth||0,...(p.ev.am||p.ev.th||p.ev.rc?[{am:p.ev.am,th:p.ev.th,rc:p.ev.rc}]:[])]:null);
 /* mismos umbrales que Lichess: caída de probabilidad de victoria de 5, 10 y 15 puntos */
 function clasUna(antes,desp,esMejor){const drop=Math.max(0,antes-desp);return {drop:esMejor?0:drop,cls:esMejor?'best':drop>=15?'grave':drop>=10?'error':drop>=5?'imp':'ok'}}
 function clasifica(G){G.mv.forEach((m,i)=>{const a=G.pos[i].ev,b=G.pos[i+1].ev;if(!a||!b||a.term!=null){m.cls=null;return}
