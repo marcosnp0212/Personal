@@ -2,9 +2,12 @@ package es.ajedrez.entrenador;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.*;
@@ -22,7 +25,7 @@ public class Principal extends Activity {
     // Dominio que Android reserva para contenido local: nada de esto sale a la red.
     private static final String HOST = "appassets.androidplatform.net", INICIO = "https://" + HOST + "/index.html";
     private static final Pattern RUTA_CC = Pattern.compile("/cc/[A-Za-z0-9_%-]+/games/(archives|\\d{4}/\\d{2})");
-    private static final int ABRIR = 1, GUARDAR = 2;
+    private static final int ABRIR = 1, GUARDAR = 2, COPIA = 3;
     private WebView web;
     private ValueCallback<Uri[]> elegido;
     private String porGuardar, compartido;
@@ -31,6 +34,7 @@ public class Principal extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (b == null) compartido = texto(getIntent());
+        Fondo.programa(this);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.fondo));
         WebSettings s = web.getSettings();
@@ -54,6 +58,7 @@ public class Principal extends Activity {
     }
 
     private static String texto(Intent i) {
+        if (i != null && i.hasExtra("ir")) return "ir:" + i.getStringExtra("ir");
         return i != null && Intent.ACTION_SEND.equals(i.getAction()) ? i.getStringExtra(Intent.EXTRA_TEXT) : null;
     }
 
@@ -79,11 +84,24 @@ public class Principal extends Activity {
         if (codigo == ABRIR && elegido != null) { elegido.onReceiveValue(u == null ? null : new Uri[]{u}); elegido = null; }
         if (codigo == GUARDAR) {
             if (u != null && porGuardar != null)
-                try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) { o.write(porGuardar.getBytes(StandardCharsets.UTF_8)); aviso("Copia guardada."); }
-                catch (IOException | RuntimeException e) { aviso("No he podido guardar la copia."); }
+                aviso(escribe(u, porGuardar) ? "Copia guardada." : "No he podido guardar la copia.");
             porGuardar = null;
         }
+        if (codigo == COPIA && u != null) {
+            try {
+                getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                Fondo.datos(Principal.this).edit().putString("copia", u.toString()).apply();
+                web.evaluateJavascript("copiaElegida()", null);
+            } catch (SecurityException e) { aviso("Ese sitio no permite copias automáticas. Elige otro."); }
+        }
     }
+
+    /** Escribe en el archivo elegido; con "wt" se sustituye entero. */
+    private boolean escribe(Uri u, String t) {
+        try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) { o.write(t.getBytes(StandardCharsets.UTF_8)); return true; }
+        catch (IOException | RuntimeException e) { return false; }
+    }
+    @Override protected void onResume() { super.onResume(); getSystemService(NotificationManager.class).cancelAll(); }
 
     @Override public void onBackPressed() {
         web.evaluateJavascript("!!(window.atrasApp&&atrasApp())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
@@ -102,6 +120,32 @@ public class Principal extends Activity {
                 if (si) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
+        }
+        /** Manda el texto a la app de Claude o, si no está, a la que se elija. */
+        @JavascriptInterface public void comparte(String t) {
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t);
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(i).setPackage("com.anthropic.claude")); }
+                catch (ActivityNotFoundException e) { startActivity(Intent.createChooser(i, null)); }
+            });
+        }
+        @JavascriptInterface public void fondo(String json) { Fondo.datos(Principal.this).edit().putString("fondo", json).apply(); }
+        @JavascriptInterface public void permiso() {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1));
+        }
+        @JavascriptInterface public void eligeCopia(String nombre) {
+            runOnUiThread(() -> lanza(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, nombre), COPIA));
+        }
+        @JavascriptInterface public boolean hayCopia() { return Fondo.datos(Principal.this).contains("copia"); }
+        @JavascriptInterface public void dejaCopia() { Fondo.datos(Principal.this).edit().remove("copia").apply(); }
+        @JavascriptInterface public boolean copiaEn(String t) {
+            String u = Fondo.datos(Principal.this).getString("copia", null);
+            return u != null && escribe(Uri.parse(u), t);
+        }
+        @JavascriptInterface public int version() {
+            try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); }
+            catch (PackageManager.NameNotFoundException | NoSuchMethodError e) { return Integer.MAX_VALUE; }
         }
         /** Lo que se compartió con la app; se entrega una sola vez. */
         @JavascriptInterface public String compartido() { String t = compartido; compartido = null; return t; }
@@ -140,15 +184,20 @@ public class Principal extends Activity {
         return "text/plain";
     }
 
+    static HttpURLConnection pide(String ruta) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL("https://api.chess.com/pub/player/" + ruta).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent", "EntrenadorAjedrez/1.0 (Android)");
+        c.setRequestProperty("Accept", "application/json");
+        return c;
+    }
+
     /** Pide a la API pública de chess.com. Aquí no se aplica CORS. */
     private static WebResourceResponse chessCom(String ruta) {
         HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL("https://api.chess.com/pub/player/" + ruta).openConnection();
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(30000);
-            c.setRequestProperty("User-Agent", "EntrenadorAjedrez/1.0 (Android)");
-            c.setRequestProperty("Accept", "application/json");
+            c = pide(ruta);
             int cod = c.getResponseCode();
             if (cod == 200) {
                 String t = c.getContentType();

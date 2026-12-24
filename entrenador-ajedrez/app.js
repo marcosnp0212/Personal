@@ -134,11 +134,11 @@ $('d-inp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)m
 function mete(t){const v=leeVarias(t);if(!v.length){$('d-err').textContent='No encuentro jugadas en ese texto. Tiene que llevar algo como «1. e4 e5 2. Nf3».';return}
   const r=v.map((x,i)=>nueva(x.p,{orden:-i,alta:v.length>1&&cuando(x.p.h)}));$('d-pgn').value='';$('d-add').close();
   if(v.length===1){if(v[0].p.resto)aviso('Había una jugada que no se entiende; la leo hasta ahí.');abre(r[0].id)}else{const n=r.filter(x=>!x.rep).length;aviso(`${n} partidas añadidas${n<v.length?`, ${v.length-n} ya estaban`:''}`);ve('partidas')}}
-$('b-aj').onclick=()=>{$('a-usu').value=aj().usuario||'';pintaNot();$('a-est').textContent=`Tus datos: ${sinc}. Motor: ${estMotor()}`;$('a-cla').value=clave_();pintaRit();$('d-aj').showModal()};
+$('b-aj').onclick=()=>{$('a-usu').value=aj().usuario||'';pintaNot();$('a-est').textContent=`Tus datos: ${sinc}. Motor: ${estMotor()}`;$('a-cla').value=clave_();pintaRit();pintaNat();$('d-aj').showModal()};
 const pintaNot=()=>document.querySelectorAll('#a-not button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===NOTA));
 $('a-not').onclick=e=>{const b=e.target.closest('button');if(b){ponAj({nota:b.dataset.k});pintaNot()}};
 $('a-no').onclick=()=>$('d-aj').close();
-$('d-aj').addEventListener('close',()=>{const u=$('a-usu').value.trim();if(u!==(aj().usuario||'')){ponAj({usuario:u});const l=u.toLowerCase();for(const d of vivas())if(!d.yo&&l){const c=d.bl.toLowerCase()===l?'w':d.ne.toLowerCase()===l?'b':'';if(c)ponYo(d.id,c)}}if(SOLO&&$('a-cla').value.trim()!==clave_()){ponClave($('a-cla').value.trim())}pinta();if(SOLO)traeCC()});
+$('d-aj').addEventListener('close',()=>{const u=$('a-usu').value.trim();if(u!==(aj().usuario||'')){ponAj({usuario:u});if(u&&NATIVA&&(av_().nuevas||av_().dia))NATIVA.permiso();const l=u.toLowerCase();for(const d of vivas())if(!d.yo&&l){const c=d.bl.toLowerCase()===l?'w':d.ne.toLowerCase()===l?'b':'';if(c)ponYo(d.id,c)}}if(SOLO&&$('a-cla').value.trim()!==clave_()){ponClave($('a-cla').value.trim())}pinta();if(SOLO)traeCC()});
 
 /* ---------- revisión ---------- */
 let R=null;const tRev=new Tablero($('t-rev'),(u,a)=>prueba(u,a));
@@ -232,7 +232,7 @@ function pintaRes(g){
   for(const [k,t] of [['libro','De libro'],['best','Mejores jugadas'],['imp','Imprecisiones'],['error','Errores'],['grave','Errores graves']])h+=`<span>${t}</span><span class="d" style="color:${CLS[k].c}">${n('w',k)}</span><span class="d" style="color:${CLS[k].c}">${n('b',k)}</span>`;
   h+=`</div><div class="fila" style="margin:16px 0 6px"><span>Jugué con</span><div class="seg" style="flex:1;margin:0"><button data-y="w" aria-pressed="${d.yo==='w'}">Blancas</button><button data-y="b" aria-pressed="${d.yo==='b'}">Negras</button></div></div>`;
   if(d.coach)h+=`<div class="txt" style="margin-top:14px"><h3 style="font-size:20px;margin-bottom:8px">El entrenador</h3>${rico(d.coach.resumen)}${d.coach.consejos?.length?'<ul>'+d.coach.consejos.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}</div>`;
-  if(sample&&d.lista)h+=`<button class="gran${d.coach?'':' pri'}" data-coach ${g.pide?'disabled':''}>${g.pide?'El entrenador está mirando la partida…':d.coach?'Volver a pedir el resumen':'Que Claude me la explique'}</button>${g.perr?`<p style="color:var(--grave);margin-top:8px">${esc(g.perr)}</p>`:''}`;
+  if((sample||SOLO)&&d.lista)h+=`<button class="gran${d.coach?'':' pri'}" data-coach ${g.pide?'disabled':''}>${g.pide?'El entrenador está mirando la partida…':d.coach?'Volver a pedir el resumen':sample?'Que Claude me la explique':'Explicármela en la app de Claude'}</button>${g.perr?`<p style="color:var(--grave);margin-top:8px">${esc(g.perr)}</p>`:''}`;
   if(d.url)h+=`<p style="margin-top:16px"><a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Ver en chess.com</a></p>`;
   if($('r-res').dataset.k!==h){$('r-res').innerHTML=h;$('r-res').dataset.k=h}
 }
@@ -249,15 +249,18 @@ const NIVEL='El alumno es un aficionadoELO. Háblale de tú, en español de Espa
 const miElo=()=>{const d=vivas().find(d=>d.yo&&(d.yo==='w'?d.eb:d.en));return d&&(d.yo==='w'?d.eb:d.en)};
 const nivel=()=>NIVEL.replace('ELO',miElo()?` de unos ${miElo()} Elo en chess.com`:'').replace('NOTACION',NOTA==='es'?'español (C caballo, A alfil, T torre, D dama, R rey)':'inglés (N, B, R, Q, K)');
 function datos(g,i){const m=g.mv[i],a=g.pos[i].ev,b=g.pos[i+1].ev;return {id:i,jugada:numera(m.fb,[m]),de:g.d.yo?(m.color===g.d.yo?'alumno':'rival'):(m.color==='w'?'blancas':'negras'),tipo:CLS[m.cls].n,evaluacion:`${evTxt(a)} a ${evTxt(b)}`,linea_buena:numera(m.fb,juega(m.fb,a.pv,7)),castigo:b.pv?numera(g.pos[i+1].fen,juega(g.pos[i+1].fen,b.pv,6)):'',nota_motor:mot(g,i).texto,fen:m.fb}}
-async function coach(id){
-  const g=G_(id);if(g.pide||!sample)return;g.pide=true;g.perr='';pintaRev();
-  const ks=g.mv.map((m,i)=>i).filter(i=>MAL.includes(g.mv[i].cls)&&(!g.d.yo||g.mv[i].color===g.d.yo)).sort((a,b)=>g.mv[b].drop-g.mv[a].drop).slice(0,10).sort((a,b)=>a-b);
-  const pr=precision(g),d=g.d;
-  try{const r=await sample.json(`Eres entrenador de ajedrez. ${nivel()}
+/* sin clave de API: la pregunta se pasa a la app de Claude (o a la que se elija) ya escrita */
+async function comparte(t){if(NATIVA)return NATIVA.comparte(t);try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);aviso('Copiado. Pégalo en Claude.')}}catch(e){if(e?.name!=='AbortError')aviso('No he podido compartirlo.')}}
+const peticion=(g,ks)=>{const d=g.d,pr=precision(g);return `Eres entrenador de ajedrez. ${nivel()}
 Las evaluaciones (positivas = mejor para blancas) y las líneas son de Stockfish 18. Básate solo en ellas: no inventes variantes, amenazas ni piezas. Si algo no está claro en la línea, no lo afirmes.
 Partida: ${d.bl} (blancas) contra ${d.ne} (negras), resultado ${d.res}. El alumno juega con ${d.yo==='w'?'blancas':d.yo==='b'?'negras':'color no indicado'}. Apertura: ${d.ape||'sin nombre'}. Precisión: blancas ${pr.w}, negras ${pr.b}.
 Jugadas: ${numera(g.pos[0].fen,g.mv)}
-Momentos del alumno: ${JSON.stringify(ks.map(i=>datos(g,i)))}
+Momentos del alumno: ${JSON.stringify(ks.map(i=>datos(g,i)))}`};
+const clavesDe=g=>g.mv.map((m,i)=>i).filter(i=>MAL.includes(g.mv[i].cls)&&(!g.d.yo||g.mv[i].color===g.d.yo)).sort((a,b)=>g.mv[b].drop-g.mv[a].drop).slice(0,10).sort((a,b)=>a-b);
+async function coach(id){
+  const g=G_(id);if(!sample)return comparte(peticion(g,clavesDe(g))+'\nExplícame en pocas frases cómo fue la partida, dónde se decidió, por qué fallé en cada momento y 2 o 3 hábitos para evitarlo.');if(g.pide)return;g.pide=true;g.perr='';pintaRev();
+  const ks=clavesDe(g),d=g.d;
+  try{const r=await sample.json(`${peticion(g,ks)}
 Devuelve solo este JSON: {"resumen":"3 o 4 frases: cómo fue la partida y dónde se decidió","consejos":["2 o 3 hábitos concretos que habrían evitado estos errores, uno por elemento"],"momentos":[{"id":0,"texto":"2 frases como máximo: por qué falla la jugada y qué conseguía la buena"}]} con un momento por cada id recibido.`,{cache:false});
     const mom={};(Array.isArray(r?.momentos)?r.momentos:[]).forEach(x=>{if(ks.includes(+x?.id)&&x.texto)mom[+x.id]=String(x.texto).slice(0,600)});
     if(D.partidas[id].borrada)return;
@@ -267,14 +270,14 @@ Devuelve solo este JSON: {"resumen":"3 o 4 frases: cómo fue la partida y dónde
   g.pide=false;if(R&&R.id===id)pintaRev();
 }
 const SUG=['¿Qué plan tengo aquí?','¿Por qué es mala la última jugada?','¿Qué debería mirar antes de mover?'];
-function pintaChat(){$('chat').innerHTML=!sample?SOLO?'<div>Para preguntar a Claude, pon tu clave de API en Ajustes.</div><button data-aj>Abrir Ajustes</button>':'<div>El chat con Claude solo funciona al abrir esta página dentro de Claude.</div>':R.chat.length?R.chat.map(m=>`<div class="${m.role==='user'?'yo':'txt'}">${m.role==='user'?esc(m.ver):rico(m.content)}</div>`).join(''):'';
-  $('chat-s').innerHTML=sample&&!R.chat.length?SUG.map(s=>`<button>${s}</button>`).join(''):'';$('chat-f').hidden=!sample;$('chat-b').textContent=R.ctl?'Parar':'Enviar'}
-$('chat').onclick=e=>{if(e.target.closest('[data-aj]'))$('b-aj').click()};
+function pintaChat(){$('chat').innerHTML=!sample?SOLO?'<div>Escribe tu pregunta y la abro en la app de Claude con la posición y el análisis. Si prefieres la respuesta aquí, pon una clave de API en Ajustes.</div>':'<div>El chat con Claude solo funciona al abrir esta página dentro de Claude.</div>':R.chat.length?R.chat.map(m=>`<div class="${m.role==='user'?'yo':'txt'}">${m.role==='user'?esc(m.ver):rico(m.content)}</div>`).join(''):'';
+  $('chat-s').innerHTML=(sample||SOLO)&&!R.chat.length?SUG.map(s=>`<button>${s}</button>`).join(''):'';$('chat-f').hidden=!sample&&!SOLO;$('chat-b').textContent=R.ctl?'Parar':'Enviar'}
 $('chat-s').onclick=e=>{const b=e.target.closest('button');if(b)pregunta(b.textContent)};
 $('chat-f').onsubmit=e=>{e.preventDefault();if(R.ctl)return R.ctl.abort();const t=$('chat-i').value.trim();if(t){$('chat-i').value='';pregunta(t)}};
 async function pregunta(q){
   const r=R,g=G_(r.id),f=fenR(),e=(r.vari?r.vari.ev:g.pos[r.ply].ev)||await Motor.busca(f,{depth:15,ms:700,ya:true}),i=r.ply-1;
   const ctx=`[Posición en el tablero. FEN: ${f}. Mueven ${turno(f)==='w'?'blancas':'negras'}. Evaluación: ${evTxt(e)}. Mejor línea: ${e?.pv?.length?numera(f,juega(f,e.pv,7)):'ninguna'}.${!r.vari&&i>=0&&g.mv[i].cls?' Última jugada: '+JSON.stringify(datos(g,i)):r.vari?' Está probando esta variante: '+numera(r.vari.fen0,r.vari.ms):''}]\n${q}`;
+  if(!sample)return comparte(`Eres entrenador de ajedrez. ${nivel()} Responde en 2 a 5 frases. Evaluaciones y líneas de Stockfish: positivas = mejor para blancas. Básate en ellas. El alumno juega con ${g.d.yo==='w'?'blancas':g.d.yo==='b'?'negras':'color no indicado'}.\nPartida: ${numera(g.pos[0].fen,g.mv)}\n${ctx}`);
   r.chat.push({role:'user',content:ctx,ver:q},{role:'assistant',content:'Pensando…'});const m=r.chat.at(-1);r.ctl=new AbortController();pintaChat();
   const reglas=`Eres entrenador de ajedrez y respondes dudas sobre una partida. ${nivel()} Responde en 2 a 5 frases. Evaluaciones y líneas de Stockfish: positivas = mejor para blancas. No calcules variantes de cabeza: si necesitas saber si una jugada funciona, usa la herramienta analizar. El alumno juega con ${g.d.yo==='w'?'blancas':g.d.yo==='b'?'negras':'color no indicado'}. Partida: ${numera(g.pos[0].fen,g.mv)}`;
   const tools=[{name:'analizar',description:'Analiza con Stockfish una posición tras jugar una lista de jugadas. Devuelve evaluación, mejor línea y quién mueve.',inputSchema:{type:'object',properties:{fen:{type:'string',description:'FEN de partida; por defecto la posición del tablero'},jugadas:{type:'array',items:{type:'string'},description:'Jugadas en notación inglesa SAN (Nf3) desde ese FEN'}}},
@@ -454,7 +457,7 @@ async function traeCC(a,todo,rapido){
     if(!paraCC&&M.length&&(cc?.u!==u||cc.mes!==M.at(-1)))ponAj({cc:{u,mes:M.at(-1)}});
     if(n)aviso(n===1?'1 partida nueva de chess.com':`${n} partidas nuevas de chess.com`);else if(a)aviso('No hay partidas nuevas.');
   }catch(e){if(a)aviso(FALLOCC[e.message]||FALLOCC.red)}
-  trayendo=false;bot('Traer de chess.com');pinta();
+  trayendo=false;bot('Traer de chess.com');pinta();cuentaFondo();
   if(!rapido)for(const id of ids.sort((a,b)=>D.partidas[b].alta-D.partidas[a].alta).slice(0,5))await analiza(id);
 }
 $('b-cc').hidden=!SOLO;$('b-cc').onclick=()=>traeCC(true);
@@ -465,7 +468,8 @@ $('a-rit').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)retur
 if(SOLO){document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&traeCC());setInterval(()=>document.visibilityState==='visible'&&traeCC(),12e4)}
 
 /* ---------- copia de seguridad: también sirve para pasar los datos del artifact a la app ---------- */
-$('a-sal').onclick=async()=>{const h=new Date(),n=`ajedrez-${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.json`,b=new Blob([JSON.stringify({ajedrez:1,...D})],{type:'application/json'});
+const copia=()=>JSON.stringify({ajedrez:1,...D});
+$('a-sal').onclick=async()=>{const h=new Date(),n=`ajedrez-${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}.json`,b=new Blob([copia()],{type:'application/json'});
   try{if(NATIVA)NATIVA.guarda(n,await b.text());else if(SOLO){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
     else{const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:b})}}catch(e){if(e?.code!=='cancelled')aviso('No he podido guardar la copia.')}};
 $('a-ent').onclick=()=>$('a-inp').click();
@@ -485,10 +489,11 @@ function pintaPro(){const s=stats(),n=s.L.length;$('p-vac').hidden=!!n;$('p-con'
   $('p-tem').innerHTML=barras(s.tem);$('p-fas').innerHTML=barras(s.fas,{apertura:'Apertura (10 primeras jugadas)',medio:'Medio juego',final:'Final'});
   const g=$('g-prec'),w=g.clientWidth||340,p=s.pre.slice(-20);g.style.display=p.length<2?'none':'';const lo=Math.max(0,Math.floor((Math.min(...p)-8)/10)*10),X=i=>12+i*(w-46)/Math.max(1,p.length-1),Yy=q=>136-(q-lo)/(100-lo)*118;
   g.setAttribute('viewBox',`0 0 ${w} 150`);g.innerHTML=[lo,100].map(q=>`<path d="M0 ${Yy(q)}H${w}" stroke="var(--line)"/><text x="${w}" y="${Yy(q)-4}" text-anchor="end" font-size="13" fill="var(--mute)">${q}</text>`).join('')+`<path d="${p.map((q,i)=>(i?'L':'M')+X(i)+' '+Yy(q)).join('')}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round"/>`+p.map((q,i)=>`<circle cx="${X(i)}" cy="${Yy(q)}" r="${i===p.length-1?6:3.5}" fill="var(--pri)"/>`).join('');
-  const pl=aj().plan;if(pl){$('p-plan').innerHTML=rico(pl);$('p-plan').classList.remove('mu')}$('p-pide').hidden=!sample;if(!pideP)$('p-pide').textContent=pl?'Actualizar plan':'Pedir plan'}
-let pideP=false;$('p-pide').onclick=async()=>{if(pideP)return;pideP=true;const b=$('p-pide');b.disabled=true;b.textContent='Pensando…';const s=stats(),C=cartas().filter(c=>c.caja<2).slice(0,14);
-  try{const r=await sample(`Eres entrenador de ajedrez. ${nivel()} Con estos datos reales de sus partidas, escribe un plan para esta semana: primero una frase con el problema principal, y luego 3 viñetas con ejercicios u hábitos concretos y cuánto tiempo dedicar. Máximo 130 palabras. Si hay pocas partidas, dilo. No inventes datos.
-Partidas revisadas: ${s.L.length}. Precisión por partida: ${s.pre.join(', ')}. Errores por tema: ${JSON.stringify(s.tem)}. Por fase: ${JSON.stringify(s.fas)}. Aperturas: ${s.L.slice(-10).map(d=>d.ape).join('; ')}. Ejemplos: ${JSON.stringify(C.map(c=>[c.tema,c.texto]))}`,{cache:false,onText:({text})=>{$('p-plan').innerHTML=rico(text)}});ponAj({plan:r.text})}
+  const pl=aj().plan;if(pl){$('p-plan').innerHTML=rico(pl);$('p-plan').classList.remove('mu')}$('p-pide').hidden=!sample&&!SOLO;if(!pideP)$('p-pide').textContent=sample?(pl?'Actualizar plan':'Pedir plan'):'Pedir plan en la app de Claude'}
+let pideP=false;$('p-pide').onclick=async()=>{if(pideP)return;const s=stats(),C=cartas().filter(c=>c.caja<2).slice(0,14),pet=`Eres entrenador de ajedrez. ${nivel()} Con estos datos reales de sus partidas, escribe un plan para esta semana: primero una frase con el problema principal, y luego 3 viñetas con ejercicios u hábitos concretos y cuánto tiempo dedicar. Máximo 130 palabras. Si hay pocas partidas, dilo. No inventes datos.
+Partidas revisadas: ${s.L.length}. Precisión por partida: ${s.pre.join(', ')}. Errores por tema: ${JSON.stringify(s.tem)}. Por fase: ${JSON.stringify(s.fas)}. Aperturas: ${s.L.slice(-10).map(d=>d.ape).join('; ')}. Ejemplos: ${JSON.stringify(C.map(c=>[c.tema,c.texto]))}`;
+  if(!sample)return comparte(pet);pideP=true;const b=$('p-pide');b.disabled=true;b.textContent='Pensando…';
+  try{const r=await sample(pet,{cache:false,onText:({text})=>{$('p-plan').innerHTML=rico(text)}});ponAj({plan:r.text})}
   catch(e){$('p-plan').textContent=fallo(e)}pideP=false;b.disabled=false;pintaPro()};
 
 /* ---------- app Android: botón atrás y lo que se comparte desde la app de chess.com (PGN o enlace) ---------- */
@@ -496,11 +501,30 @@ let lista_=false;
 window.atrasApp=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(FULL.includes(vista)){history.back();return true}if(vista!=='partidas'){ve('partidas');return true}return false};
 function recogeCompartido(){
   const t=NATIVA?.compartido();if(!t)return false;
+  if(t==='ir:entrenar'){ve('entrenar');return false}
   const id=/chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?game\/(?:(?:live|daily|rapid|blitz|bullet)\/)?(\d+)/.exec(t)?.[1],mia=()=>vivas().find(d=>d.url&&d.url.split('/').pop()===id);
   if(!id||/\n\s*1\.\s*\S/.test(t)){enlaceMes();$('d-err').textContent='';$('d-pgn').value=t;$('d-add').showModal();mete(t);return true}
   (async()=>{if(!mia()){aviso('Buscando esa partida en chess.com…');await traeCC(true,false,true)}const d=mia();d?abre(d.id):aviso('No encuentro esa partida entre las tuyas de estos meses.')})();return true;
 }
 window.alCompartir=()=>{if(lista_)recogeCompartido()};
+
+/* ---------- app Android: avisos, copia automática y versiones nuevas ---------- */
+const hoy_=()=>{const h=new Date();return `${h.getFullYear()}-${h.getMonth()+1}-${h.getDate()}`};
+const av_=()=>({nuevas:true,dia:true,...aj().avisos});
+/* lo que necesita la tarea de fondo para avisar sin abrir la página */
+function cuentaFondo(){if(!NATIVA||!lista_)return;const a=av_(),T=Object.values(D.partidas).filter(d=>d.tc).map(d=>d.alta);
+  NATIVA.fondo(JSON.stringify({usuario:(aj().usuario||'').trim().toLowerCase(),visto:Math.floor((T.length?T.reduce((x,y)=>Math.max(x,y),0):Date.now())/1000),no:aj().ccno||[],nuevas:a.nuevas,dia:a.dia,toca:[...cartas(),...LINEAS.map(l=>D.lineas[l.id]).filter(Boolean)].map(c=>c.prox).sort((x,y)=>x-y).slice(0,500)}))}
+function copiaDiaria(ya){if(!NATIVA||!lista_||!NATIVA.hayCopia()||!vivas().length)return;let u='';try{u=localStorage.getItem('aj2-copia')}catch(e){}if(!ya&&u===hoy_())return;
+  if(NATIVA.copiaEn(copia())){try{localStorage.setItem('aj2-copia',hoy_())}catch(e){}if(ya)aviso('Copia automática activada.')}else aviso('No he podido hacer la copia automática. Elige otro sitio en Ajustes.')}
+window.copiaElegida=()=>{copiaDiaria(true);pintaNat()};
+const pintaNat=()=>{if(!NATIVA)return;const a=av_();document.querySelectorAll('#a-avi button').forEach(b=>b.setAttribute('aria-pressed',!!a[b.dataset.k]));$('a-auto').textContent=NATIVA.hayCopia()?'Quitar copia automática':'Copia automática diaria'};
+$('a-avi').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;const a=av_();a[k]=!a[k];ponAj({avisos:a});pintaNat();if(a[k])NATIVA.permiso();cuentaFondo()};
+$('a-auto').onclick=()=>{if(NATIVA.hayCopia()){NATIVA.dejaCopia();pintaNat()}else NATIVA.eligeCopia('ajedrez-copia.json')};
+document.querySelectorAll('[data-nat]').forEach(x=>x.hidden=!NATIVA);
+if(NATIVA)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cuentaFondo();copiaDiaria()}});
+const DESCARGA='https://raw.githubusercontent.com/marcosnp0212/Personal/claude/eloquent-albattani-px5ij9/entrenador-ajedrez/descarga/';
+async function miraVersion(){if(!NATIVA)return;try{const v=await (await fetch(DESCARGA+'version.json',{cache:'no-cache'})).json();
+  if(Number.isInteger(v.codigo)&&v.codigo>NATIVA.version()){$('nueva-t').textContent=`Hay una versión nueva (${v.nombre}). ${v.novedades||''}`;$('nueva-a').href=DESCARGA+'ajedrez.apk';$('nueva').hidden=false}}catch(e){}}
 
 /* ---------- arranque ---------- */
 const estMotor=()=>Motor.estado==='listo'?(Motor.kind==='rapido'?`Stockfish 18 listo${Motor.workers.length>1?`, ${Motor.workers.length} hilos`:''}`:'Stockfish 18 en modo lento'):Motor.estado==='error'?'no arranca: '+Motor.error:Motor.kind==='pagina'?'cargando la versión lenta…':`cargando ${Motor.pct} %`;
@@ -508,6 +532,6 @@ Motor.onestado=()=>{$('mot').textContent=cap(estMotor().replace(/^cargando/,'Car
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:$('d-pgn').value,dlg:$('d-add').open,rev:R&&{id:R.id,ply:R.ply}}));
 const vuelve=d=>{if(d?.pgn){$('d-pgn').value=d.pgn;if(d.dlg)$('d-add').showModal()}if(d?.rev&&D.partidas[d.rev.id]&&!D.partidas[d.rev.id].borrada)abre(d.rev.id,d.rev.ply)};
 Motor.arranca();
-(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;if(!recogeCompartido())traeCC()})();
+(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;cuentaFondo();copiaDiaria();miraVersion();if(!recogeCompartido())traeCC()})();
 if(SOLO&&!NATIVA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

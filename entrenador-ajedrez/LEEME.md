@@ -10,7 +10,9 @@ Para compilar hacen falta JDK 17 o posterior, Gradle 8.13 o posterior y el SDK d
 
     cd android && gradle assembleRelease
 
-La firma va en `android/firma/`, que no se sube al repositorio. Hay que conservarla: Android solo actualiza la app si el APK nuevo lleva la misma firma. Sube `versionCode` en `app/build.gradle` en cada versión.
+La firma va en `android/firma/`, que no se sube al repositorio. Hay que conservarla: Android solo actualiza la app si el APK nuevo lleva la misma firma. En cada versión sube `versionCode` y `versionName` en `app/build.gradle`, copia el APK a `descarga/ajedrez.apk` y pon los mismos números en `descarga/version.json`: la app lo mira al abrirse y ofrece la descarga. La dirección está en `DESCARGA`, en `app.js`, y lleva el nombre de la rama; si cambia la rama, hay que cambiarla antes de borrar la vieja.
+
+La tarea de fondo (`Fondo.java`) mira cada hora si hay partidas nuevas y, entre las 18 y las 23 h, recuerda los ejercicios pendientes.
 
 ## Versión web
 
