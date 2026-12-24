@@ -129,7 +129,7 @@ public class Principal extends Activity {
                 catch (ActivityNotFoundException e) { startActivity(Intent.createChooser(i, null)); }
             });
         }
-        @JavascriptInterface public void fondo(String json) { Fondo.datos(Principal.this).edit().putString("fondo", json).apply(); }
+        @JavascriptInterface public void fondo(String json) { Fondo.datos(Principal.this).edit().putString("fondo", json).apply(); Recordar.programa(Principal.this); }
         @JavascriptInterface public void permiso() {
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
                 runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1));

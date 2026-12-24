@@ -46,3 +46,9 @@ Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)),
 La versión de PC es esta misma carpeta servida como web (GitHub Pages desde la raíz de la rama): `https://marcosnp0212.github.io/Personal/entrenador-ajedrez/`. Al publicar cambios hay que subir `V` en `sw.js`.
 
 `nube.js` guarda el progreso en un repositorio privado del usuario llamado `ajedrez-progreso`: un archivo por mes de partidas y `progreso.json` con ejercicios, aperturas y ajustes. Cada dispositivo usa su propia clave de GitHub limitada a ese repositorio (Contents: Read and write), que no sale de él. Antes de subir se juntan los dos lados; las reglas están en `junta`.
+
+## Sesión diaria y cursos
+
+`plan.js` tiene el temario y las reglas: qué se propone según el tiempo, racha, tema en el que conviene trabajar y nivel de los ejercicios. `etapas.txt` son 1.951 ejercicios de la [base de Lichess](https://database.lichess.org/#puzzles) (CC0), uno por línea: `etapa|posición|jugada anterior|solución|evaluación (#n = mate en n)|cómo sigue`. Van de fácil a difícil y el progreso se guarda por su orden: **no reordenar ni quitar líneas**, solo añadir etapas nuevas.
+
+Cada día es `ajustes/dia-AAAA-MM-DD` y cada etapa `ajustes/et-<id>`; se comparten con `nube.js`. En Android, `Recordar.java` avisa a la hora habitual y a las 21:00 si falta la sesión.

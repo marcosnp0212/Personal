@@ -61,6 +61,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 .ops button{min-height:52px;text-align:left;font-weight:700;padding:8px 14px;line-height:1.25}.ops.tres button{text-align:center;padding:8px 4px}
 .ops button span{display:block;font-weight:400;font-size:14px;color:var(--mute)}.ops button[aria-pressed=true]{background:var(--pri);color:var(--spri)}.ops button[aria-pressed=true] span{color:inherit}
 @media(min-width:680px){.ops.niv{grid-template-columns:repeat(3,minmax(0,1fr))}.ops.ayu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.btn{display:grid;place-items:center;min-height:54px;margin-top:16px;border-radius:12px;background:var(--pri);color:var(--spri);font-weight:700;font-size:17px;text-decoration:none}
 .gran{width:100%;min-height:54px;margin-top:22px;font-size:17px}
 </style>
 <main id="v-jugar" class="vista an" hidden>
@@ -73,8 +74,13 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 </main>
 
 <main id="v-entrenar" class="vista an" hidden>
- <h1>Entrenar</h1><div class="seg" role="tablist" id="e-seg" style="margin-top:12px"><button role="tab" data-k="err">Mis errores</button><button role="tab" data-k="ape">Aperturas</button></div>
- <div id="e-err"><p class="mu" id="e-txt"></p>
+ <h1>Entrenar</h1><div class="seg" role="tablist" id="e-seg" style="margin-top:12px"><button role="tab" data-k="hoy">Hoy</button><button role="tab" data-k="cur">Cursos</button><button role="tab" data-k="err">Errores</button><button role="tab" data-k="ape">Aperturas</button></div>
+ <div id="e-hoy"><div id="h-ra"></div><p class="mu" id="h-re"></p>
+ <div class="sec"><h2 id="h-t">Tu sesión de hoy</h2><button id="h-ed" class="lig">Cambiar</button></div><div class="seg" id="h-min" role="group" aria-label="Cuánto tiempo tienes"></div><div id="h-l"></div><div class="fila" id="h-an" style="margin-top:10px"></div>
+ <button class="pri gran" id="h-go">Empezar</button><button class="gran" id="h-mas" hidden>Tengo ganas de más</button>
+ <div class="sec"><h2>En qué trabajas ahora</h2></div><div id="h-fo"></div><p class="pq mu" id="h-fp" style="margin-top:6px"></p><div class="fila" style="margin-top:10px"><button id="h-fb">Elegir otro tema</button><button id="h-fa" hidden>Que lo elija la app</button></div></div>
+ <div id="e-cur" hidden></div>
+ <div id="e-err" hidden><p class="mu" id="e-txt"></p>
  <button class="pri gran" id="e-go">Repasar</button>
  <div class="sec"><h2>Por tema</h2></div><div id="e-temas"></div></div>
  <div id="e-ape" hidden><button class="pri gran" id="l-go" style="margin-top:4px" hidden></button><div class="sec"><h2>Las que juegas</h2></div><div id="l-mias"></div><div class="sec"><h2>Aprender</h2></div><div id="l-cur"></div></div>
@@ -141,6 +147,18 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
  <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="c-tit"></b><span class="pq mu" id="c-sub"></span></div></div>
  <p id="c-idea" style="font-size:18px;padding:8px 0 6px;max-width:60ch"></p><div id="c-l"></div>
 </main>
+<style>
+#h-ra{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:16px}#h-ra b{font-size:56px;font-weight:800;line-height:1;display:block}#h-re{margin-top:8px}
+.sem{display:flex;gap:8px}.sem span{display:grid;gap:4px;justify-items:center;font-size:13px;color:var(--mute)}.sem i{width:26px;height:26px;border-radius:50%;background:var(--sup)}.sem .si i{background:var(--sol)}.sem .hoy_{color:var(--ink);font-weight:700}
+.tar{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}.tar>button:first-child{flex:1;display:flex;gap:14px;align-items:center;text-align:left;background:none;border-radius:0;padding:12px 0}.tar>button:disabled{opacity:1}.tar i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-style:normal;font-size:15px}.tar.ok i{background:var(--bien);border-color:var(--bien);color:var(--bg)}.tar small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:2px}
+#h-fo b,#h-fo span{display:block}#h-fo b{font-size:18px}.sig{font-style:normal;font-size:13px;font-weight:700;background:var(--sol);color:#14151c;border-radius:8px;padding:2px 8px;margin-left:6px}
+</style>
+<main id="v-eta" class="full an" hidden>
+ <div class="barra"><button id="q-atr" data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="q-tit"></b><span class="pq mu" id="q-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-et"></div></div><div><p id="q-tip" style="font-size:17px;padding-top:12px;max-width:60ch"></p><div id="q-ej" style="margin-top:14px" aria-live="polite"></div><button id="q-ot" class="lig" style="color:var(--pri)" hidden>Ver otro ejemplo</button>
+ <button class="pri gran" id="q-go" style="margin-top:14px">Practicar</button><div class="fila" style="margin-top:10px"><button id="q-te">Ya lo sé: 3 de prueba</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div><p class="mu pq" id="q-es" style="margin-top:10px"></p>
+ <div class="sec" id="q-jt"><h2>Juégalo contra Stockfish</h2></div><div id="q-ju"></div></div></div>
+</main>
 <main id="v-lin" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="pq mu" id="l-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div id="l-pr"></div><div class="tab" id="t-lin"></div></div><div><div class="coach" id="l-co" aria-live="polite"></div><div class="chips" id="l-ch"></div></div></div>
@@ -162,10 +180,11 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 </style>
 <nav id="tabs" aria-label="Secciones"><button data-v="partidas"><svg class="ic"><use href="#i-pa"/></svg>Partidas</button><button data-v="jugar"><svg class="ic"><use href="#i-ju"/></svg>Jugar</button><button data-v="entrenar"><svg class="ic"><use href="#i-en"/></svg>Entrenar<em id="n-due" hidden></em></button><button data-v="progreso"><svg class="ic"><use href="#i-pr"/></svg>Progreso</button></nav>
 <div id="aviso" role="status" hidden></div>
+<dialog id="d-jug"><h2>Jugar una partida</h2><p class="mu">Si la juegas en chess.com, la app la trae y la tacha sola.</p><a id="j-cc" class="btn" href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a><button class="gran" id="j-aq" style="margin-top:10px">Jugar aquí contra Stockfish</button><button class="gran" id="j-ya" style="margin-top:10px">Ya la he jugado</button><button class="gran lig" id="j-no" style="margin-top:4px">Cerrar</button></dialog>
 <dialog id="d-add"><h2>Añadir partida</h2><p class="mu">Pega el PGN de chess.com. Si pegas varias seguidas, las guardo todas.</p><p id="d-mes" class="pq" style="margin-top:8px" hidden><a target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Descargar mis partidas de este mes</a> y luego toca Abrir archivo.</p><textarea id="d-pgn" spellcheck="false" aria-label="PGN" style="margin-top:12px" placeholder="1. e4 e5 2. Nf3 …"></textarea><p id="d-err" role="alert" style="color:var(--grave)"></p><div class="fila" style="margin-top:12px"><button class="pri" id="d-ok" style="flex:1">Revisar</button><button id="d-file">Abrir archivo</button><button id="d-no">Cerrar</button></div><input type="file" id="d-inp" accept=".pgn,.txt,text/plain" hidden></dialog>
 <dialog id="d-aj"><h2>Ajustes</h2><label for="a-usu">Tu usuario de chess.com</label><input id="a-usu" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pq mu" style="margin-top:6px">Sirve para saber qué color llevabas en cada partida<span data-solo> y para traerlas solas</span>.</p>
 <div data-solo><label>Partidas que traigo</label><div class="seg" id="a-rit"><button data-k="bullet">Bala</button><button data-k="blitz">Blitz</button><button data-k="rapid">Rápidas</button><button data-k="daily">Diarias</button></div><button id="a-todo" style="width:100%">Traer todo mi historial</button>
-<div data-nat><label>Avisos</label><div class="seg" id="a-avi"><button data-k="nuevas">Partidas nuevas</button><button data-k="dia">Ejercicios</button></div></div>
+<div data-nat><label>Avisos</label><div class="seg" id="a-avi"><button data-k="nuevas">Partidas nuevas</button><button data-k="dia">Sesión diaria</button></div></div>
 <label for="a-nub">Compartir progreso entre móvil y PC</label><p class="pq" id="a-nue" role="status"></p><div id="a-nuc"><ol class="pq mu" style="margin:6px 0 10px;padding-left:20px"><li>Abre <a href="https://github.com/settings/personal-access-tokens/new?name=Ajedrez&amp;description=Progreso+del+entrenador+de+ajedrez&amp;contents=write" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">crear clave en GitHub</a>.</li><li>En Repository access elige Only select repositories y marca ajedrez-progreso.</li><li>En Permissions pon Contents en Read and write, crea la clave y pégala aquí.</li></ol><div class="fila" style="flex-wrap:nowrap"><input id="a-nub" type="password" autocomplete="off" placeholder="github_pat_…"><button id="a-nuok" style="flex:none">Conectar</button></div></div><div class="fila" id="a-nus" style="margin-top:8px" hidden><button id="a-nuya" style="flex:1">Sincronizar ahora</button><button id="a-nuno">Desconectar</button></div>
 <label for="a-cla">Clave de API de Claude (opcional)</label><input id="a-cla" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="pq mu" style="margin-top:6px">Sin clave, las preguntas se abren en la app de Claude. Con clave, las respuestas salen aquí. Se crea en platform.claude.com y cada consulta se cobra allí. Se queda en este dispositivo.</p></div><label>Notación</label><div class="seg" id="a-not"><button data-k="es">Española (Cf3)</button><button data-k="en">Inglesa (Nf3)</button></div><label>Copia de seguridad</label><div class="fila"><button id="a-sal" style="flex:1">Guardar copia</button><button id="a-ent" style="flex:1">Recuperar copia</button></div><div data-nat><button id="a-auto" style="width:100%;margin-top:8px"></button><p class="pq mu" style="margin-top:6px">Eliges un archivo una vez, en el móvil o en Google Drive, y se actualiza sola cada día que uses la app.</p></div><input type="file" id="a-inp" accept=".json,application/json" hidden><p class="pq mu" data-visor style="margin-top:6px">Con esta copia pasas tus partidas y ejercicios a la app del móvil.</p><p class="pq mu" id="a-est" style="margin-top:12px"></p><p class="pq mu" style="margin-top:8px">Motor: Stockfish 18 (GPLv3), de stockfish.js. Piezas de Colin M.L. Burnett (GPL). Reglas: chess.js (BSD). Libro de aperturas: lichess-org/chess-openings (CC0).</p><button class="gran" id="a-no">Cerrar</button></dialog>
 
@@ -177,5 +196,5 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <symbol id="i-pa" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M9 11h6M10 11c0 4-2 5-3 8h10c-1-3-3-4-3-8"/></symbol>
 <symbol id="i-en" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></symbol>
 </defs></svg>
-<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
+<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="plan.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>

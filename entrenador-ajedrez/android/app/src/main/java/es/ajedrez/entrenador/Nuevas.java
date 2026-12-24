@@ -46,9 +46,4 @@ final class Nuevas {
         return r;
     }
     private static String ruta(YearMonth m) { return m.toString().replace('-', '/'); }
-    static int tocan(JSONArray t, long ahora) {
-        int n = 0;
-        for (int i = 0; t != null && i < t.length(); i++) if (t.optLong(i) <= ahora) n++;
-        return n;
-    }
 }
