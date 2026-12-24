@@ -111,6 +111,9 @@ public class Recordar extends BroadcastReceiver {
         LocalDateTime x = LocalDate.now().atStartOfDay();
         int m = proximo(t.getHour() * 60 + t.getMinute(), hora);
         x = x.toLocalDate().plusDays(m / 1440).atTime(m % 1440 / 60, m % 60);
-        a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, x.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), pi);
+        long ms = x.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        // Sin hora exacta, Android puede retrasarla hasta una hora.
+        if (android.os.Build.VERSION.SDK_INT < 31 || a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi);
+        else a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi);
     }
 }
