@@ -547,7 +547,7 @@ function nube(){
     if(!D.ajustes._gen)await graba('ajustes',[{id:'_gen',t:1,g:Math.random().toString(36).slice(2)}]);
     const de=D.ajustes._gen.g+hash(clave);if(e.de!==de){for(const k in e)delete e[k];e.de=de}
     try{const r=await Nube.sincroniza({clave,e,D,aplica:(c,ds)=>graba(c,ds)});bien=true;
-      if(clave===claveN())ponN('aj2-nubee',JSON.stringify(e));sinc='en este dispositivo y en tu GitHub privado';nubeE='Sincronizado a las '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+      if(clave===claveN())ponN('aj2-nubee',JSON.stringify(e));sinc='en este dispositivo y en tu GitHub privado';const np=vivas().length,nc=cartas().length;nubeE=`Sincronizado a las ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}: ${np===1?'1 partida':np+' partidas'} y ${nc===1?'1 ejercicio':nc+' ejercicios'}.${aj().usuario?'':' Falta tu usuario de chess.com: escríbelo arriba.'}`;
       if(r.llega){aplicaAj();if(R&&!D.partidas[R.id]?.borrada)pintaRev();pinta();cuentaFondo()}
     }catch(x){nubeE=Nube.explica(x);nubeE=nubeE[0].toUpperCase()+nubeE.slice(1);sinc='en este dispositivo, sin sincronizar por ahora'}
     nubeU=Date.now();nubeP=null;pintaNube();if(nubeOtra)nubePronto();return bien})();

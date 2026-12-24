@@ -51,6 +51,8 @@ const Nube=(()=>{
         // repositorio recién creado y vacío: hace falta un primer archivo
         await escribe(()=>q(`${R}/contents/README.md`,{metodo:'PUT',cuerpo:{message:'Primer guardado',content:btoa('# Progreso de ajedrez\n\nLo escribe la app Entrenador de ajedrez. No hace falta tocar nada.\n')}}));continue;
       }
+      // una clave de solo lectura no se nota hasta que hay algo que subir: se comprueba una vez, sin dejar rastro
+      if(!e.w){await escribe(()=>q(`${R}/git/blobs`,{metodo:'POST',cuerpo:{content:'prueba',encoding:'utf-8'}}));e.w=1}
       if(cab!==e.cab){
         const a=await q(`${R}/git/trees/${cab}?recursive=1`),fu=a.tree.filter(x=>x.type==='blob'&&/^(progreso|partidas\/[\d-]+)\.json$/.test(x.path));
         const nue=fu.filter(x=>e.ar[x.path]?.sha!==x.sha);
