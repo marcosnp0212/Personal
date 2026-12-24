@@ -52,3 +52,7 @@ La versión de PC es esta misma carpeta servida como web (GitHub Pages desde la 
 `plan.js` tiene el temario y las reglas: qué se propone según el tiempo, racha, tema en el que conviene trabajar y nivel de los ejercicios. `etapas.txt` son 1.951 ejercicios de la [base de Lichess](https://database.lichess.org/#puzzles) (CC0), uno por línea: `etapa|posición|jugada anterior|solución|evaluación (#n = mate en n)|cómo sigue`. Van de fácil a difícil y el progreso se guarda por su orden: **no reordenar ni quitar líneas**, solo añadir etapas nuevas.
 
 Cada día es `ajustes/dia-AAAA-MM-DD` y cada etapa `ajustes/et-<id>`; se comparten con `nube.js`. En Android, `Recordar.java` avisa a la hora habitual y a las 21:00 si falta la sesión.
+
+Pantallas de referencia: Redmi Note 15 Pro (unos 392 puntos de ancho) y Lenovo Tab P12 en vertical (920 × 1380) y horizontal (1472 × 828). En la tablet vertical el tablero ocupa todo el ancho.
+
+Antes de avisar, `Recordar.java` mira en `ajedrez-progreso` si la sesión de hoy ya se hizo en otro dispositivo. Para eso la clave de GitHub se guarda también en los datos privados de la app.

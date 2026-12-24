@@ -451,7 +451,7 @@ $('h-ed').onclick=()=>{editaH=!editaH;pinta()};$('h-go').onclick=()=>{const f=fa
 $('h-fb').onclick=()=>{segE='cur';pintaEnt();scrollTo(0,0)};$('h-fa').onclick=()=>{ponAj({foco:''});const d=D.ajustes[dia().id];if(d)guardaDia({...d,fo:focoAuto().id});pinta()};
 $('j-cc').onclick=$('j-aq').onclick=$('j-ya').onclick=$('j-no').onclick=e=>{const k=e.currentTarget.id;$('d-jug').close();if(k==='j-aq')ve('jugar');if(k==='j-ya'){cuenta_('par');pinta()}};
 /* cursos */
-function pintaCur(){const f=focoHoy();$('e-cur').innerHTML=TEMARIO.map(t=>`<h3 class="gr">${esc(t.n)}</h3>`+t.l.map(e=>{const a=avance(e);return `<button class="bar" data-e="${e.id}" style="--w:${a*100}%;--c:var(--bien)"><span><b>${esc(e.n)}</b>${e===f?' <em class="sig">Ahora</em>':''}</span><span class="mu">${a>=1?'Dominada':a?Math.round(a*100)+' %':'Nueva'}</span><i></i></button>`}).join('')).join('')}
+function pintaCur(){const f=focoHoy();$('e-cur').innerHTML=TEMARIO.map(t=>`<section><h3 class="gr">${esc(t.n)}</h3>`+t.l.map(e=>{const a=avance(e);return `<button class="bar" data-e="${e.id}" style="--w:${a*100}%;--c:var(--bien)"><span><b>${esc(e.n)}</b>${e===f?' <em class="sig">Ahora</em>':''}</span><span class="mu">${a>=1?'Dominada':a?Math.round(a*100)+' %':'Nueva'}</span><i></i></button>`}).join('')+'</section>').join('')}
 $('e-cur').onclick=e=>{const b=e.target.closest('[data-e]');if(b)abreEt(ETAPAS.find(x=>x.id===b.dataset.e),()=>{segE='cur';ve('entrenar')})};
 let Q=null;const tEt=new Tablero($('t-et'));
 async function abreEt(e,vuelve){Q={e,vuelve,k:0,L:null};if(!etD(e).vista)guarda('ajustes',{...etD(e),vista:1});
@@ -629,12 +629,13 @@ const av_=()=>({nuevas:true,dia:true,...aj().avisos});
 /* sesión de hoy para el recordatorio; si mañana no abres la app, vale el texto general */
 function planFondo(){const d=dia(),r=Plan.racha(dias()).n;return {hecho:d.fin?d.id.slice(4):'',dia:d.id.slice(4),hora:Plan.hora(dias()),racha:r,quedan:d.fin?'':resumenDia(d)}}
 function cuentaFondo(){if(!NATIVA||!lista_)return;const a=av_(),T=Object.values(D.partidas).filter(d=>d.tc).map(d=>d.alta);
-  NATIVA.fondo(JSON.stringify({usuario:(aj().usuario||'').trim().toLowerCase(),visto:Math.floor((T.length?T.reduce((x,y)=>Math.max(x,y),0):Date.now())/1000),no:aj().ccno||[],nuevas:a.nuevas,dia:a.dia,plan:planFondo()}))}
+  NATIVA.fondo(JSON.stringify({usuario:(aj().usuario||'').trim().toLowerCase(),visto:Math.floor((T.length?T.reduce((x,y)=>Math.max(x,y),0):Date.now())/1000),no:aj().ccno||[],nuevas:a.nuevas,dia:a.dia,plan:planFondo(),nube:claveN()&&estadoN.repo?{c:claveN(),r:estadoN.repo}:null}))}
 function copiaDiaria(ya){if(!NATIVA||!lista_||!NATIVA.hayCopia()||!vivas().length)return;let u='';try{u=localStorage.getItem('aj2-copia')}catch(e){}if(!ya&&u===hoy_())return;
   if(NATIVA.copiaEn(copia())){try{localStorage.setItem('aj2-copia',hoy_())}catch(e){}if(ya)aviso('Copia automática activada.')}else aviso('No he podido hacer la copia automática. Elige otro sitio en Ajustes.')}
 window.copiaElegida=()=>{copiaDiaria(true);pintaNat()};
 const pintaNat=()=>{if(!NATIVA)return;const a=av_();document.querySelectorAll('#a-avi button').forEach(b=>b.setAttribute('aria-pressed',!!a[b.dataset.k]));$('a-auto').textContent=NATIVA.hayCopia()?'Quitar copia automática':'Copia automática diaria'};
 $('a-avi').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;const a=av_();a[k]=!a[k];ponAj({avisos:a});pintaNat();if(a[k])NATIVA.permiso();cuentaFondo()};
+if(NATIVA){const x=/xiaomi|redmi|poco/i.test(NATIVA.marca?.()||'');$('a-bat').textContent=x?'Tu móvil retrasa los avisos para ahorrar batería. Para que lleguen a su hora, en la pantalla que se abre activa «Inicio automático» y, en «Ahorro de batería», elige «Sin restricciones».':'Si los avisos llegan tarde, abre los permisos y, en Batería, elige «Sin restricciones».';$('a-batb').onclick=()=>NATIVA.permisos?.()}
 $('a-auto').onclick=()=>{if(NATIVA.hayCopia()){NATIVA.dejaCopia();pintaNat()}else NATIVA.eligeCopia('ajedrez-copia.json')};
 document.querySelectorAll('[data-nat]').forEach(x=>x.hidden=!NATIVA);
 if(NATIVA)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cuentaFondo();copiaDiaria()}});

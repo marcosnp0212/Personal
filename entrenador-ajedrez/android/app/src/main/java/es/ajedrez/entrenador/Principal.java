@@ -130,6 +130,11 @@ public class Principal extends Activity {
             });
         }
         @JavascriptInterface public void fondo(String json) { Fondo.datos(Principal.this).edit().putString("fondo", json).apply(); Recordar.programa(Principal.this); }
+        @JavascriptInterface public String marca() { return Build.MANUFACTURER; }
+        /** Ficha de la app en los ajustes de Android: batería, avisos e inicio automático. */
+        @JavascriptInterface public void permisos() {
+            runOnUiThread(() -> startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
+        }
         @JavascriptInterface public void permiso() {
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
                 runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1));
