@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 public class Principal extends Activity {
     // Dominio que Android reserva para contenido local: nada de esto sale a la red.
     private static final String HOST = "appassets.androidplatform.net", INICIO = "https://" + HOST + "/index.html";
-    private static final Pattern RUTA_CC = Pattern.compile("/cc/[A-Za-z0-9_%-]+/games/(archives|\\d{4}/\\d{2})");
+    private static final Pattern RUTA_CC = Pattern.compile("/cc/[A-Za-z0-9_%-]+/games/(archives|\\d{4}/\\d{2}(/pgn)?)");
     private static final int ABRIR = 1, GUARDAR = 2, COPIA = 3;
     private WebView web;
     private ValueCallback<Uri[]> elegido;
@@ -194,7 +194,7 @@ public class Principal extends Activity {
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent", "EntrenadorAjedrez/1.0 (Android)");
-        c.setRequestProperty("Accept", "application/json");
+        c.setRequestProperty("Accept", ruta.endsWith("/pgn") ? "*/*" : "application/json");
         return c;
     }
 
