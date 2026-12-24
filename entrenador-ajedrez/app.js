@@ -505,12 +505,14 @@ function miraRev(){if(!R)return;const g=G_(R.id);if(!g.d.lista||!g.d.yo||D.ajust
 let N=null,curV=null,curA=null;const tLin=new Tablero($('t-lin'),(u,a)=>jugLin(u,a));
 const COLN=c=>c==='w'?'blancas':'negras';
 function cursoDe(d){let m=d.yo==='w'?3:1,r=null;for(const l of LINEAS)if(l.c===d.yo){let k=0;while(k<l.j.length&&l.j[k]===d.jug[k])k++;if(k>m){m=k;r=l}}return r&&CURSOS.find(c=>c.l.includes(r))}
+/* si ninguna partida llega a una línea del curso, el curso que mejor le va a esa apertura */
+const CUAPE={w:{Italiana:'ita','Apertura del alfil':'ita','Española':'ita',Vienesa:'vie',Siciliana:'cs','Peón de dama':'lon'},b:{Italiana:'e5'}};
 const sabe=l=>(D.lineas[l.id]?.caja||0)>0;
 function pintaApe(){
   const G={};for(const d of vivas())if(d.yo&&d.ape){const k=d.yo+d.ape.split(':')[0];(G[k]=G[k]||[]).push(d)}
   const T=tocaL().length;$('l-go').hidden=!T;$('l-go').textContent=T===1?'Repasar 1 línea':`Repasar ${T} líneas`;
-  $('l-mias').innerHTML=Object.entries(G).sort((a,b)=>b[1].length-a[1].length).slice(0,8).map(([k,L])=>{const v=L.filter(d=>gano(d)==='g').length,s=L.reduce((a,d)=>a+Math.ceil((d.lib+1)/2),0)/L.length,cu=L.map(cursoDe).find(Boolean);
-    return `<button class="ape" ${cu?`data-cu="${cu.id}"`:'disabled'}><b>${esc(k.slice(1))}</b><span class="mu">${COLN(k[0])}</span><span class="mu pq">${L.length===1?'1 partida':L.length+' partidas'}, ${v} ${v===1?'ganada':'ganadas'}. Sales del libro ${L.length>1?'de media ':''}en la jugada ${Math.round(s)}.${cu?' <u>Aprenderla</u>':''}</span></button>`}).join('')||'<p class="mu">Cuando tengas partidas verás aquí qué aperturas juegas y dónde te sales de la teoría.</p>';
+  $('l-mias').innerHTML=['w','b'].map(c=>{const h=Object.entries(G).filter(([k])=>k[0]===c).sort((a,b)=>b[1].length-a[1].length).slice(0,5).map(([k,L])=>{const v=L.filter(d=>gano(d)==='g').length,s=L.reduce((a,d)=>a+Math.ceil((d.lib+1)/2),0)/L.length,n=k.slice(1),cu=CURSOS.find(x=>x.id===CUAPE[c][n])||L.map(cursoDe).find(Boolean);
+    return `<button class="ape" ${cu?`data-cu="${cu.id}"`:'disabled'}><b>${esc(n)}</b><span class="mu pq">${L.length===1?'1 partida':L.length+' partidas'}, ${v} ${v===1?'ganada':'ganadas'}. Sales del libro ${L.length>1?'de media ':''}en la jugada ${Math.round(s)}.${cu?' <u>Curso: '+esc(cu.n)+'</u>':''}</span></button>`}).join('');return h&&`<h3 class="gr">Con ${COLN(c)}</h3>`+h}).join('')||'<p class="mu">Cuando tengas partidas verás aquí qué aperturas juegas y dónde te sales de la teoría.</p>';
   $('l-cur').innerHTML=['w','b'].map(c=>`<h3 class="gr">Con ${COLN(c)}</h3>`+CURSOS.filter(x=>x.c===c).map(x=>{const n=x.l.filter(sabe).length;return `<button class="bar" data-cu="${x.id}" style="--w:${n/x.l.length*100}%;--c:var(--bien)"><span><b>${esc(x.n)}</b></span><span class="mu">${n} de ${x.l.length}</span><i></i></button>`}).join('')).join('')}
 $('e-ape').onclick=e=>{const b=e.target.closest('[data-cu]');if(b)abreCurso(CURSOS.find(c=>c.id===b.dataset.cu))};
 $('l-go').onclick=()=>{const L=tocaL();linEmp(L[0],'examen',L.slice(1))};
