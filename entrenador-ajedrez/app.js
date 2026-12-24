@@ -61,7 +61,7 @@ function nueva(p,extra={}){
   return {id};
 }
 /* versión de las explicaciones: las partidas revisadas con otra anterior se vuelven a explicar al abrirlas */
-const VEX=2;
+const VEX=3,BUENAS=['brillante','genial'];
 const analizando=new Map();
 function analiza(id){
   if(analizando.has(id))return analizando.get(id);
@@ -76,6 +76,11 @@ function analiza(id){
     const ks=[...dud].filter(k=>g.pos[k].ev.term==null);n=0;
     await Promise.all(ks.map(async k=>{const e=await Motor.busca(g.pos[k].fen,{depth:18,ms:1100,grupo:gr});if(e){if(e.depth>=(g.pos[k].ev.depth||0))g.pos[k].ev=e;g.pct=++n/ks.length;suave()}}));
     if(D.partidas[id].borrada){analizando.delete(id);return}
+    clasifica(g);g.paso='Buscando las geniales';av();
+    const bs=g.mv.map((m,i)=>i).filter(i=>!g.pos[i].ev.s2&&mira2(g,i,6));n=0;
+    await Promise.all(bs.map(async i=>{const m=g.mv[i],c=m.color;for(const [depth,ms] of [[13,450],[18,2200]]){const e=await Motor.busca(m.fb,{depth,ms,multi:2,grupo:gr}),L=e?.lineas||[],y=L.find(l=>l.best===m.uci),s=L.find(l=>l.best!==m.uci);if(L.length<2||!s)continue;
+      const dif=Math.round(((y?Wde(y,c):Math.min(m.desp,Wde(s,c)))-Wde(s,c))*10)/10;const v=g.pos[i].ev;if(e.depth>=(v.depth||0))Object.assign(v,{cp:e.cp,mate:e.mate,pv:e.pv,best:e.best,depth:e.depth});v.s2={cp:s.cp,mate:s.mate,pv:s.pv.slice(0,6),dif};if(dif<6||(dif>24&&!entregaP(m)))break}g.pct=++n/bs.length;suave()}));
+    if(D.partidas[id].borrada){analizando.delete(id);return}
     clasifica(g);g.paso='Explicando';av();
     const E=g.mv.map((m,i)=>i).filter(i=>MAL.includes(g.mv[i].cls));n=0;
     await Promise.all(E.map(async i=>{await preguntas(g.mv[i].fb,g.mv[i].fen,g.pos[i].ev,g.pos[i+1].ev,f=>Motor.busca(f,{depth:14,ms:300,grupo:gr}));g.pct=++n/E.length;suave()}));
@@ -87,7 +92,7 @@ function analiza(id){
 }
 /* datos cortos para listas y progreso */
 function resume(g){const d=g.d,pr=precision(g);d.pw=pr.w;d.pb=pr.b;d.fallos=[];
-  g.mv.forEach((m,i)=>{if(MAL.includes(m.cls))d.fallos.push([i,m.cls,mot(g,i).tema,fase(g,i)])});
+  g.mv.forEach((m,i)=>{if(MAL.includes(m.cls))d.fallos.push([i,m.cls,mot(g,i).tema,fase(g,i)])});d.top=d.yo?BUENAS.map(k=>g.mv.filter(m=>m.color===d.yo&&m.cls===k).length):[0,0];
   const paso=Math.max(1,g.pos.length/40);d.curva=[];for(let k=0;k<g.pos.length;k+=paso)d.curva.push(Math.round(W(g.pos[Math.floor(k)].ev)));d.curva.push(Math.round(W(g.pos[g.pos.length-1].ev)))}
 const mot=(g,i)=>g.mv[i].mot&&g.mv[i].motk===NOTA+g.d.yo+g.paso?g.mv[i].mot:(g.mv[i].motk=NOTA+g.d.yo+g.paso,g.mv[i].mot=motivo({fen:g.mv[i].fb,mv:g.mv[i],a:g.pos[i].ev,b:g.pos[i+1].ev,prev:g.mv[i-1],mia:!g.d.yo||g.mv[i].color===g.d.yo}));
 function fichas(g){
@@ -125,7 +130,7 @@ function pinta(){
       $('hoy-b').textContent=!L.length?SOLO?(aj().usuario?'Traer partidas':'Poner mi usuario'):'Añadir partida':p?'Revisarla':'Jugar una partida'}
     const pe=L.filter(d=>!d.lista).length;if(!revisando){$('b-pend').hidden=pe<2;$('b-pend').textContent=`Revisar las ${pe} pendientes`}
     const F=filtra(L);$('buscar').hidden=L.length<8;$('b-mas').hidden=F.length<=tope;$('lista').innerHTML=L.length&&!F.length?'<p class="mu">Ninguna partida coincide.</p>':L.length?F.slice(0,tope).map(d=>{const r=gano(d),mi=d.yo==='w'?d.pw:d.yo==='b'?d.pb:null,er=(d.fallos||[]).filter(f=>f[1]==='grave'&&(!d.yo||(D.partidas[d.id].jug,(f[0]%2===0)===((d.fen0?turno(d.fen0):'w')===d.yo)))).length;
-      return `<button class="par" data-id="${esc(d.id)}"><b>${esc(d.yo==='w'?d.ne:d.yo==='b'?d.bl:d.bl+' – '+d.ne)}</b>${curva(d.curva)}<span class="pq">${r==='g'?'<b class="g">Ganaste</b>':r==='p'?'<b class="p">Perdiste</b>':r==='t'?'<b>Tablas</b>':esc(d.res==='*'?'Sin resultado':d.res)}${d.yo?' con '+(d.yo==='w'?'blancas':'negras'):''}${d.tc?`, ${RIT[d.tc]||esc(d.tc)}`:''}</span><span class="pq mu">${d.lista?(mi!=null?`Precisión ${mi} %, `:'')+er+(er===1?' error grave':' errores graves'):'Sin revisar'}</span></button>`}).join(''):'<p class="mu">Aquí se guardan tus partidas, las que pegues y las que juegues contra el motor.</p>';
+      return `<button class="par" data-id="${esc(d.id)}"><b>${esc(d.yo==='w'?d.ne:d.yo==='b'?d.bl:d.bl+' – '+d.ne)}</b>${curva(d.curva)}<span class="pq">${r==='g'?'<b class="g">Ganaste</b>':r==='p'?'<b class="p">Perdiste</b>':r==='t'?'<b>Tablas</b>':esc(d.res==='*'?'Sin resultado':d.res)}${d.yo?' con '+(d.yo==='w'?'blancas':'negras'):''}${d.tc?`, ${RIT[d.tc]||esc(d.tc)}`:''}</span><span class="pq mu">${d.lista?(mi!=null?`Precisión ${mi} %, `:'')+er+(er===1?' error grave':' errores graves')+(d.top||[]).map((n,k)=>n?`, ${n} ${['brillante','genial'][k]}${n>1?['s','es'][k]:''}`:'').join(''):'Sin revisar'}</span></button>`}).join(''):'<p class="mu">Aquí se guardan tus partidas, las que pegues y las que juegues contra el motor.</p>';
   }
   if(lista_)miraDia();if(vista==='entrenar')pintaEnt();if(vista==='progreso')pintaPro();if(vista==='jugar')pintaJ();
 }
@@ -170,7 +175,7 @@ async function amenaza(fen){if(new Chess(fen).in_check())return {t:'Hay jaque en
   return {t:mt?`Amenaza mate en ${Math.abs(e.mate)} empezando por ${san(m.san)}.`:`Amenaza ${conPq(san(m.san),porque(f,e))}.`,u:e.best}}
 const FL={m:'#0b9a7a',r:'#d93636'};
 function flR(){const g=G_(R.id),fl=[];if(R.pun?.u)fl.push({u:R.pun.u,c:FL.r});
-  if(R.vari){if(R.vari.ev?.best)fl.push({u:R.vari.ev.best,c:FL.m})}else if(R.ply){const m=g.mv[R.ply-1],a=g.pos[R.ply-1].ev;if(m.cls&&m.cls!=='best'&&m.cls!=='libro'&&a?.best)fl.push({u:a.best,c:FL.m})}tRev.flechas(fl);return fl}
+  if(R.vari){if(R.vari.ev?.best)fl.push({u:R.vari.ev.best,c:FL.m})}else if(R.ply){const m=g.mv[R.ply-1],a=g.pos[R.ply-1].ev;if(m.cls&&!['best','libro','genial'].includes(m.cls)&&a?.best&&a.best!==m.uci)fl.push({u:a.best,c:FL.m})}tRev.flechas(fl);return fl}
 function pintaEva(){const e=R.vari?R.vari.ev:G_(R.id).pos[R.ply].ev;$('r-eva').firstElementChild.style.width=(e?W(e):50)+'%';$('r-eva').lastElementChild.textContent=evTxt(e)}
 let pend=0;
 function pintaRev(suave,arr){
@@ -196,6 +201,8 @@ function pintaCo(){
     if(!c)h+=`<p class="mu">Calculando…</p>`;
     else if(MAL.includes(m.cls)){const x=g.d.coach?.mom?.[i];const y=mot(g,i);h+=`<p>${esc(x||y.que)}</p>${x?'':`<p><b>${esc(y.mejor)}</b></p>`}<p class="mu">${esc(y.estado)}</p>`;ch.push(chip('linea','Ver la buena',1),chip('castigo','Ver el castigo'))}
     else if(m.cls==='libro'){const e=enLibro(m.fen);h+=`<p>${esc(e&&e.n?e.n+'.':'Jugada conocida de la teoría.')}</p>`}
+    else if(BUENAS.includes(m.cls)){const s=a.s2,o=juega(m.fb,s.pv,1)[0],p=frase(porque(m.fb,m.uci===a.best?a:{...b,best:m.uci,pv:[m.uci,...(b.pv||[])]},{prev:g.mv[i-1]})),tu=!g.d.yo||m.color===g.d.yo,Z=juega(m.fen,b.pv,2),si=m.cls==='brillante'&&Z[1]&&Z[0].captured&&Z[0].captured!=='p'?` Si ${san(Z[0].san)}, ${tu?'sigues':'sigue'} con ${san(Z[1].san)}.`:'';
+      h+=`<p>${m.cls==='brillante'?`${tu?'Entregas':'Entrega'} material a propósito, y es lo correcto. `:`Era la única buena. `}${esc(p+si)}</p>${o&&m.desp-Wde(s,m.color)>=5?`<p class="mu">Con la siguiente mejor, ${esc(san(o.san))}, la evaluación quedaba en ${evTxt(s)}; con esta, ${evTxt(b)}.</p>`:''}`}
     else if(m.cls==='best')h+=`<p>${esc(b.term!=null?(b.term===50?'La partida acaba en tablas.':'Jaque mate.'):frase(porque(m.fb,a,{prev:g.mv[i-1]}))||'La que elige Stockfish.')}</p>`;
     else{const B=juega(m.fb,a.pv,1)[0];h+=`<p>Jugada correcta. El motor prefería ${esc(conPq(san(B?.san),porque(m.fb,a,{prev:g.mv[i-1]})))}. La diferencia es pequeña.</p>`;ch.push(chip('linea','Ver la buena'))}
     if(sale){const L=sigueLibro(m.fb).slice(0,3);if(L.length)h+=`<p class="mu">Aquí se acaba el libro. Lo conocido era ${L.map(x=>`<b>${esc(san(x.san))}</b>`).join(', ').replace(/, ([^,]*)$/,' o $1')}.</p>`}
@@ -228,17 +235,17 @@ $('r-seg').onclick=e=>{const b=e.target.closest('button');if(b){R.seg=b.dataset.
 function grafR(){
   const g=G_(R.id),s=$('graf'),w=s.clientWidth||320,h=40,n=g.pos.length-1,X=k=>(k/n*w).toFixed(1),Y=p=>(h-W(p.ev)/100*h).toFixed(1);
   let d=`M0 ${h}`,u=50;g.pos.forEach((p,k)=>{if(p.ev)u=W(p.ev);d+=`L${X(k)} ${(h-u/100*h).toFixed(1)}`});
-  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<rect width="${w}" height="${h}" fill="#3a3d4d"/><path d="${d}L${w} ${h}Z" fill="#eceef8"/><path d="M0 20H${w}" stroke="#8b8fa3" stroke-dasharray="2 4"/>`+g.mv.map((m,i)=>['grave','error'].includes(m.cls)?`<circle cx="${X(i+1)}" cy="${Math.max(5,Math.min(35,Y(g.pos[i+1])))}" r="${!g.d.yo||m.color===g.d.yo?4:2.5}" fill="${m.cls==='grave'?'#e5383b':'#f08a24'}"/>`:'').join('')+`<path d="M${X(R.ply)} 0V${h}" stroke="#ffcf3f" stroke-width="3"/>`;
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<rect width="${w}" height="${h}" fill="#3a3d4d"/><path d="${d}L${w} ${h}Z" fill="#eceef8"/><path d="M0 20H${w}" stroke="#8b8fa3" stroke-dasharray="2 4"/>`+g.mv.map((m,i)=>['grave','error','brillante','genial'].includes(m.cls)?`<circle cx="${X(i+1)}" cy="${Math.max(5,Math.min(35,Y(g.pos[i+1])))}" r="${!g.d.yo||m.color===g.d.yo?4:2.5}" fill="${{grave:'#e5383b',error:'#f08a24',genial:'#4f8df7',brillante:'#12b5b0'}[m.cls]}"/>`:'').join('')+`<path d="M${X(R.ply)} 0V${h}" stroke="#ffcf3f" stroke-width="3"/>`;
 }
 {const f=e=>{const b=$('graf').getBoundingClientRect();ir(Math.round((e.clientX-b.left)/b.width*G_(R.id).mv.length))};let on=0;
  $('graf').addEventListener('pointerdown',e=>{on=1;$('graf').setPointerCapture(e.pointerId);f(e)});$('graf').addEventListener('pointermove',e=>on&&f(e));$('graf').addEventListener('pointerup',()=>on=0);$('graf').addEventListener('pointercancel',()=>on=0)}
 const obsGraf=new ResizeObserver(()=>R&&grafR());obsGraf.observe($('graf'));
-function pintaJug(g){let h='';g.mv.forEach((m,i)=>{if(m.color==='w'||!i)h+=`<span>${m.num}</span>`;if(!i&&m.color==='b')h+='<span></span>';const c=MAL.includes(m.cls);h+=`<button data-p="${i+1}" class="${c?'x ':''}${R.ply===i+1?'on':''}"${c?` style="--c:${CLS[m.cls].c}"`:''}>${esc(san(m.san))}${c?CLS[m.cls].s:''}</button>`});$('r-jug').innerHTML=h}
+function pintaJug(g){let h='';g.mv.forEach((m,i)=>{if(m.color==='w'||!i)h+=`<span>${m.num}</span>`;if(!i&&m.color==='b')h+='<span></span>';const c=MAL.includes(m.cls)||BUENAS.includes(m.cls);h+=`<button data-p="${i+1}" class="${c?'x ':''}${R.ply===i+1?'on':''}"${c?` style="--c:${CLS[m.cls].c}"`:''}>${esc(san(m.san))}${c?CLS[m.cls].s:''}</button>`});$('r-jug').innerHTML=h}
 $('r-jug').onclick=e=>{const b=e.target.closest('button');if(b){ir(+b.dataset.p);scrollTo({top:0,behavior:'smooth'})}};
 function pintaRes(g){
   const d=g.d,n=(c,k)=>g.mv.filter(m=>m.color===c&&m.cls===k).length,pr=g.pos.every(p=>p.ev)?precision(g):{};
   let h=`<div class="res"><span></span><span class="d">Blancas</span><span class="d">Negras</span><span>Precisión</span><span class="d xl">${pr.w??'…'}</span><span class="d xl">${pr.b??'…'}</span>`;
-  for(const [k,t] of [['libro','De libro'],['best','Mejores jugadas'],['imp','Imprecisiones'],['error','Errores'],['grave','Errores graves']])h+=`<span>${t}</span><span class="d" style="color:${CLS[k].c}">${n('w',k)}</span><span class="d" style="color:${CLS[k].c}">${n('b',k)}</span>`;
+  for(const [k,t] of [['brillante','Brillantes'],['genial','Geniales'],['libro','De libro'],['best','Mejores jugadas'],['imp','Imprecisiones'],['error','Errores'],['grave','Errores graves']])h+=`<span>${t}</span><span class="d" style="color:${CLS[k].c}">${n('w',k)}</span><span class="d" style="color:${CLS[k].c}">${n('b',k)}</span>`;
   h+=`</div><div class="fila" style="margin:16px 0 6px"><span>Jugué con</span><div class="seg" style="flex:1;margin:0"><button data-y="w" aria-pressed="${d.yo==='w'}">Blancas</button><button data-y="b" aria-pressed="${d.yo==='b'}">Negras</button></div></div>`;
   if(d.coach)h+=`<div class="txt" style="margin-top:14px"><h3 style="font-size:20px;margin-bottom:8px">El entrenador</h3>${rico(d.coach.resumen)}${d.coach.consejos?.length?'<ul>'+d.coach.consejos.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}</div>`;
   if((sample||SOLO)&&d.lista)h+=`<button class="gran${d.coach?'':' pri'}" data-coach ${g.pide?'disabled':''}>${g.pide?'El entrenador está mirando la partida…':d.coach?'Volver a pedir el resumen':sample?'Que Claude me la explique':'Explicármela en la app de Claude'}</button>${g.perr?`<p style="color:var(--grave);margin-top:8px">${esc(g.perr)}</p>`:''}`;

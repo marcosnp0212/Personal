@@ -4,7 +4,7 @@ const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
 const NOM={p:'peón',n:'caballo',b:'alfil',r:'torre',q:'dama',k:'rey'};
 const FEM={r:1,q:1};
 const el_=t=>(FEM[t]?'la ':'el ')+NOM[t];
-const CLS={grave:{n:'Error grave',s:'??',c:'var(--grave)'},error:{n:'Error',s:'?',c:'var(--error)'},imp:{n:'Imprecisión',s:'?!',c:'var(--imp)'},best:{n:'La mejor',s:'★',c:'var(--bien)'},libro:{n:'De libro',s:'L',c:'#8a5a2b'},ok:{n:'Buena',s:'✓',c:'var(--mute)'}};
+const CLS={brillante:{n:'Brillante',s:'!!',c:'var(--bri)'},genial:{n:'Genial',s:'!',c:'var(--gen)'},grave:{n:'Error grave',s:'??',c:'var(--grave)'},error:{n:'Error',s:'?',c:'var(--error)'},imp:{n:'Imprecisión',s:'?!',c:'var(--imp)'},best:{n:'La mejor',s:'★',c:'var(--bien)'},libro:{n:'De libro',s:'L',c:'#8a5a2b'},ok:{n:'Buena',s:'✓',c:'var(--mute)'}};
 const MAL=['grave','error','imp'];
 let NOTA='es';
 const san=s=>NOTA==='es'?String(s||'').replace(/[NBRQK]/g,c=>({N:'C',B:'A',R:'T',Q:'D',K:'R'}[c])):String(s||'');
@@ -15,7 +15,7 @@ const flipT=f=>{const p=f.split(' ');p[1]=p[1]==='w'?'b':'w';p[3]='-';return p.j
 
 function W(ev){if(!ev)return 50;if(ev.term!=null)return ev.term;if(ev.mate!=null)return ev.mate>0?100:0;return 50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1000,Math.min(1000,ev.cp))))-1)}
 const Wde=(ev,c)=>c==='w'?W(ev):100-W(ev);
-function evTxt(ev){if(!ev)return '…';if(ev.term!=null)return ev.term===50?'tablas':'mate';if(ev.mate!=null)return (ev.mate>0?'+':'−')+'M'+Math.abs(ev.mate);const v=ev.cp/100;return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',')}
+function evTxt(ev){if(!ev)return '…';if(ev.term!=null)return ev.term===50?'tablas':'mate';if(ev.mate!=null)return (ev.mate>0?'+':'−')+'M'+Math.abs(ev.mate);const v=Math.round(ev.cp/10)/10;return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',')}
 function juega(fen,pv,n=8){const c=new Chess(fen),o=[];for(const u of (pv||[]).slice(0,n)){const m=c.move(uci(u));if(!m)break;o.push({...m,fen:c.fen()})}return o}
 function numera(fen,ms){const p=fen.split(' ');let n=+p[5],w=p[1]==='w',s='';ms.forEach((m,i)=>{const t=san(m.san||m);if(w)s+=n+'.'+t+' ';else{s+=(i?'':n+'…')+t+' ';n++}w=!w});return s.trim()}
 function mater(fen){let s=0;for(const ch of fen.split(' ')[0]){const v=VAL[ch.toLowerCase()];if(v)s+=ch<'a'?v:-v}return s}
@@ -49,11 +49,20 @@ function monta(d){
   (d.ev||[]).forEach((e,k)=>{if(e&&pos[k]&&!pos[k].ev)pos[k].ev={cp:e[0],mate:e[1],pv:e[2]?e[2].split(' '):[],best:(e[2]||'').split(' ')[0]||null,depth:e[3],...e[4]}});
   const G={d,pos,mv};clasifica(G);return G;
 }
-const guardaEv=G=>G.pos.map(p=>p.ev&&p.ev.term==null?[p.ev.cp??null,p.ev.mate??null,(p.ev.pv||[]).join(' '),p.ev.depth||0,...(p.ev.am||p.ev.th||p.ev.rc?[{am:p.ev.am,th:p.ev.th,rc:p.ev.rc}]:[])]:null);
+const guardaEv=G=>G.pos.map(p=>p.ev&&p.ev.term==null?[p.ev.cp??null,p.ev.mate??null,(p.ev.pv||[]).join(' '),p.ev.depth||0,...(p.ev.am||p.ev.th||p.ev.rc||p.ev.s2?[{am:p.ev.am,th:p.ev.th,rc:p.ev.rc,s2:p.ev.s2}]:[])]:null);
 /* mismos umbrales que Lichess: caída de probabilidad de victoria de 5, 10 y 15 puntos */
 function clasUna(antes,desp,esMejor){const drop=Math.max(0,antes-desp);return {drop:esMejor?0:drop,cls:esMejor?'best':drop>=15?'grave':drop>=10?'error':drop>=5?'imp':'ok'}}
 function clasifica(G){G.mv.forEach((m,i)=>{const a=G.pos[i].ev,b=G.pos[i+1].ev;if(!a||!b||a.term!=null){m.cls=null;return}
-  m.antes=Wde(a,m.color);m.desp=Wde(b,m.color);Object.assign(m,clasUna(m.antes,m.desp,m.uci===a.best||(b.term!=null&&b.term!==50)));m.lib=!G.d.fen0&&i<(G.d.lib||0)&&!!enLibro(m.fen);if(m.lib&&m.drop<10)m.cls='libro'})}
+  m.antes=Wde(a,m.color);m.desp=Wde(b,m.color);Object.assign(m,clasUna(m.antes,m.desp,m.uci===a.best||(b.term!=null&&b.term!==50)));m.lib=!G.d.fen0&&i<(G.d.lib||0)&&!!enLibro(m.fen);if(m.lib&&m.drop<10)m.cls='libro';else m.cls=destaca(G,i)||m.cls})}
+/* jugadas que merece la pena mirar por si son geniales o brillantes: buenas, con alternativas y que no sean devolver un cambio */
+const mira2=(G,i,tope=2)=>{const m=G.mv[i],p=G.mv[i-1];return ['best','ok','imp','genial','brillante'].includes(m.cls)&&m.drop<tope&&!m.lib&&m.desp>=45&&!m.san.includes('#')&&!(p&&p.captured&&p.to===m.to)&&legales(m.fb).length>1};
+/* material que el rival puede llevarse de más tras la jugada; 0 si esa pieza ya estaba perdida antes */
+function entregaP(m){const L=legales(m.fen).filter(x=>x.captured&&x.captured!=='p');let r=0;for(const x of L)r=Math.max(r,rinde(m.fen,x));r-=(VAL[m.captured]||0)+(m.promotion?VAL[m.promotion]-1:0);if(r<2)return 0;
+  const ya=colgadas(m.fb,m.color==='w'?'b':'w').filter(x=>x.t!=='p')[0];return r-(ya&&ya.sq!==m.from?ya.v:0)>=2?r:0}
+/* s2 = la mejor de las otras jugadas (dos líneas de Stockfish). Brillante: entregas material y es lo correcto. Genial: la única que mantiene la partida */
+function destaca(G,i){const m=G.mv[i],s=G.pos[i].ev.s2;if(!s||!mira2(G,i))return '';const o=Wde(s,m.color);
+  if(m.desp>=50&&o<=90&&s.dif>=-1&&entregaP(m))return 'brillante';
+  return s.dif>=15&&o<=80&&!(m.captured&&rinde(m.fb,m)>=VAL[m.captured]&&VAL[m.captured]>=3)?'genial':''}
 /* precisión al estilo Lichess: media ponderada por volatilidad + media armónica */
 function precision(G){
   const w=G.pos.map(p=>W(p.ev)),n=G.mv.length,r={w:null,b:null};if(!n||G.pos.some(p=>!p.ev))return r;w[0]=W({cp:15});
