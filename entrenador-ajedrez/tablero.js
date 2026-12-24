@@ -51,7 +51,7 @@ class Tablero{
   legal(){return this.leg||(this.leg=new Chess(this.o.fen).moves({verbose:true}))}
   mia(sq){const x=this.pz.get(sq),t=turno(this.o.fen);return x&&x.k[0]===t&&(this.o.mover==='a'||this.o.mover===t)}
   baja(e){
-    if(!this.o.mover||e.target.closest('.cor')||(e.button||0)>0)return;const sq=this.sqDe(e);if(!sq)return;
+    if(this.arr||!this.o.mover||e.target.closest('.cor')||(e.button||0)>0)return;const sq=this.sqDe(e);if(!sq)return;
     if(this.sel&&this.sel!==sq&&this.legal().some(m=>m.from===this.sel&&m.to===sq)){const s=this.sel;this.sel=null;this.haz(s,sq);return}
     if(!this.mia(sq)){this.sel=null;this.pinta();return}
     this.era=this.sel===sq;this.sel=sq;this.pinta();
@@ -59,11 +59,12 @@ class Tablero{
   }
   mueve(e){const a=this.arr;if(!a)return;if(!a.on&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<6)return;
     if(!a.on){a.on=true;a.el.classList.add('coge')}
-    const b=this.el.getBoundingClientRect(),q=b.width/8;a.el.style.transform=`translate(${e.clientX-b.left-q/2}px,${e.clientY-b.top-q*(e.pointerType==='touch'?.95:.5)}px)`}
-  sube(e){const a=this.arr;this.arr=null;if(!a)return;a.el.classList.remove('coge');const sq=this.sqDe(e);
+    const b=this.el.getBoundingClientRect(),q=b.width/8;a.el.style.transform=`translate(${e.clientX-b.left-q/2}px,${e.clientY-b.top-q*(e.pointerType==='touch'?.95:.5)}px) scale(1.35)`;
+    let d=this.sqDe(e);if(d===a.sq||!this.legal().some(m=>m.from===a.sq&&m.to===d))d=null;if(d!==a.d){a.d=d;this.mar.querySelector('.h')?.remove();if(d)this.mar.insertAdjacentHTML('beforeend',`<i class="h" style="${this.en(d)}"></i>`)}}
+  sube(e){const a=this.arr;this.arr=null;if(!a)return;a.el.classList.remove('coge');this.mar.querySelector('.h')?.remove();const sq=this.sqDe(e);
     if(!a.on){if(this.era){this.sel=null;this.pinta()}return}
     if(sq&&sq!==a.sq&&this.legal().some(m=>m.from===a.sq&&m.to===sq)){this.sel=null;this.haz(a.sq,sq,true)}else this.sit(a.el,a.sq)}
-  suelta(){if(this.arr){this.arr.el.classList.remove('coge');this.sit(this.arr.el,this.arr.sq);this.arr=null}}
+  suelta(){if(this.arr){this.mar.querySelector('.h')?.remove();this.arr.el.classList.remove('coge');this.sit(this.arr.el,this.arr.sq);this.arr=null}}
   haz(f,t,arr){
     const ms=this.legal().filter(m=>m.from===f&&m.to===t);this.pinta();
     if(!ms[0].promotion)return this.onMove(f+t,arr);
