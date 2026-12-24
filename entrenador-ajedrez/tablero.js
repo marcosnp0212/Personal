@@ -51,6 +51,7 @@ class Tablero{
   legal(){return this.leg||(this.leg=new Chess(this.o.fen).moves({verbose:true}))}
   mia(sq){const x=this.pz.get(sq),t=turno(this.o.fen);return x&&x.k[0]===t&&(this.o.mover==='a'||this.o.mover===t)}
   baja(e){
+    if(this.o.toca){const q=this.sqDe(e);if(q)this.o.toca(q);return}
     if(this.arr||!this.o.mover||e.target.closest('.cor')||(e.button||0)>0)return;const sq=this.sqDe(e);if(!sq)return;
     if(this.sel&&this.sel!==sq&&this.legal().some(m=>m.from===this.sel&&m.to===sq)){const s=this.sel;this.sel=null;this.haz(s,sq);return}
     if(!this.mia(sq)){this.sel=null;this.pinta();return}
@@ -70,7 +71,8 @@ class Tablero{
     if(!ms[0].promotion)return this.onMove(f+t,arr);
     const [x,y]=this.xy(t),d=document.createElement('div'),c=turno(this.o.fen);d.className='cor';d.style.cssText=`left:${x*12.5}%;${y<4?'top:0':'bottom:0'}`;
     d.innerHTML='qnrb'.split('').map(p=>`<button aria-label="${NOM[p]}" data-p="${p}"><i class="pz ${c}${p}"></i></button>`).join('');
-    d.onclick=e=>{const b=e.target.closest('button');if(b){this.quitaCor();this.onMove(f+t+b.dataset.p,arr)}};this.el.append(d);
+    let ya=false;d.onpointerdown=()=>{ya=true}; // el toque que abre el selector no puede elegir por ti
+    d.onclick=e=>{const b=e.target.closest('button');if(b&&(ya||!e.detail)){this.quitaCor();this.onMove(f+t+b.dataset.p,arr)}};this.el.append(d);
   }
   quitaCor(){this.el.querySelector('.cor')?.remove()}
 }

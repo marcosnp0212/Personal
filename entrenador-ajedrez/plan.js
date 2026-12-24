@@ -1,6 +1,13 @@
 /* Cursos por etapas y sesión diaria. Aquí solo hay contenidos y reglas; las pantallas están en app.js.
    Los ejercicios (etapas.txt) son de la base de Lichess (CC0) y cada solución está comprobada con Stockfish. */
 const TEMARIO=[
+{id:'not',n:'Leer y escribir jugadas',l:[
+{id:'ncas',n:'Casillas al vuelo',not:'cas',seg:3,idea:'Oír «f6» y que se te vayan los ojos solos.',tip:'Las columnas son letras, de la a a la h, y las filas son números, del 1 al 8. Primero la letra y luego el número. Se cuentan siempre desde el lado de las blancas, así que con negras a1 queda arriba a la derecha. Truco: apréndete las cuatro del centro, d4, e4, d5 y e5, y llega a las demás desde ahí.'},
+{id:'nlee',n:'Leer jugadas',not:'lee',seg:7,idea:'Lees la jugada y la haces en el tablero.',tip:'Una jugada se lee en orden: qué pieza mueve, si captura y a qué casilla llega. Sin letra delante es un peón. La x es captura, el + es jaque y el # es mate.'},
+{id:'nesc',n:'Escribir jugadas',not:'esc',seg:12,idea:'Ves la jugada y la escribes.',tip:'Pregúntate siempre lo mismo: qué pieza es, si captura algo, a qué casilla va y si da jaque. Las piezas van en mayúscula y las columnas en minúscula: Axc4 es el alfil y bxc4 es el peón de la columna b.'},
+{id:'nesp',n:'Casos raros',not:'esp',seg:14,idea:'Enroques, coronaciones, al paso y dos piezas que pueden ir al mismo sitio.',tip:'Si dos piezas iguales pueden llegar a la misma casilla, se añade la columna de la que sale: Cbd2. Si están en la misma columna, la fila: T1e2. Enroque corto, O-O; largo, O-O-O. Coronar, e8=D. Capturar al paso se escribe como cualquier captura de peón.'},
+{id:'ning',n:'Letras en inglés',not:'ing',seg:8,idea:'Las que verás en vídeos, libros y muchas páginas.',tip:'Solo cambian las letras de las piezas: N es caballo, B es alfil, R es torre, Q es dama y K es rey. Ojo con la R: en español es el rey y en inglés, la torre.'},
+{id:'nver',n:'Seguir una línea de cabeza',not:'ver',seg:25,idea:'Leer varias jugadas sin mover nada y ver cómo queda el tablero.',tip:'Es lo que haces al calcular en una partida y al leer un comentario. Mueve las piezas en tu cabeza una a una y fíjate en qué casilla se queda vacía y cuál se ocupa. Empieza con dos jugadas y sube a cuatro según aciertas.'}]},
 {id:'pie',n:'No perder piezas',l:[
 {id:'gratis',n:'Piezas gratis',idea:'Antes de pensar en planes, mira si el rival ha dejado algo sin defender.',tip:'Una pieza está gratis cuando la atacas y nadie puede recapturar. Repasa las piezas del rival una a una: ¿quién la defiende? Si la respuesta es «nadie», mira si puedes llegar. Mira también los cambios: si capturas algo que vale más que lo que entregas, ganas aunque te recapturen.',pi:'¿Qué pieza del rival no está bien defendida?',mis:['Captura que no viste','Captura con la pieza equivocada','Recaptura olvidada','Cambio malo']},
 {id:'defiende',n:'Defenderte bien',idea:'Ver la amenaza y encontrar la única jugada que la para.',tip:'Después de cada jugada del rival, pregúntate qué haría si le tocara mover otra vez. Tienes cinco formas de responder: apartar la pieza, defenderla, tapar la línea, capturar al atacante o atacar algo que valga más.',pi:'¿Qué amenaza el rival? Busca la jugada que lo para todo.',mis:['Pieza sin defensa']},
@@ -44,7 +51,7 @@ const Plan=(()=>{
   /* en qué etapa conviene trabajar: la que más errores graves explica en las últimas partidas y aún no está dominada */
   function foco(errores,dominada){
     const P=new Map();for(const [tema,peso] of errores)for(const e of ETAPAS)if(e.mis?.includes(tema))P.set(e,(P.get(e)||0)+peso);
-    return [...P].filter(([e])=>!dominada(e)).sort((a,b)=>b[1]-a[1])[0]?.[0]||ETAPAS.find(e=>!dominada(e))||ETAPAS[0]}
+    return [...P].filter(([e])=>!dominada(e)).sort((a,b)=>b[1]-a[1])[0]?.[0]||ETAPAS.find(e=>!e.not&&!dominada(e))||ETAPAS.find(e=>!e.not)}
   const hora=(dias,t=Date.now())=>{const lim=iso(dia(t,-21)),L=dias.filter(d=>d.ini!=null&&d.id.slice(4)>=lim).map(d=>d.ini).sort((a,b)=>a-b);return L.length<3?-1:L[L.length>>1]};
   /* los n ejercicios sin hacer más cercanos a tu nivel en la etapa (p va de 0 a 1) */
   function elige(L,e,n,p=e.p??.12){const F=L.map((x,i)=>({x,i,d:Math.abs(i/L.length-p)})).filter(o=>e['e'+o.i]===undefined);return F.sort((a,b)=>a.d-b.d).slice(0,n).sort((a,b)=>a.i-b.i)}

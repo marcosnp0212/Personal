@@ -53,6 +53,8 @@ La versión de PC es esta misma carpeta servida como web (GitHub Pages desde la 
 
 Cada día es `ajustes/dia-AAAA-MM-DD` y cada etapa `ajustes/et-<id>`; se comparten con `nube.js`. En Android, `Recordar.java` avisa a la hora habitual y a las 21:00 si falta la sesión.
 
+`notacion.js` tiene las reglas de las etapas para leer y escribir jugadas: corrige lo escrito, lo dice con palabras y saca las posiciones de las partidas guardadas. Una etapa se domina con 16 respuestas rápidas de las últimas 20.
+
 Pantallas de referencia: Redmi Note 15 Pro (unos 392 puntos de ancho) y Lenovo Tab P12 en vertical (920 × 1380) y horizontal (1472 × 828). En la tablet vertical el tablero ocupa todo el ancho.
 
 Antes de avisar, `Recordar.java` mira en `ajedrez-progreso` si la sesión de hoy ya se hizo en otro dispositivo. Para eso la clave de GitHub se guarda también en los datos privados de la app.

@@ -160,8 +160,17 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 <main id="v-eta" class="full an" hidden>
  <div class="barra"><button id="q-atr" data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="q-tit"></b><span class="pq mu" id="q-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-et"></div></div><div><p id="q-tip" style="font-size:17px;padding-top:12px;max-width:60ch"></p><div id="q-ej" style="margin-top:14px" aria-live="polite"></div><button id="q-ot" class="lig" style="color:var(--pri)" hidden>Ver otro ejemplo</button>
- <button class="pri gran" id="q-go" style="margin-top:14px">Practicar</button><div class="fila" style="margin-top:10px"><button id="q-te">Ya lo sé: 3 de prueba</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div><p class="mu pq" id="q-es" style="margin-top:10px"></p>
+ <button class="pri gran" id="q-go" style="margin-top:14px">Practicar</button><div class="fila" style="margin-top:10px"><button id="q-te">Ya lo sé: 3 de prueba</button><button id="q-re" hidden></button><button id="q-ch" hidden>Chuleta de signos</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div><p class="mu pq" id="q-es" style="margin-top:10px"></p>
  <div class="sec" id="q-jt"><h2>Juégalo contra Stockfish</h2></div><div id="q-ju"></div></div></div>
+</main>
+<style>
+.sinco .cas{display:none}#n-pr{height:4px;background:var(--bien);margin-inline:-16px;width:0}#n-co{min-height:104px;padding:6px 0 4px}#n-co .gor{font-size:34px;font-weight:800;letter-spacing:0;min-height:40px}#n-co .lar{font-size:24px;line-height:1.3}#n-co .vac{font-size:24px;color:var(--mute)!important}
+#n-te{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:560px}#n-te button{padding:0;min-height:43px;font-size:18px}#n-te .d2{grid-column:span 2;font-size:16px}#n-te .pz_{background:var(--campo);color:#fff}
+.chu{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;margin:8px 0 0}.chu dt{font-weight:800}.chu dd{margin:0}
+</style>
+<main id="v-not" class="full an" hidden>
+ <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="n-tit"></b><span class="pq mu" id="n-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div id="n-pr"></div><div class="tab" id="t-not"></div></div><div><div class="coach" id="n-co" aria-live="polite"></div><div id="n-te"></div><div class="chips" id="n-ch"></div></div></div>
 </main>
 <main id="v-lin" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="pq mu" id="l-sub"></span></div></div>
@@ -185,6 +194,7 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <nav id="tabs" aria-label="Secciones"><button data-v="partidas"><svg class="ic"><use href="#i-pa"/></svg>Partidas</button><button data-v="jugar"><svg class="ic"><use href="#i-ju"/></svg>Jugar</button><button data-v="entrenar"><svg class="ic"><use href="#i-en"/></svg>Entrenar<em id="n-due" hidden></em></button><button data-v="progreso"><svg class="ic"><use href="#i-pr"/></svg>Progreso</button></nav>
 <div id="aviso" role="status" hidden></div>
 <dialog id="d-jug"><h2>Jugar una partida</h2><p class="mu">Si la juegas en chess.com, la app la trae y la tacha sola.</p><a id="j-cc" class="btn" href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a><button class="gran" id="j-aq" style="margin-top:10px">Jugar aquí contra Stockfish</button><button class="gran" id="j-ya" style="margin-top:10px">Ya la he jugado</button><button class="gran lig" id="j-no" style="margin-top:4px">Cerrar</button></dialog>
+<dialog id="d-chu"><h2>Chuleta de signos</h2><div id="d-chl"></div><button class="pri gran" id="d-chc">Cerrar</button></dialog>
 <dialog id="d-add"><h2>Añadir partida</h2><p class="mu">Pega el PGN de chess.com. Si pegas varias seguidas, las guardo todas.</p><p id="d-mes" class="pq" style="margin-top:8px" hidden><a target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Descargar mis partidas de este mes</a> y luego toca Abrir archivo.</p><textarea id="d-pgn" spellcheck="false" aria-label="PGN" style="margin-top:12px" placeholder="1. e4 e5 2. Nf3 …"></textarea><p id="d-err" role="alert" style="color:var(--grave)"></p><div class="fila" style="margin-top:12px"><button class="pri" id="d-ok" style="flex:1">Revisar</button><button id="d-file">Abrir archivo</button><button id="d-no">Cerrar</button></div><input type="file" id="d-inp" accept=".pgn,.txt,text/plain" hidden></dialog>
 <dialog id="d-aj"><h2>Ajustes</h2><label for="a-usu">Tu usuario de chess.com</label><input id="a-usu" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pq mu" style="margin-top:6px">Sirve para saber qué color llevabas en cada partida<span data-solo> y para traerlas solas</span>.</p>
 <div data-solo><label>Partidas que traigo</label><div class="seg" id="a-rit"><button data-k="bullet">Bala</button><button data-k="blitz">Blitz</button><button data-k="rapid">Rápidas</button><button data-k="daily">Diarias</button></div><button id="a-todo" style="width:100%">Traer todo mi historial</button>
@@ -200,5 +210,5 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <symbol id="i-pa" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M9 11h6M10 11c0 4-2 5-3 8h10c-1-3-3-4-3-8"/></symbol>
 <symbol id="i-en" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></symbol>
 </defs></svg>
-<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="plan.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
+<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>
