@@ -21,7 +21,7 @@ async function cargaBD(){
 }
 const escribe=(col,ds)=>new Promise((ok,ko)=>{const t=bd.transaction(col,'readwrite');for(const d of ds)t.objectStore(col).put(d);t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error)});
 function graba(col,ds){for(const d of ds)D[col][d.id]=d;if(bd)return escribe(col,ds).catch(()=>aviso('No queda sitio para guardar en este dispositivo.'));local(col);if(!SOLO){for(const d of ds)cola.set(col+'/'+d.id,d);flush()}}
-function guarda(col,d){d.t=Date.now();graba(col,[d])}
+function guarda(col,d){d.t=Date.now();graba(col,[d]);if(SOLO)nubePronto()}
 async function flush(){
   if(!db||vacia)return;vacia=true;
   while(cola.size){const [p,d]=cola.entries().next().value;cola.delete(p);
@@ -140,7 +140,7 @@ $('d-inp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)m
 function mete(t){const v=leeVarias(t);if(!v.length){$('d-err').textContent='No encuentro jugadas en ese texto. Tiene que llevar algo como «1. e4 e5 2. Nf3».';return}
   const r=v.map((x,i)=>nueva(x.p,{orden:-i,alta:v.length>1&&cuando(x.p.h)}));$('d-pgn').value='';$('d-add').close();
   if(v.length===1){if(v[0].p.resto)aviso('Había una jugada que no se entiende; la leo hasta ahí.');abre(r[0].id)}else{const n=r.filter(x=>!x.rep).length;aviso(`${n} partidas añadidas${n<v.length?`, ${v.length-n} ya estaban`:''}`);ve('partidas')}}
-$('b-aj').onclick=()=>{$('a-usu').value=aj().usuario||'';pintaNot();$('a-est').textContent=`Tus datos: ${sinc}. Motor: ${estMotor()}`;$('a-cla').value=clave_();pintaRit();pintaNat();$('d-aj').showModal()};
+$('b-aj').onclick=()=>{$('a-usu').value=aj().usuario||'';pintaNot();$('a-est').textContent=`Tus datos: ${sinc}. Motor: ${estMotor()}`;$('a-cla').value=clave_();pintaRit();pintaNat();pintaNube();$('d-aj').showModal()};
 const pintaNot=()=>document.querySelectorAll('#a-not button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===NOTA));
 $('a-not').onclick=e=>{const b=e.target.closest('button');if(b){ponAj({nota:b.dataset.k});pintaNot()}};
 $('a-no').onclick=()=>$('d-aj').close();
@@ -256,7 +256,7 @@ const miElo=()=>{const d=vivas().find(d=>d.yo&&(d.yo==='w'?d.eb:d.en));return d&
 const nivel=()=>NIVEL.replace('ELO',miElo()?` de unos ${miElo()} Elo en chess.com`:'').replace('NOTACION',NOTA==='es'?'español (C caballo, A alfil, T torre, D dama, R rey)':'inglés (N, B, R, Q, K)');
 function datos(g,i){const m=g.mv[i],a=g.pos[i].ev,b=g.pos[i+1].ev;return {id:i,jugada:numera(m.fb,[m]),de:g.d.yo?(m.color===g.d.yo?'alumno':'rival'):(m.color==='w'?'blancas':'negras'),tipo:CLS[m.cls].n,evaluacion:`${evTxt(a)} a ${evTxt(b)}`,linea_buena:numera(m.fb,juega(m.fb,a.pv,7)),castigo:b.pv?numera(g.pos[i+1].fen,juega(g.pos[i+1].fen,b.pv,6)):'',nota_motor:mot(g,i).texto,fen:m.fb}}
 /* sin clave de API: la pregunta se pasa a la app de Claude (o a la que se elija) ya escrita */
-async function comparte(t){if(NATIVA)return NATIVA.comparte(t);try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);aviso('Copiado. Pégalo en Claude.')}}catch(e){if(e?.name!=='AbortError')aviso('No he podido compartirlo.')}}
+async function comparte(t){if(NATIVA)return NATIVA.comparte(t);try{if(matchMedia('(pointer:fine)').matches){await navigator.clipboard.writeText(t);aviso('Copiado. Pégalo en Claude.');window.open('https://claude.ai/new','_blank','noopener')}else if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);aviso('Copiado. Pégalo en Claude.')}}catch(e){if(e?.name!=='AbortError')aviso('No he podido compartirlo.')}}
 const peticion=(g,ks)=>{const d=g.d,pr=precision(g);return `Eres entrenador de ajedrez. ${nivel()}
 Las evaluaciones (positivas = mejor para blancas) y las líneas son de Stockfish 18. Básate solo en ellas: no inventes variantes, amenazas ni piezas. Si algo no está claro en la línea, no lo afirmes.
 Partida: ${d.bl} (blancas) contra ${d.ne} (negras), resultado ${d.res}. El alumno juega con ${d.yo==='w'?'blancas':d.yo==='b'?'negras':'color no indicado'}. Apertura: ${d.ape||'sin nombre'}. Precisión: blancas ${pr.w}, negras ${pr.b}.
@@ -532,12 +532,40 @@ const DESCARGA='https://raw.githubusercontent.com/marcosnp0212/Personal/claude/e
 async function miraVersion(){if(!NATIVA)return;try{const v=await (await fetch(DESCARGA+'version.json',{cache:'no-cache'})).json();
   if(Number.isInteger(v.codigo)&&v.codigo>NATIVA.version()){$('nueva-t').textContent=`Hay una versión nueva (${v.nombre}). ${v.novedades||''}`;$('nueva-a').href=DESCARGA+'ajedrez.apk';$('nueva').hidden=false}}catch(e){}}
 
+/* ---------- progreso compartido (nube.js) ---------- */
+/* la clave de GitHub y el estado de la sincronización son de cada dispositivo: no van en las copias ni en la nube */
+/* Qué versión de cada archivo tiene este dispositivo. Se lee una sola vez, ANTES que los datos, y luego vive en memoria:
+   así otra pestaña o un navegador que haya borrado datos nunca hace creer que aquí está todo y que se puede subir encima */
+const leeN=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},ponN=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const estadoN=(()=>{try{return JSON.parse(leeN('aj2-nubee'))||{}}catch(e){return {}}})();
+let nubeP=null,nubeT=0,nubeU=0,nubeOtra=false,nubeE='';
+const claveN=()=>SOLO?leeN('aj2-nube'):'';
+function nubePronto(){if(!lista_||!claveN())return;if(nubeP){nubeOtra=true;return}clearTimeout(nubeT);nubeT=setTimeout(nube,Math.max(6000,45000-(Date.now()-nubeU)))}
+function nube(){
+  if(!claveN())return Promise.resolve(false);if(nubeP)return nubeP;clearTimeout(nubeT);nubeOtra=false;nubeE='Sincronizando…';pintaNube();
+  return nubeP=(async()=>{const clave=claveN(),e=estadoN;let bien=false;
+    if(!D.ajustes._gen)await graba('ajustes',[{id:'_gen',t:1,g:Math.random().toString(36).slice(2)}]);
+    const de=D.ajustes._gen.g+hash(clave);if(e.de!==de){for(const k in e)delete e[k];e.de=de}
+    try{const r=await Nube.sincroniza({clave,e,D,aplica:(c,ds)=>graba(c,ds)});bien=true;
+      if(clave===claveN())ponN('aj2-nubee',JSON.stringify(e));sinc='en este dispositivo y en tu GitHub privado';nubeE='Sincronizado a las '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+      if(r.llega){aplicaAj();if(R&&!D.partidas[R.id]?.borrada)pintaRev();pinta();cuentaFondo()}
+    }catch(x){nubeE=Nube.explica(x);nubeE=nubeE[0].toUpperCase()+nubeE.slice(1);sinc='en este dispositivo, sin sincronizar por ahora'}
+    nubeU=Date.now();nubeP=null;pintaNube();if(nubeOtra)nubePronto();return bien})();
+}
+function pintaNube(){const c=claveN();$('a-nue').textContent=c?nubeE||'Conectado':'';$('a-nuc').hidden=!!c;$('a-nus').hidden=!c}
+$('a-nuok').onclick=async()=>{const k=$('a-nub').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(k)){$('a-nue').textContent='Eso no parece una clave de GitHub: empieza por github_pat_.';return}
+  if(nubeP)await nubeP;ponN('aj2-nube',k);const b=$('a-nuok');b.disabled=true;const ok=await nube();b.disabled=false;
+  if(ok){$('a-nub').value='';aviso('Conectado. Tu progreso ya se comparte.');$('a-usu').value=aj().usuario||'';pintaRit();pintaNot()}else{const t=nubeE;ponN('aj2-nube','');pintaNube();$('a-nue').textContent=t}};
+$('a-nuya').onclick=()=>nube();
+$('a-nuno').onclick=()=>{ponN('aj2-nube','');ponN('aj2-nubee','');delete estadoN.de;nubeE='';sinc='solo en este dispositivo';pintaNube();aviso('Desconectado. Tus datos siguen aquí y en GitHub.')};
+if(SOLO)document.addEventListener('visibilitychange',()=>{if(!lista_||!claveN())return;if(document.visibilityState==='hidden'||Date.now()-nubeU>60000)nube()});
+
 /* ---------- arranque ---------- */
 const estMotor=()=>Motor.estado==='listo'?(Motor.kind==='rapido'?`Stockfish 18 listo${Motor.workers.length>1?`, ${Motor.workers.length} hilos`:''}`:'Stockfish 18 en modo lento'):Motor.estado==='error'?'no arranca: '+Motor.error:Motor.kind==='pagina'?'cargando la versión lenta…':`cargando ${Motor.pct} %`;
 Motor.onestado=()=>{$('mot').textContent=cap(estMotor().replace(/^cargando/,'Cargando el motor,'));if(R&&!G_(R.id).d.lista)pintaRev(true)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:$('d-pgn').value,dlg:$('d-add').open,rev:R&&{id:R.id,ply:R.ply}}));
 const vuelve=d=>{if(d?.pgn){$('d-pgn').value=d.pgn;if(d.dlg)$('d-add').showModal()}if(d?.rev&&D.partidas[d.rev.id]&&!D.partidas[d.rev.id].borrada)abre(d.rev.id,d.rev.ply)};
 Motor.arranca();
-(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;cuentaFondo();copiaDiaria();miraVersion();if(!recogeCompartido())traeCC()})();
+(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;cuentaFondo();copiaDiaria();miraVersion();if(claveN())await Promise.race([nube(),new Promise(r=>setTimeout(r,9000))]);if(!recogeCompartido())traeCC()})();
 if(SOLO&&!NATIVA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

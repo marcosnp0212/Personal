@@ -40,3 +40,9 @@ Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)),
 ## Explicaciones
 
 `explica.js` convierte el análisis en palabras. Regla: solo se afirma lo que se puede comprobar con las reglas del juego o con la línea de Stockfish; si no hay nada demostrable, se enseña la idea del motor. Si cambian los textos, sube `VEX` en `app.js` y las partidas ya revisadas se vuelven a explicar al abrirlas.
+
+## Móvil y PC con el mismo progreso
+
+La versión de PC es esta misma carpeta servida como web (GitHub Pages desde la raíz de la rama): `https://marcosnp0212.github.io/Personal/entrenador-ajedrez/`. Al publicar cambios hay que subir `V` en `sw.js`.
+
+`nube.js` guarda el progreso en un repositorio privado del usuario llamado `ajedrez-progreso`: un archivo por mes de partidas y `progreso.json` con ejercicios, aperturas y ajustes. Cada dispositivo usa su propia clave de GitHub limitada a ese repositorio (Contents: Read and write), que no sale de él. Antes de subir se juntan los dos lados; las reglas están en `junta`.
