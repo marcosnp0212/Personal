@@ -31,7 +31,7 @@ class Tablero{
     if(o.quieto){this.pzs.offsetWidth;this.pzs.classList.remove('quieto')}
     this.jaque=c.in_check()?[...nue].find(([,k])=>k===c.turn()+'k')?.[0]:null;
     // suena solo si el cambio es de una jugada, no al abrir otra posición
-    if(fA!==o.fen&&nl&&nf&&nl<=2&&nf<=2&&this.el.offsetParent)Sonido.da(this.jaque?'jaque':nl===2&&nf===1?'captura':'mueve');
+    if(!o.mudo&&fA!==o.fen&&nl&&nf&&nl<=2&&nf<=2&&this.el.offsetParent)Sonido.da(this.jaque?'jaque':nl===2&&nf===1?'captura':'mueve');
     this.el.style.touchAction=o.mover?'none':'manipulation';
     this.flechas(o.fle);this.pinta();
     const i=o.ins;this.ins.innerHTML=i&&CLS[i.cls]?`<b style="${this.en(i.sq)};--c:${CLS[i.cls].c}">${CLS[i.cls].s}</b>`:'';

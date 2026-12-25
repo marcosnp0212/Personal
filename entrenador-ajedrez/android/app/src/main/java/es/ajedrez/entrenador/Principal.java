@@ -66,7 +66,7 @@ public class Principal extends Activity {
     /** Barras del sistema y fondo: "light", "dark" o "" para seguir al sistema. */
     private void pintaBarras(String tema) {
         boolean noche = tema.isEmpty() ? (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES : tema.equals("dark");
-        int color = noche ? 0xff0e1613 : 0xfff2f5ee, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        int color = noche ? 0xff0a1a27 : 0xffe6edf0, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         web.setBackgroundColor(color);
         getWindow().setBackgroundDrawable(new ColorDrawable(color));
         getWindow().setStatusBarColor(color);
