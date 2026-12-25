@@ -125,6 +125,10 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 .res{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px 0;align-items:baseline}.res>*{padding:0}.res .d{text-align:right;font-weight:700}.res .xl{font-size:32px;font-weight:800;line-height:1}
 .chat{display:grid;gap:10px}.chat div{padding:10px 14px;border-radius:14px;background:var(--sup);justify-self:start;max-width:92%;overflow-wrap:anywhere}.chat div.yo{background:var(--pri);color:var(--spri);justify-self:end}
 .pre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}input,textarea,select{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:48px;padding:10px 14px;width:100%;font-size:16px}
+/* los botones no se mueven aunque cambie el texto: abajo del todo en móvil y tablet vertical, bajo un texto de alto fijo en horizontal */
+.ptab .pie,.ptab .fijo{position:fixed;inset:auto 0 0;z-index:20;margin:0!important;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,calc(50vw - 524px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.ptab .fijo{min-height:66px}.pie #r-ch{min-height:50px}.full{padding-bottom:84px}#v-rev{padding-bottom:196px}
+@media(min-width:900px) and (min-aspect-ratio:1001/1000){html{scrollbar-gutter:stable}.ptab .pie,.ptab .fijo{position:static;border:0;padding:8px 0}.ptab .coach{height:220px;min-height:0!important;overflow-y:auto}.ptab #n-co{height:132px}.pie{display:flex;flex-direction:column;gap:8px}.pie .nav{order:-1;margin:0}.pie #r-ch{margin:0!important;padding:3px 0}.full,#v-rev{padding-bottom:20px}}
 </style>
 <main id="v-rev" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="r-tit"></b><span class="pq mu" id="r-sub"></span></div><button id="r-gir" aria-label="Girar tablero"><svg class="ic"><use href="#i-gi"/></svg></button><button id="r-bor" aria-label="Borrar partida"><svg class="ic"><use href="#i-bo"/></svg></button></div>
@@ -139,7 +143,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 
 <main id="v-play" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="y-tit"></b><span class="pq mu" id="y-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-play"></div></div><div><div class="coach" id="y-co" aria-live="polite"></div><div class="chips" id="y-ch"></div></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-play"></div></div><div><div class="coach" id="y-co" aria-live="polite"></div><div class="chips fijo" id="y-ch"></div></div></div>
 </main>
 
 <style>
@@ -170,16 +174,16 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 </style>
 <main id="v-not" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="n-tit"></b><span class="pq mu" id="n-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div id="n-pr"></div><div class="tab" id="t-not"></div></div><div><div class="coach" id="n-co" aria-live="polite"></div><div id="n-te"></div><div class="chips" id="n-ch"></div></div></div>
+ <div class="ptab"><div class="izq"><div id="n-pr"></div><div class="tab" id="t-not"></div></div><div><div class="coach" id="n-co" aria-live="polite"></div><div id="n-te"></div><div class="chips fijo" id="n-ch"></div></div></div>
 </main>
 <main id="v-lin" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="pq mu" id="l-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div id="l-pr"></div><div class="tab" id="t-lin"></div></div><div><div class="coach" id="l-co" aria-live="polite"></div><div class="chips" id="l-ch"></div></div></div>
+ <div class="ptab"><div class="izq"><div id="l-pr"></div><div class="tab" id="t-lin"></div></div><div><div class="coach" id="l-co" aria-live="polite"></div><div class="chips fijo" id="l-ch"></div></div></div>
 </main>
 
 <main id="v-sol" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="s-tit"></b><span class="pq mu" id="s-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div><div class="coach" id="s-co" aria-live="polite"></div><div class="chips" id="s-ch"></div></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div><div class="coach" id="s-co" aria-live="polite"></div><div class="chips fijo" id="s-ch"></div></div></div>
 </main>
 
 <style>
