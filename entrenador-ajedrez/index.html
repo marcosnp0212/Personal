@@ -80,9 +80,9 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 .gran{width:100%;min-height:58px;margin-top:22px;font-size:18px;border-radius:16px}
 </style>
 <main id="v-jugar" class="vista an" hidden>
- <h1>Jugar con guía</h1><p class="mu" style="margin-top:6px">Contra el motor. Al terminar, la partida se revisa sola.</p>
+ <h1>Jugar con guía</h1><p class="mu" style="margin-top:6px">Los cuatro primeros rivales juegan y fallan como personas de ese nivel. Al terminar, la partida se revisa sola.</p>
  <button class="pri gran" id="j-sigue" hidden>Seguir la partida a medias</button>
- <section id="j-rem" hidden><div class="sec"><h2>Desde tus errores</h2><button id="j-rot" class="lig" style="color:var(--pri)">Otras</button></div><p class="mu pq">Tus partidas, justo antes del fallo. Termínalas contra Stockfish.</p><div id="j-rel" class="m rem_"></div></section>
+ <section id="j-rem" hidden><div class="sec"><h2>Desde tus errores</h2><button id="j-rot" class="lig" style="color:var(--pri)">Otras</button></div><p class="mu pq">Tus partidas, justo antes del fallo. Termínalas contra un rival fuerte.</p><div id="j-rel" class="m rem_"></div></section>
  <fieldset><legend>Rival</legend><div class="ops niv" id="j-niv"></div></fieldset>
  <fieldset><legend>Tu color</legend><div class="ops tres" id="j-col"></div></fieldset>
  <fieldset><legend>Ayuda</legend><div class="ops ayu" id="j-ayu"></div></fieldset>
@@ -131,7 +131,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 .eva{height:20px;background:#17384e;margin-inline:-16px;position:relative;overflow:hidden}.eva i{position:absolute;inset:0 auto 0 0;background:#eef4f7;transition:width .25s}.eva b{position:absolute;right:16px;top:0;font-size:13px;line-height:20px;color:#fff;mix-blend-mode:difference}
 @media(min-width:660px){.eva{margin-inline:0;border-radius:6px 6px 0 0}}
 .coach{padding:12px 0;min-height:128px}.coach h3{font-size:24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.coach h3 em{font-style:normal;font-size:16px;font-weight:700;letter-spacing:0;color:var(--c)}
-.coach h3 small{font-size:15px;letter-spacing:0;font-weight:500;color:var(--mute);margin-left:auto}.coach p{margin-top:6px}
+.coach h3 small{font-size:15px;letter-spacing:0;font-weight:500;color:var(--mute);margin-left:auto}.coach p{margin-top:6px}.metas{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px;font-size:16px}.metas li{padding-left:28px;position:relative;line-height:1.3}.metas li::before{content:'';position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--mute)}.metas .ya{color:var(--mute)}.metas .ya::before{background:var(--bien);box-shadow:none}.metas .ya::after{content:'';position:absolute;left:6px;top:4px;width:4px;height:8px;border:solid var(--card);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:3px 16px;scrollbar-width:none}.chips button{flex:none;min-height:44px;font-size:15px;padding:0 14px}
 .pie{position:sticky;bottom:0;background:var(--bg);z-index:20;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-inline:-16px;padding-inline:16px;border-top:1px solid var(--line)}
 #graf{width:100%;height:40px;display:block;border-radius:6px;cursor:pointer;touch-action:none}
@@ -256,5 +256,5 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <symbol id="i-pa" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M9 11h6M10 11c0 4-2 5-3 8h10c-1-3-3-4-3-8"/></symbol>
 <symbol id="i-en" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></symbol>
 </defs></svg>
-<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="ideas.js"></script><script src="desvios.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="sonido.js"></script><script src="informe.js"></script><script src="fondo.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
+<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="ideas.js"></script><script src="desvios.js"></script><script src="medio.js"></script><script src="maia.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="sonido.js"></script><script src="informe.js"></script><script src="fondo.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>
