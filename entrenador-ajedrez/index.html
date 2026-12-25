@@ -105,7 +105,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
  <div id="e-err" hidden><p class="mu" id="e-txt"></p>
  <button class="pri gran" id="e-go">Repasar</button>
  <div class="sec"><h2>Por tema</h2></div><div id="e-temas"></div></div>
- <div id="e-ape" hidden><button class="pri gran" id="l-go" style="margin-top:4px" hidden></button><div class="sec"><h2>Las que juegas</h2></div><div id="l-mias"></div><div class="sec"><h2>Aprender</h2></div><div id="l-cur"></div></div>
+ <div id="e-ape" hidden><div id="l-rep"></div><button class="pri gran" id="l-go" style="margin-top:4px" hidden></button><div class="sec"><h2>Las que juegas</h2></div><div id="l-mias"></div><div class="sec"><h2>Aprender</h2></div><div id="l-cur"></div></div>
 </main>
 
 <style>
@@ -179,7 +179,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 </style>
 <main id="v-cur" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="c-tit"></b><span class="pq mu" id="c-sub"></span></div></div>
- <p id="c-idea" style="font-size:18px;padding:8px 0 6px;max-width:60ch"></p><div id="c-l"></div>
+ <p id="c-idea" style="font-size:18px;padding:8px 0 6px;max-width:60ch"></p><div id="c-pa"></div><div id="c-l"></div>
 </main>
 <style>
 #h-ra{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px}#h-ra>div:first-child{display:flex;align-items:center;gap:8px;line-height:1.1;font-weight:600}#h-ra b{flex:none;font-size:46px;font-weight:700;letter-spacing:-.05em;line-height:1}#h-ra div:first-child span{max-width:5em}#h-re{margin-top:10px}
@@ -190,7 +190,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 <main id="v-eta" class="full an" hidden>
  <div class="barra"><button id="q-atr" data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="q-tit"></b><span class="pq mu" id="q-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-et"></div></div><div><p id="q-tip" style="font-size:17px;padding-top:12px;max-width:60ch"></p><div id="q-ej" style="margin-top:14px" aria-live="polite"></div><button id="q-ot" class="lig" style="color:var(--pri)" hidden>Ver otro ejemplo</button>
- <button class="pri gran" id="q-go" style="margin-top:14px">Practicar</button><div class="fila" style="margin-top:10px"><button id="q-te">Ya lo sé: 3 de prueba</button><button id="q-re" hidden></button><button id="q-ch" hidden>Chuleta de signos</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div><p class="mu pq" id="q-es" style="margin-top:10px"></p>
+ <button class="pri gran" id="q-go" style="margin-top:14px">Practicar</button><div class="fila" style="margin-top:10px"><button id="q-te">Ya lo sé: examen de 10</button><button id="q-re" hidden></button><button id="q-ch" hidden>Chuleta de signos</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div><p class="mu pq" id="q-es" style="margin-top:10px"></p>
  <div class="sec" id="q-jt"><h2>Juégalo contra Stockfish</h2></div><div id="q-ju"></div></div></div>
 </main>
 <style>
@@ -212,12 +212,19 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
  <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div><div class="coach" id="s-co" aria-live="polite"></div><div class="chips fijo" id="s-ch"></div></div></div>
 </main>
 
+<main id="v-var" class="full an" hidden>
+ <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="v-tit"></b><span class="pq mu" id="v-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-var"></div></div><div><div class="coach" id="v-co" aria-live="polite"></div><div class="chips fijo" id="v-ch"></div></div></div>
+</main>
 <main id="v-ame" class="full an" hidden>
  <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="m-tit"></b><span class="pq mu" id="m-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-ame"></div></div><div><div class="coach" id="m-co" aria-live="polite"></div><div class="chips fijo" id="m-ch"></div></div></div>
 </main>
 <style>
 .semana{background:var(--card);box-shadow:var(--som);border-radius:22px;padding:18px;margin-top:18px}.semana h2{font-size:22px}.semana .cif{margin:12px 0 6px}@media(max-width:400px){.semana .cif b{font-size:30px}}.semana .gran{margin-top:14px}
+.opq{display:grid;gap:8px;margin:10px 0}.opq button{text-align:left;min-height:52px;padding:10px 14px;font-weight:500;line-height:1.3;white-space:normal}.opq button:disabled{opacity:1}.opq .si{background:var(--bien);color:var(--bg)}.opq .no{background:var(--grave);color:light-dark(#fff,#101815)}
+#d-rel [aria-pressed=true]{background:var(--pri);color:var(--spri)}#d-rel small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:2px}#l-rep{margin-bottom:26px}#l-rep .sup_{display:flex;justify-content:space-between;align-items:center;gap:12px}#l-rep details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}#l-rep summary{cursor:pointer;font-weight:600;padding:6px 0}#l-rep details p{margin:8px 0}
+.pla{padding-left:20px;max-width:60ch}.pla li{margin:6px 0}#c-pa .semana .pri{background:var(--pri);color:var(--spri)}
 .sq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}.sq b{font-weight:600}.sq.si b{color:var(--bien)}.sq span{grid-column:1;color:var(--mute);font-size:15px}.sq button{grid-column:2;grid-row:1/3}
 .rem{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:58px;font-weight:400}.rem b{display:block;font-size:18px;font-weight:600}.rem span{color:var(--mute);font-size:15px}
 .hal{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;border-bottom:1px solid var(--line);padding:16px 0}.hal>b{font-size:30px;line-height:1.02;letter-spacing:-.04em;color:var(--pri)}.hal h3{font-size:19px;margin-bottom:3px}.hal button{margin-top:10px}
@@ -237,6 +244,7 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <nav id="tabs" aria-label="Secciones"><button data-v="partidas"><svg class="ic"><use href="#i-pa"/></svg>Hoy<em id="n-due" hidden></em></button><button data-v="jugar"><svg class="ic"><use href="#i-ju"/></svg>Jugar</button><button data-v="entrenar"><svg class="ic"><use href="#i-en"/></svg>Entrenar</button><button data-v="progreso"><svg class="ic"><use href="#i-pr"/></svg>Progreso</button></nav>
 <div id="aviso" role="status" hidden></div>
 <dialog id="d-jug"><h2>Jugar una partida</h2><p class="mu">Si la juegas en chess.com, la app la trae y la tacha sola.</p><a id="j-cc" class="btn" href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a><button class="gran" id="j-aq" style="margin-top:10px">Jugar aquí contra Stockfish</button><button class="gran" id="j-ya" style="margin-top:10px">Ya la he jugado</button><button class="gran lig" id="j-no" style="margin-top:4px">Cerrar</button></dialog>
+<dialog id="d-rep"><h2>Elige tus dos aperturas</h2><p class="mu">Una con cada color. Puedes cambiarlas cuando quieras sin perder lo hecho.</p><div id="d-rel" class="opq"></div><button class="pri gran" id="d-rek">Listo</button></dialog>
 <dialog id="d-chu"><h2>Chuleta de signos</h2><div id="d-chl"></div><button class="pri gran" id="d-chc">Cerrar</button></dialog>
 <dialog id="d-add"><h2>Añadir partida</h2><p class="mu">Pega el PGN de chess.com. Si pegas varias seguidas, las guardo todas.</p><p id="d-mes" class="pq" style="margin-top:8px" hidden><a target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Descargar mis partidas de este mes</a> y luego toca Abrir archivo.</p><textarea id="d-pgn" spellcheck="false" aria-label="PGN" style="margin-top:12px" placeholder="1. e4 e5 2. Nf3 …"></textarea><p id="d-err" role="alert" style="color:var(--grave)"></p><div class="fila" style="margin-top:12px"><button class="pri" id="d-ok" style="flex:1">Revisar</button><button id="d-file">Abrir archivo</button><button id="d-no">Cerrar</button></div><input type="file" id="d-inp" accept=".pgn,.txt,text/plain" hidden></dialog>
 <dialog id="d-aj"><h2>Ajustes</h2><label for="a-usu">Tu usuario de chess.com</label><input id="a-usu" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pq mu" style="margin-top:6px">Sirve para saber qué color llevabas en cada partida<span data-solo> y para traerlas solas</span>.</p>
@@ -257,5 +265,5 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <symbol id="i-pa" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M9 11h6M10 11c0 4-2 5-3 8h10c-1-3-3-4-3-8"/></symbol>
 <symbol id="i-en" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></symbol>
 </defs></svg>
-<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="sonido.js"></script><script src="informe.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
+<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="ideas.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="sonido.js"></script><script src="informe.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>

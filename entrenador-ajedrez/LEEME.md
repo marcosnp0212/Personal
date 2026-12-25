@@ -53,7 +53,7 @@ La versión de PC es esta misma carpeta servida como web (GitHub Pages desde la 
 
 Cada día es `ajustes/dia-AAAA-MM-DD` y cada etapa `ajustes/et-<id>`; se comparten con `nube.js`. En Android, `Recordar.java` avisa a la hora habitual y a las 21:00 si falta la sesión.
 
-`notacion.js` tiene las reglas de las etapas para leer y escribir jugadas: corrige lo escrito, lo dice con palabras y saca las posiciones de las partidas guardadas. Una etapa se domina con 16 respuestas rápidas de las últimas 20.
+`notacion.js` tiene las reglas de las etapas para leer y escribir jugadas: corrige lo escrito, lo dice con palabras y saca las posiciones de las partidas guardadas. Una etapa pide 16 respuestas rápidas de las últimas 20, en tres días distintos.
 
 Pantallas de referencia: Redmi Note 15 Pro (unos 392 puntos de ancho) y Lenovo Tab P12 en vertical (920 × 1380) y horizontal (1472 × 828). En la tablet vertical el tablero ocupa todo el ancho.
 
@@ -64,3 +64,10 @@ Antes de avisar, `Recordar.java` mira en `ajedrez-progreso` si la sesión de hoy
 - Los relojes salen del `[%clk]` de chess.com (`ck`, en décimas, y `ct`). Los de partidas guardadas antes se piden una vez, un mes por consulta.
 - `sonido.js`: sonidos fabricados al vuelo y vibración. Los ajustes, como el modo claro u oscuro, son de cada dispositivo.
 - «¿Qué amenaza?» usa posiciones de tus partidas; lo que está en peligro se calcula con las reglas, y la jugada la juzga Stockfish.
+
+## Qué cuenta como saber algo
+- Líneas: cuatro niveles, y solo se sube cuando toca el repaso (1, 3 y 7 días). Fallar baja dos.
+- Aperturas (`avCurso`): 40 % recordar líneas, 15 % ideas (`ideas.js`), 25 % jugar contra un rival que cambia y 20 % usarla en partidas reales.
+- Etapas de ejercicios: 17 de las últimas 20 a la primera, tres días distintos y ejercicios de dificultad media; o un examen de 10 con 9 bien. Un tercio de cada tanda es de otras etapas y no se dice el tema.
+- Finales: conseguidos tres días distintos.
+- `ajustes/yo.rep` guarda las dos aperturas elegidas. No hay ninguna por defecto; al elegir, la sesión diaria incluye un paso de una u otra.

@@ -1,6 +1,6 @@
 /* Cursos de aperturas. Cada línea: jugadas separadas por espacio; tras una jugada, {comentario}. c = color del alumno. */
 const CURSOS=[
-{id:'ita',n:'Apertura italiana',c:'w',idea:'Sacas piezas rápido, apuntas a f7 y enrocas pronto. La mejor para empezar con blancas.',l:[
+{id:'ita',n:'Apertura italiana',c:'w',idea:'Sacas piezas rápido, apuntas a f7 y enrocas pronto.',l:[
 ['Juego tranquilo',`e4 {Ocupa el centro y abre paso al alfil y a la dama.} e5 Nf3 {Desarrolla y ataca el peón de e5.} Nc6 Bc4 {El alfil mira a f7, la casilla más débil del rival: solo la defiende el rey.} Bc5 c3 {Prepara d4 y deja una casilla de retirada al alfil.} Nf6 d3 {Defiende e4. Sin prisa: primero termina el desarrollo.} d6 O-O {Rey a salvo antes de atacar.} O-O Re1 {La torre refuerza e4 y apoya un futuro d4.} a6 Bb3 {El alfil se guarda y sigue mirando a f7.}`],
 ['Ataque Fegatello',`e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 {Dos piezas atacan f7. El rival tiene que reaccionar ya.} d5 exd5 {Capturas con el peón y le cortas el paso al alfil un momento.} Nxd5 {Error muy frecuente. Lo correcto era Ca5.} Nxf7 {Sacrificas el caballo para sacar al rey.} Kxf7 Qf3+ {Jaque y ataque doble: rey y caballo de d5.} Ke6 {Único modo de defender el caballo.} Nc3 {Una pieza más contra d5. El rey negro queda en medio del tablero.}`],
 ['Si contesta 5…Ca5',`e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 {La buena defensa: ataca tu alfil.} Bb5+ {Jaque antes de retirarte, para que gaste una jugada.} c6 dxc6 bxc6 Be2 {Te retiras con un peón de más. El rival tiene a cambio desarrollo rápido.} h6 Nf3 e4 Ne5 {Caballo activo en el centro.}`],
@@ -25,7 +25,7 @@ const CURSOS=[
 ['Francesa: avance',`e4 e6 d4 d5 e5 {Ganas espacio y encierras su alfil de c8.} c5 c3 {Sostienes d4, la base de tu cadena.} Nc6 Nf3 Qb6 {Presiona d4 y b2.} a3 {Prepara b4 para ganar espacio.} c4 Nbd2 {Vigila c4 y b3.}`],
 ['Caro-Kann: avance',`e4 c6 d4 d5 e5 Bf5 {Aquí el alfil sí sale.} Nf3 {Sencillo y bueno.} e6 Be2 {Vas a enrocar enseguida.} c5 Be3 {Refuerzas d4.}`],
 ['Escandinava',`e4 d5 exd5 Qxd5 Nc3 {Desarrollas atacando a la dama: ganas una jugada.} Qa5 d4 {Centro.} Nf6 Nf3 c6 Bc4 {Piezas activas y enroque a punto.}`]]},
-{id:'sic',n:'Defensa siciliana',c:'b',idea:'Peleas el centro desde un lado y buscas ganar, no empatar. Es lo que ya sueles jugar.',l:[
+{id:'sic',n:'Defensa siciliana',c:'b',idea:'Peleas el centro desde un lado y buscas ganar, no empatar.',l:[
 ['Contra 2.Cc3',`e4 c5 {Controlas d4 sin copiar.} Nc3 Nc6 {Más control sobre d4.} g3 g6 {Tu alfil irá a la gran diagonal, la mejor en esta estructura.} Bg2 Bg7 d3 d6 {Abres paso al otro alfil. No juegues …e5 si aún no hace falta: dejarías floja la casilla d5.} Be3 e6 {Controlas d5: ahí quería ir su caballo.} Qd2 Nge7 {El caballo por e7 no tapa tu alfil.}`],
 ['Dragón',`e4 c5 Nf3 d6 {Impide e5.} d4 cxd4 {Cambias un peón lateral por uno central.} Nxd4 Nf6 {Atacas e4 y le obligas a defender.} Nc3 g6 {El alfil de g7 será tu mejor pieza.} Be3 Bg7 f3 O-O {Rey a salvo antes de que empiece el lío.} Qd2 Nc6 {Presión sobre d4. Luego, torre a la columna c.}`],
 ['Contra la Alapin',`e4 c5 c3 Nf6 {Atacas e4 antes de que pueda jugar Cc3 (la casilla está ocupada).} e5 Nd5 d4 cxd4 Nf3 Nc6 {Desarrollas y presionas el centro.} cxd4 d6 {Atacas la punta de su cadena.} Bc4 Nb6 {Atacas el alfil y ganas una jugada.}`],

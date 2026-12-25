@@ -46,9 +46,9 @@ const Plan=(()=>{
     let mejor=0;for(const x of S){const b=dia(x+'T12:00');if(S.has(iso(dia(b,-1))))continue;let m=1;while(S.has(iso(dia(b,m))))m++;mejor=Math.max(mejor,m)}
     const mes=iso(dia(t)).slice(0,7);return {n,mejor,hoy:S.has(iso(dia(t))),mes:[...S].filter(x=>x.startsWith(mes)).length}}
   /* tareas: rep = ejercicios que tocan hoy, eta = ejercicios del curso, par = jugar, rev = revisar una partida */
-  function propon(min,{toca,sinVer,par}){ // par: hoy es día de partida
+  function propon(min,{toca,sinVer,par,lin=0,ape=0}){ // par: hoy es día de partida
     const [r,e,p,v]={10:[5,5,0,0],20:[6,6,0,1],30:par?[8,0,1,1]:[8,14,0,1],60:[10,14,1,1]}[min]||[8,14,0,1];
-    const rep=Math.min(r,toca),eta=e+(r-rep),L=[];if(rep)L.push(['rep',rep]);if(eta>=3)L.push(['eta',eta]);if(p)L.push(['par',1]);if(v&&(sinVer||p))L.push(['rev',1]);return L.length?L:[['eta',5]]}
+    const rep=Math.min(r,toca),eta=e+(r-rep)-(ape?6:0),L=[];if(lin)L.push(['lin',Math.min(min<=10?1:3,lin)]);if(ape)L.push(['ape',1]);if(rep)L.push(['rep',rep]);if(eta>=3)L.push(['eta',eta]);if(p)L.push(['par',1]);if(v&&(sinVer||p))L.push(['rev',1]);return L.length?L:[['eta',5]]}
   /* en qué etapa conviene trabajar: la que más errores graves explica en las últimas partidas y aún no está dominada */
   function foco(errores,dominada){
     const P=new Map();for(const [tema,peso] of errores)for(const e of ETAPAS)if(e.mis?.includes(tema))P.set(e,(P.get(e)||0)+peso);
