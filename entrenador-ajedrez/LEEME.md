@@ -58,3 +58,9 @@ Cada día es `ajustes/dia-AAAA-MM-DD` y cada etapa `ajustes/et-<id>`; se compart
 Pantallas de referencia: Redmi Note 15 Pro (unos 392 puntos de ancho) y Lenovo Tab P12 en vertical (920 × 1380) y horizontal (1472 × 828). En la tablet vertical el tablero ocupa todo el ancho.
 
 Antes de avisar, `Recordar.java` mira en `ajedrez-progreso` si la sesión de hoy ya se hizo en otro dispositivo. Para eso la clave de GitHub se guarda también en los datos privados de la app.
+
+## Informe, relojes y sonido
+- `informe.js`: repaso rápido de las partidas antiguas (Stockfish a profundidad 10, resultados en `ajustes` como `inf-AAAA-MM`), informe y resumen de la semana. Cada frase exige un mínimo de casos; con pocos, no sale.
+- Los relojes salen del `[%clk]` de chess.com (`ck`, en décimas, y `ct`). Los de partidas guardadas antes se piden una vez, un mes por consulta.
+- `sonido.js`: sonidos fabricados al vuelo y vibración. Los ajustes, como el modo claro u oscuro, son de cada dispositivo.
+- «¿Qué amenaza?» usa posiciones de tus partidas; lo que está en peligro se calcula con las reglas, y la jugada la juzga Stockfish.

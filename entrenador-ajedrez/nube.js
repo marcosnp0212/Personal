@@ -11,7 +11,7 @@ const Nube=(()=>{
     if(col==='ajustes')return con({...v,...n});
     if(n.borrada||v.borrada)return n;
     // importar otra vez una partida ya revisada no borra su análisis
-    if(col==='partidas'){const x={};if(v.lista&&!n.lista)for(const k in v)if(!['t','alta','yo'].includes(k))x[k]=v[k];if(!n.yo&&v.yo)x.yo=v.yo;if(v.coach&&!n.coach)x.coach=v.coach;return con(x)}
+    if(col==='partidas'){const x={};if(v.lista&&!n.lista)for(const k in v)if(!['t','alta','yo'].includes(k))x[k]=v[k];if(!n.yo&&v.yo)x.yo=v.yo;if(v.ck&&!n.ck){x.ck=v.ck;x.ct=v.ct}if(v.coach&&!n.coach)x.coach=v.coach;return con(x)}
     // un ejercicio recién creado no borra lo que ya habías practicado en el otro
     if(col==='cartas'&&(v.ok||0)+(v.mal||0)>(n.ok||0)+(n.mal||0))return con({ok:v.ok,mal:v.mal,caja:v.caja,prox:v.prox});
     return n;

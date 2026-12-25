@@ -10,14 +10,14 @@ class Tablero{
   xy(sq){const f=sq.charCodeAt(0)-97,r=+sq[1]-1;return this.o.gir?[7-f,r]:[f,7-r]}
   sqDe(e){const b=this.el.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*8),y=Math.floor((e.clientY-b.top)/b.height*8);if(x<0||x>7||y<0||y>7)return null;return this.o.gir?'hgfedcba'[x]+(y+1):'abcdefgh'[x]+(8-y)}
   pon(o){ // {fen,gir,ult:[a,b],fle:[{u,c}],ins:{sq,cls},marca:[sq],mover:'w'|'b'|'a'|''}
-    const g=this.o.gir;this.o={...o};this.sel=null;this.quitaCor();this.leg=null;
+    const g=this.o.gir,fA=this.o.fen;this.o={...o};this.sel=null;this.quitaCor();this.leg=null;
     if(g!==o.gir||!this.cas.innerHTML)this.coord();
     const c=new Chess(o.fen),nue=new Map();
     for(const f of 'abcdefgh')for(let r=1;r<9;r++){const p=c.get(f+r);if(p)nue.set(f+r,p.color+p.type)}
     const lib=[],fal=[];
     for(const [sq,x] of this.pz)if(nue.get(sq)!==x.k)lib.push([sq,x]);
     for(const [sq,k] of nue){const x=this.pz.get(sq);if(!x||x.k!==k)fal.push([sq,k])}
-    lib.forEach(([sq])=>this.pz.delete(sq));
+    const nl=lib.length,nf=fal.length;lib.forEach(([sq])=>this.pz.delete(sq));
     for(const [sq,k] of fal){
       const d=q=>Math.abs(q.charCodeAt(0)-sq.charCodeAt(0))+Math.abs(q[1]-sq[1]);
       let c2=lib.filter(l=>l[1].k===k).sort((a,b)=>d(a[0])-d(b[0]))[0];
@@ -30,6 +30,8 @@ class Tablero{
     for(const [sq,x] of this.pz)this.sit(x.el,sq);
     if(o.quieto){this.pzs.offsetWidth;this.pzs.classList.remove('quieto')}
     this.jaque=c.in_check()?[...nue].find(([,k])=>k===c.turn()+'k')?.[0]:null;
+    // suena solo si el cambio es de una jugada, no al abrir otra posición
+    if(fA!==o.fen&&nl&&nf&&nl<=2&&nf<=2&&this.el.offsetParent)Sonido.da(this.jaque?'jaque':nl===2&&nf===1?'captura':'mueve');
     this.el.style.touchAction=o.mover?'none':'manipulation';
     this.flechas(o.fle);this.pinta();
     const i=o.ins;this.ins.innerHTML=i&&CLS[i.cls]?`<b style="${this.en(i.sq)};--c:${CLS[i.cls].c}">${CLS[i.cls].s}</b>`:'';

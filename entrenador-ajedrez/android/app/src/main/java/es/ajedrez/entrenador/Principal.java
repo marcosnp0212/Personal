@@ -1,5 +1,8 @@
 package es.ajedrez.entrenador;
 
+import android.view.View;
+import android.graphics.drawable.ColorDrawable;
+import android.content.res.Configuration;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.NotificationManager;
@@ -9,6 +12,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.Toast;
@@ -36,13 +41,14 @@ public class Principal extends Activity {
         if (b == null) compartido = texto(getIntent());
         Fondo.programa(this);
         web = new WebView(this);
-        web.setBackgroundColor(getColor(R.color.fondo));
+        pintaBarras(Fondo.datos(this).getString("tema", ""));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Nativo(), "Nativo");
         web.setWebViewClient(new Cliente());
         web.setWebChromeClient(new WebChromeClient() {
@@ -55,6 +61,18 @@ public class Principal extends Activity {
         });
         setContentView(web);
         web.loadUrl(INICIO);
+    }
+
+    /** Barras del sistema y fondo: "light", "dark" o "" para seguir al sistema. */
+    private void pintaBarras(String tema) {
+        boolean noche = tema.isEmpty() ? (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES : tema.equals("dark");
+        int color = noche ? 0xff0e1613 : 0xfff2f5ee, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        web.setBackgroundColor(color);
+        getWindow().setBackgroundDrawable(new ColorDrawable(color));
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        View v = getWindow().getDecorView();
+        v.setSystemUiVisibility(noche ? v.getSystemUiVisibility() & ~claras : v.getSystemUiVisibility() | claras);
     }
 
     private static String texto(Intent i) {
@@ -130,6 +148,20 @@ public class Principal extends Activity {
             });
         }
         @JavascriptInterface public void fondo(String json) { Fondo.datos(Principal.this).edit().putString("fondo", json).apply(); Recordar.programa(Principal.this); }
+        @JavascriptInterface public void tema(String t) {
+            Fondo.datos(Principal.this).edit().putString("tema", t).apply();
+            runOnUiThread(() -> pintaBarras(t));
+        }
+        /** patron: milisegundos separados por comas, vibrar y callar por turnos. fuerza: de 1 a 255. */
+        @JavascriptInterface public void vibra(String patron, int fuerza) {
+            Vibrator v = getSystemService(Vibrator.class);
+            if (v == null || !v.hasVibrator()) return;
+            String[] p = patron.split(",");
+            long[] t = new long[p.length + 1];
+            int[] a = new int[p.length + 1];
+            for (int i = 0; i < p.length; i++) { t[i + 1] = Math.min(400, Long.parseLong(p[i])); a[i + 1] = i % 2 == 0 ? Math.max(1, Math.min(255, fuerza)) : 0; }
+            v.vibrate(VibrationEffect.createWaveform(t, a, -1));
+        }
         @JavascriptInterface public String marca() { return Build.MANUFACTURER; }
         /** Ficha de la app en los ajustes de Android: batería, avisos e inicio automático. */
         @JavascriptInterface public void permisos() {

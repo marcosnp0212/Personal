@@ -2,7 +2,9 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
-<meta name="theme-color" content="#f2f5ee" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0e1613" media="(prefers-color-scheme:dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ajedrez">
+<meta name="theme-color" content="#f2f5ee" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0e1613" media="(prefers-color-scheme:dark)"><script>/* antes de pintar, para que no parpadee. '' = como el sistema */
+function ponTema(k){const r=document.documentElement;k?r.dataset.theme=k:delete r.dataset.theme;document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=['#f2f5ee','#0e1613'][k?+(k==='dark'):i]);window.Nativo?.tema?.(k)}
+try{ponTema({light:'light',dark:'dark'}[localStorage.getItem('aj2-tema')]||'')}catch(e){}</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ajedrez">
 <title>Entrenador de ajedrez</title>
 <meta name="claude:search" content="Entrenador de ajedrez para el móvil. Trae tus partidas de chess.com y Stockfish las revisa jugada a jugada, juegas partidas guiadas contra el motor con avisos y pistas, aprendes aperturas línea a línea y tus errores vuelven como ejercicios con repaso espaciado. Claude explica las posiciones y responde preguntas. Tablero azul, parecido a la revisión de chess.com o Lichess.">
 <link rel="stylesheet" href="piezas.css">
@@ -74,7 +76,7 @@ button:disabled{opacity:.4}button.pri{background:var(--pri);color:var(--spri)}bu
    <div><div id="h-ra"></div><p class="mu pq" id="h-re"></p>
    <div class="foco"><div><span class="mu pq">Ahora trabajas</span><div id="h-fo"></div></div><button id="h-fb">Otro tema</button><p class="pq mu" id="h-fp" style="grid-column:1/3"></p><button id="h-fa" class="lig" style="color:var(--pri);justify-self:start" hidden>Que lo elija la app</button></div></div></div>
  </div>
- <div><div id="nueva" style="background:var(--card);box-shadow:var(--som);border-radius:18px;padding:14px 16px;margin-top:16px" hidden><p id="nueva-t"></p><a id="nueva-a" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700;display:inline-block;padding:8px 0">Descargar</a></div><div class="sec" style="flex-wrap:wrap"><h2>Partidas</h2><div class="fila" style="flex-wrap:nowrap"><button id="b-cc" hidden>Traer de chess.com</button><button class="pri" id="b-add">Añadir</button></div></div><button id="b-pend" hidden></button><div class="fila" id="buscar" style="margin:8px 0;flex-wrap:nowrap" hidden><input id="q-txt" type="search" autocomplete="off" placeholder="Rival o apertura" aria-label="Buscar partidas"><select id="q-res" aria-label="Filtrar"><option value="">Todas</option><option value="g">Ganadas</option><option value="p">Perdidas</option><option value="t">Tablas</option><option value="n">Sin revisar</option></select></div><div id="lista"></div><button class="gran" id="b-mas" hidden>Ver más</button></div></div>
+ <div><div id="i-sem" class="semana" hidden></div><div id="nueva" style="background:var(--card);box-shadow:var(--som);border-radius:18px;padding:14px 16px;margin-top:16px" hidden><p id="nueva-t"></p><a id="nueva-a" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700;display:inline-block;padding:8px 0">Descargar</a></div><div class="sec" style="flex-wrap:wrap"><h2>Partidas</h2><div class="fila" style="flex-wrap:nowrap"><button id="b-cc" hidden>Traer de chess.com</button><button class="pri" id="b-add">Añadir</button></div></div><button id="b-pend" hidden></button><div class="fila" id="buscar" style="margin:8px 0;flex-wrap:nowrap" hidden><input id="q-txt" type="search" autocomplete="off" placeholder="Rival o apertura" aria-label="Buscar partidas"><select id="q-res" aria-label="Filtrar"><option value="">Todas</option><option value="g">Ganadas</option><option value="p">Perdidas</option><option value="t">Tablas</option><option value="n">Sin revisar</option></select></div><div id="lista"></div><button class="gran" id="b-mas" hidden>Ver más</button></div></div>
 </main>
 
 <style>
@@ -90,6 +92,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 <main id="v-jugar" class="vista an" hidden>
  <h1>Jugar con guía</h1><p class="mu" style="margin-top:6px">Contra el motor. Al terminar, la partida se revisa sola.</p>
  <button class="pri gran" id="j-sigue" hidden>Seguir la partida a medias</button>
+ <section id="j-rem" hidden><div class="sec"><h2>Desde tus errores</h2><button id="j-rot" class="lig" style="color:var(--pri)">Otras</button></div><p class="mu pq">Tus partidas, justo antes del fallo. Termínalas contra Stockfish.</p><div id="j-rel"></div></section>
  <fieldset><legend>Rival</legend><div class="ops niv" id="j-niv"></div></fieldset>
  <fieldset><legend>Tu color</legend><div class="ops tres" id="j-col"></div></fieldset>
  <fieldset><legend>Ayuda</legend><div class="ops ayu" id="j-ayu"></div></fieldset>
@@ -117,8 +120,9 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
 </style>
 <main id="v-progreso" class="vista an" hidden>
  <h1>Progreso</h1><div id="p-vac" class="mu" style="margin-top:8px">Cuando tengas partidas revisadas verás aquí tu precisión, tus errores más repetidos y en qué fase fallas.</div>
- <div id="p-cam"></div><div id="p-con" hidden><div class="cif" id="p-cif"></div><svg id="g-prec" role="img" aria-label="Precisión por partida"></svg>
+ <div id="p-cam"></div><div id="p-sem" class="semana" hidden></div><div id="p-con" hidden><div class="cif" id="p-cif"></div><svg id="g-prec" role="img" aria-label="Precisión por partida"></svg>
  <div class="dosc"><div><div class="sec"><h2>Errores que repites</h2></div><div id="p-tem"></div></div><div><div class="sec"><h2>Dónde fallas</h2></div><div id="p-fas"></div></div></div>
+ <div id="p-inf" hidden><div class="sec"><h2>Informe de tus partidas</h2></div><div class="seg" id="p-inr"></div><div id="p-inl"></div><div id="p-ina"></div><p class="mu pq" id="p-ine" style="margin-top:14px"></p><div class="fila" style="margin-top:8px"><button id="p-inb"></button><button id="p-inp"></button></div></div>
  <div class="sec"><h2>Plan del entrenador</h2></div><div id="p-plan" class="txt mu">Claude mira tus errores acumulados y te dice qué practicar esta semana.</div><button id="p-pide" style="margin-top:12px">Pedir plan</button></div>
 </main>
 
@@ -208,6 +212,19 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18p
  <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div><div class="coach" id="s-co" aria-live="polite"></div><div class="chips fijo" id="s-ch"></div></div></div>
 </main>
 
+<main id="v-ame" class="full an" hidden>
+ <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="m-tit"></b><span class="pq mu" id="m-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-ame"></div></div><div><div class="coach" id="m-co" aria-live="polite"></div><div class="chips fijo" id="m-ch"></div></div></div>
+</main>
+<style>
+.semana{background:var(--card);box-shadow:var(--som);border-radius:22px;padding:18px;margin-top:18px}.semana h2{font-size:22px}.semana .cif{margin:12px 0 6px}@media(max-width:400px){.semana .cif b{font-size:30px}}.semana .gran{margin-top:14px}
+.sq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}.sq b{font-weight:600}.sq.si b{color:var(--bien)}.sq span{grid-column:1;color:var(--mute);font-size:15px}.sq button{grid-column:2;grid-row:1/3}
+.rem{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:58px;font-weight:400}.rem b{display:block;font-size:18px;font-weight:600}.rem span{color:var(--mute);font-size:15px}
+.hal{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;border-bottom:1px solid var(--line);padding:16px 0}.hal>b{font-size:30px;line-height:1.02;letter-spacing:-.04em;color:var(--pri)}.hal h3{font-size:19px;margin-bottom:3px}.hal button{margin-top:10px}
+.mas summary{color:var(--pri);font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}
+.tram{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;max-width:360px}.tram span{display:grid;grid-template-rows:64px auto;align-items:end;text-align:center;font-size:13px;color:var(--mute)}.tram i{display:block;background:var(--mute);opacity:.45;border-radius:5px 5px 0 0}.tram .max{color:var(--ink);font-weight:700}.tram .max i{background:var(--grave);opacity:1}
+@media(min-width:760px){#p-inl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}}
+</style>
 <style>
 #tabs{position:fixed;inset:auto 0 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:30;padding:4px max(8px,calc(50vw - 300px)) calc(4px + env(safe-area-inset-bottom,0px))}
 #tabs button{background:none;padding:4px 0;min-height:54px;display:grid;place-items:center;font-size:14px;color:var(--mute);position:relative}#tabs button[aria-current]{color:var(--pri)}#tabs button[aria-current] svg{fill:color-mix(in srgb,currentColor 22%,transparent)}
@@ -223,6 +240,10 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <dialog id="d-chu"><h2>Chuleta de signos</h2><div id="d-chl"></div><button class="pri gran" id="d-chc">Cerrar</button></dialog>
 <dialog id="d-add"><h2>Añadir partida</h2><p class="mu">Pega el PGN de chess.com. Si pegas varias seguidas, las guardo todas.</p><p id="d-mes" class="pq" style="margin-top:8px" hidden><a target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Descargar mis partidas de este mes</a> y luego toca Abrir archivo.</p><textarea id="d-pgn" spellcheck="false" aria-label="PGN" style="margin-top:12px" placeholder="1. e4 e5 2. Nf3 …"></textarea><p id="d-err" role="alert" style="color:var(--grave)"></p><div class="fila" style="margin-top:12px"><button class="pri" id="d-ok" style="flex:1">Revisar</button><button id="d-file">Abrir archivo</button><button id="d-no">Cerrar</button></div><input type="file" id="d-inp" accept=".pgn,.txt,text/plain" hidden></dialog>
 <dialog id="d-aj"><h2>Ajustes</h2><label for="a-usu">Tu usuario de chess.com</label><input id="a-usu" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pq mu" style="margin-top:6px">Sirve para saber qué color llevabas en cada partida<span data-solo> y para traerlas solas</span>.</p>
+<label>Aspecto</label><div class="seg" id="a-tem"><button data-k="">Automático</button><button data-k="light">Claro</button><button data-k="dark">Oscuro</button></div>
+<label>Sonido</label><div class="seg" id="a-son"><button data-k="0">No</button><button data-k="1">Bajo</button><button data-k="2">Medio</button><button data-k="3">Alto</button></div>
+<div id="a-vib_"><label>Vibración</label><div class="seg" id="a-vib"><button data-k="0">No</button><button data-k="1">Suave</button><button data-k="2">Media</button><button data-k="3">Fuerte</button></div></div>
+<div id="a-cua_"><label>Cuándo</label><div class="seg" id="a-cua"><button data-k="m">Al mover</button><button data-k="r">Al acertar o fallar</button></div></div>
 <div data-solo><label>Partidas que traigo</label><div class="seg" id="a-rit"><button data-k="bullet">Bala</button><button data-k="blitz">Blitz</button><button data-k="rapid">Rápidas</button><button data-k="daily">Diarias</button></div><button id="a-todo" style="width:100%">Traer todo mi historial</button>
 <div data-nat><label>Avisos</label><div class="seg" id="a-avi"><button data-k="nuevas">Partidas nuevas</button><button data-k="dia">Sesión diaria</button></div><p class="pq mu" id="a-bat"></p><button id="a-batb" style="margin-top:8px">Abrir los permisos de la app</button></div>
 <label for="a-nub">Compartir progreso entre móvil y PC</label><p class="pq" id="a-nue" role="status"></p><div id="a-nuc"><ol class="pq mu" style="margin:6px 0 10px;padding-left:20px"><li>Abre <a href="https://github.com/settings/personal-access-tokens/new?name=Ajedrez&amp;description=Progreso+del+entrenador+de+ajedrez&amp;contents=write" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">crear clave en GitHub</a>.</li><li>En Repository access elige Only select repositories y marca ajedrez-progreso.</li><li>En Permissions pon Contents en Read and write, crea la clave y pégala aquí.</li></ol><div class="fila" style="flex-wrap:nowrap"><input id="a-nub" type="password" autocomplete="off" placeholder="github_pat_…"><button id="a-nuok" style="flex:none">Conectar</button></div></div><div class="fila" id="a-nus" style="margin-top:8px" hidden><button id="a-nuya" style="flex:1">Sincronizar ahora</button><button id="a-nuno">Desconectar</button></div>
@@ -236,5 +257,5 @@ dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{d
 <symbol id="i-pa" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M9 11h6M10 11c0 4-2 5-3 8h10c-1-3-3-4-3-8"/></symbol>
 <symbol id="i-en" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></symbol>
 </defs></svg>
-<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
+<script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="sonido.js"></script><script src="informe.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>

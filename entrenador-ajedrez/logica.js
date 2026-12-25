@@ -35,8 +35,11 @@ function lee(txt){
   const fen0=c.fen(),jug=[];let resto=0;
   for(const t of mv.split(' ')){if(!t)continue;if(/^(1-0|0-1|1\/2|\*)/.test(t))break;const m=c.move(t,{sloppy:true})||c.move(t.replace(/0/g,'O'),{sloppy:true});if(!m){resto=1;break}jug.push(m.san)}
   if(!jug.length)return null;
-  return {h,fen0,jug,resto};
+  return {h,fen0,jug,resto,...relojes(txt,h.TimeControl,jug.length)};
 }
+/* reloj tras cada jugada, en décimas: chess.com lo pone como [%clk 0:09:58.9]. Las partidas por días no cuentan */
+function relojes(txt,ct,n){const m=/^(\d+)(?:\+(\d+))?$/.exec(ct||''),ck=[...txt.matchAll(/\[%clk (\d+):(\d+):([\d.]+)\]/g)].map(x=>Math.round((+x[1]*3600+ +x[2]*60+ +x[3])*10));
+  return m&&n&&ck.length===n?{ck,ct:m[1]+'+'+(m[2]||0)}:{}}
 function leeVarias(txt){
   txt=txt.replace(/\r/g,'').trim();const tr=txt.split(/\n(?=\[Event\s+")/).filter(x=>x.trim());
   return tr.map(x=>({x:x.trim(),p:lee(x)})).filter(x=>x.p);
