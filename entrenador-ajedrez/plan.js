@@ -31,9 +31,9 @@ const TEMARIO=[
 {id:'torres',n:'Finales de torres',idea:'Los más frecuentes. La torre quiere atacar, no quedarse defendiendo.',tip:'Pon la torre detrás del peón pasado, sea tuyo o del rival. Mantenla activa, aunque cueste un peón. Y mira los jaques desde lejos: el rey no siempre puede esconderse.',pi:'Mira los jaques y qué torre queda sin defender.',mis:[],jue:[['Lucena: sal con el rey y corona','1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1','corona'],['Philidor: aguanta las tablas','4k3/R7/8/3KP3/8/8/8/7r b - - 0 1','tablas']]}]},
 {id:'ape',n:'Aperturas y planes',l:[
 {id:'castiga',n:'Errores en la apertura',idea:'Las primeras jugadas malas que verás cien veces.',tip:'Tres reglas te llevan muy lejos: ocupa el centro, saca caballos y alfiles antes que la dama, y enroca pronto. Cuando el rival se las salta, casi siempre deja algo sin defender.',pi:'¿Qué ha descuidado el rival con esa apertura?',mis:['Desarrollo lento']},
-{id:'aita',n:'Con blancas: Italiana',idea:'La apertura que mejor encaja con sacar piezas rápido y enrocar pronto.',cu:'ita'},
+{id:'aita',n:'Con blancas: tu apertura',rep:'w',idea:'La que hayas elegido en Aperturas. Si no has elegido, la italiana.',cu:'ita'},
 {id:'f7',n:'Atacar f7 y defender f2',idea:'Al principio, esa casilla solo la defiende el rey.',tip:'Con blancas, el alfil de c4 y el caballo de g5 apuntan juntos a f7. Con negras te pasa lo mismo en f2. Antes de lanzarte, cuenta atacantes y defensores.',pi:'¿Qué pasa en f7 o en f2?',mis:[]},
-{id:'ae5',n:'Con negras: contra 1.e4',idea:'Responder 1…e5 con jugadas naturales.',cu:'e5'},
+{id:'ae5',n:'Con negras: contra 1.e4',rep:'b',idea:'La que hayas elegido en Aperturas. Si no has elegido, 1…e5.',cu:'e5'},
 {id:'ad4',n:'Con negras: contra 1.d4',idea:'Una posición sólida para no sufrir con el peón de dama.',cu:'d4'},
 {id:'rey',n:'Atacar al rey',idea:'Qué hacer cuando se acaba la teoría y su rey está flojo.',tip:'Cuenta piezas: si llevas al ataque más de las que él tiene defendiendo, busca abrir líneas. Empieza por los jaques y las capturas cerca del rey, y no ataques con una sola pieza.',pi:'¿Por dónde puedes abrirle la puerta al rey?',mis:['Línea abierta','Rey expuesto','Ocasión de atacar']}]}];
 const ETAPAS=TEMARIO.flatMap(t=>t.l.map(e=>Object.assign(e,{tema:t})));
