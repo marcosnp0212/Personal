@@ -1,1 +1,1 @@
-{"codigo": 24, "nombre": "2.7.4", "novedades": "Al traer partidas de chess.com, la app te dice qué pasa de verdad: si no deja conectar o cuál es la última que da."}
+{"codigo": 25, "nombre": "2.7.5", "novedades": "Si chess.com da una lista de partidas antigua, la app lo detecta y vuelve a mirar en segundos."}
