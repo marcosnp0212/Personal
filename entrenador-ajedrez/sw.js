@@ -1,6 +1,6 @@
 /* Guarda la app para usarla sin conexión. Sube V al publicar cambios; el motor (7 MB) solo se baja una vez. */
-const V='app-22',MOTOR='motor-18';
-const APP=['./','index.html','app.js','chess.js','logica.js','explica.js','cursos.js','ideas.js','plan.js','notacion.js','etapas.txt','tablero.js','motor.js','sonido.js','informe.js','nube.js','claude.js','piezas.css','onest.woff2','cajas.css','libro.txt','manifest.webmanifest','icons/192.png'];
+const V='app-23',MOTOR='motor-18';
+const APP=['./','index.html','app.js','chess.js','logica.js','explica.js','cursos.js','ideas.js','plan.js','notacion.js','etapas.txt','tablero.js','motor.js','sonido.js','informe.js','fondo.js','nube.js','claude.js','piezas.css','onest.woff2','cajas.css','libro.txt','manifest.webmanifest','icons/192.png'];
 const PESADO=['sf18.js','sf18.txt'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   await (await caches.open(V)).addAll(APP.map(u=>new Request(u,{cache:'reload'})));

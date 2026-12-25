@@ -10,7 +10,7 @@
 .gordo{font-size:50px;font-weight:750;line-height:1;letter-spacing:-.04em}
 .go{display:block;width:max-content;max-width:100%;background:var(--sol);color:var(--noche);font-weight:700;border-radius:15px;padding:12px 17px;margin-top:10px}.na .go{background:var(--noche);color:#fff}
 .fig{position:absolute;left:auto;top:auto;right:12px;bottom:12px;width:84px;height:84px;background-size:100%;transition:none}.sin .fig{width:36%;height:auto;aspect-ratio:1;right:18px;bottom:18px}
-.mini{display:block;font-style:normal}.mini .cas{display:none}.t .mini{border-radius:16px;overflow:hidden}.t.g .mini{border-radius:0;align-self:center}
+.mini{display:block;font-style:normal}.mini>canvas{position:absolute;inset:0;width:100%;height:100%}.mini .cas{display:none}.t .mini{border-radius:16px;overflow:hidden}.t.g .mini{border-radius:0;align-self:center}
 /* líneas y cursos: blanca, nueva; celeste, en marcha; azul, sabida */
 .t.lin{padding:9px 9px 13px;justify-content:flex-start;min-height:0;gap:0;scroll-margin:14px 0 110px}.lin>button:not(.go){all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%}.lin>button:focus-visible{outline:3px solid var(--sol);border-radius:18px}.lin b{font-size:16.5px;padding:10px 6px 0}.lin small{padding:3px 6px 0}
 .lin.ab{grid-column:span 6}.lin.ab b{font-size:21px}.lin .com{padding:8px 6px 0;min-height:82px}.lin .com strong{font-weight:750}.lin .go{border:0;margin:6px 6px 4px;min-height:48px}
@@ -19,7 +19,7 @@
 #e-cur .m{margin-bottom:6px}
 /* cajas blancas con listas dentro */
 #e-temas,#p-tem,#p-fas,#l-mias>div,#p-inl,#p-plan,.blan{background:var(--card);border-radius:26px;padding:6px 17px}#p-plan{padding:15px 17px}#e-temas>:last-child,#p-tem>:last-child,#p-fas>:last-child,#l-mias>div>:last-child{border-bottom:0}#l-mias{display:grid;gap:10px}#l-mias .gr{margin:10px 0 0}#l-mias:has(>.mu){display:block}
-.par{grid-template-columns:minmax(0,1fr) 60px 58px;background:var(--card);border:0;border-radius:22px;padding:14px 15px;margin-bottom:8px}.par::before{display:none}.par>*{grid-column:1}.par svg{grid-column:2}.par .pre_{grid-column:3}
+.par{grid-template-columns:minmax(0,1fr) 60px 58px;background:var(--card);border:0;border-radius:22px;padding:14px 15px;margin-bottom:8px}.par{content-visibility:auto;contain-intrinsic-size:auto 82px}.par::before{display:none}.par>*{grid-column:1}.par svg{grid-column:2}.par .pre_{grid-column:3}
 .rem_{margin-top:10px}
 /* inicio */
 .logo{width:46px;height:46px;border-radius:13px;overflow:hidden;flex:none;padding:0!important;margin:0!important;min-height:0}.logo svg{display:block;width:100%;height:100%}
@@ -44,7 +44,7 @@ main{overflow-x:clip}
 .vista{padding-bottom:116px}#aviso{bottom:104px;border-radius:18px}
 @media(min-width:700px){.m{grid-template-columns:repeat(12,minmax(0,1fr))}.m.seis{grid-template-columns:repeat(6,minmax(0,1fr))}.m.seis .t:not(.g,.an_,.ok_,.lin){grid-column:span 3}.t.lin{grid-column:span 3}.lin.ab{grid-column:span 6;grid-row:span 2}.eta_{grid-column:span 4}#e-cam .eta_{margin-top:0}#e-cam{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:stretch}#e-cam[hidden]{display:none}#e-cam .eta_{grid-column:auto}.m.seis.ancha{grid-template-columns:repeat(12,minmax(0,1fr))}.m.ancha .t.g{grid-column:span 6}.m.ancha .t.lin{grid-column:span 3}#e-cam .cam{margin:0}#e-cur{columns:auto!important}.rem_ .t.g{grid-column:span 6}.rem_ .t.lin{grid-column:span 3}}
 /* la caja que se abre y se cierra */
-.fan{position:fixed;inset:0;z-index:50;pointer-events:none}
+.fan{position:fixed;inset:0;z-index:50;transform-origin:0 0;border-radius:26px;will-change:transform,opacity;pointer-events:none}
 #sp{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:center}#sp svg{width:176px;overflow:visible}
 #sp .c1,#sp .c2,#sp .c3{transform-box:fill-box;transform-origin:center;animation:spc .4s cubic-bezier(.2,1.2,.4,1) backwards}#sp .c2{animation-delay:.1s}#sp .c3{animation-delay:.2s}#sp .ca{animation:spk .42s .36s cubic-bezier(.2,.9,.3,1) backwards}#sp{animation:spf .22s .98s forwards}
 @keyframes spc{from{transform:scale(0)}}@keyframes spk{from{opacity:0;translate:-26px 14px}}@keyframes spf{to{opacity:0;visibility:hidden}}

@@ -21,7 +21,7 @@ async function cargaBD(){
     navigator.storage?.persist?.().catch(()=>{})}catch(e){bd=null}
 }
 const escribe=(col,ds)=>new Promise((ok,ko)=>{const t=bd.transaction(col,'readwrite');for(const d of ds)t.objectStore(col).put(d);t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error)});
-function graba(col,ds){for(const d of ds)D[col][d.id]=d;if(bd)return escribe(col,ds).catch(()=>aviso('No queda sitio para guardar en este dispositivo.'));local(col);if(!SOLO){for(const d of ds)cola.set(col+'/'+d.id,d);flush()}}
+function graba(col,ds){viv_=null;for(const d of ds)D[col][d.id]=d;if(bd)return escribe(col,ds).catch(()=>aviso('No queda sitio para guardar en este dispositivo.'));local(col);if(!SOLO){for(const d of ds)cola.set(col+'/'+d.id,d);flush()}}
 function guarda(col,d){d.t=Date.now();graba(col,[d]);if(SOLO)nubePronto()}
 async function flush(){
   if(!db||vacia)return;vacia=true;
@@ -40,7 +40,8 @@ async function conecta(){
     sinc='sincronizado entre tus dispositivos';flush()}catch(e){sinc='sin sincronizar por ahora'}
   aplicaAj();cache.clear();await repasaLib();if(R)pintaRev();pinta();
 }
-const vivas=()=>Object.values(D.partidas).filter(d=>!d.borrada).sort((a,b)=>b.alta-a.alta);
+/* una pantalla la pide muchas veces seguidas: se ordena una vez y se olvida enseguida o al guardar */
+let viv_=null;const vivas=()=>{if(!viv_){viv_=Object.values(D.partidas).filter(d=>!d.borrada).sort((a,b)=>b.alta-a.alta);setTimeout(()=>viv_=null)}return viv_.slice()};
 const cartas=()=>Object.values(D.cartas).filter(c=>!c.borrada);
 const toca=()=>cartas().filter(c=>c.prox<=Date.now()).sort((a,b)=>a.prox-b.prox);
 const aj=()=>D.ajustes.yo||{id:'yo',...(window.USUARIO?{usuario:window.USUARIO}:{})};
@@ -61,7 +62,7 @@ function nueva(p,extra={}){
   return {id};
 }
 /* versión de las explicaciones: las partidas revisadas con otra anterior se vuelven a explicar al abrirlas */
-const VEX=4,BUENAS=['brillante','genial'];
+const VEX=4;
 const analizando=new Map();
 function analiza(id){
   if(analizando.has(id))return analizando.get(id);
@@ -90,17 +91,10 @@ function analiza(id){
   })();
   analizando.set(id,p);return p;
 }
-/* datos cortos para listas y progreso */
-function resume(g){const d=g.d,pr=precision(g);d.pw=pr.w;d.pb=pr.b;d.fallos=[];
-  g.mv.forEach((m,i)=>{if(MAL.includes(m.cls))d.fallos.push([i,m.cls,mot(g,i).tema,fase(g,i)])});d.top=d.yo?BUENAS.map(k=>g.mv.filter(m=>m.color===d.yo&&m.cls===k).length):[0,0];
-  const paso=Math.max(1,g.pos.length/40);d.curva=[];for(let k=0;k<g.pos.length;k+=paso)d.curva.push(Math.round(W(g.pos[Math.floor(k)].ev)));d.curva.push(Math.round(W(g.pos[g.pos.length-1].ev)))}
-const mot=(g,i)=>g.mv[i].mot&&g.mv[i].motk===NOTA+g.d.yo+g.paso?g.mv[i].mot:(g.mv[i].motk=NOTA+g.d.yo+g.paso,g.mv[i].mot=motivo({fen:g.mv[i].fb,mv:g.mv[i],a:g.pos[i].ev,b:g.pos[i+1].ev,prev:g.mv[i-1],mia:!g.d.yo||g.mv[i].color===g.d.yo}));
-function fichas(g){
+/* guarda como ejercicios los errores de una partida; L viene de fichasDe */
+function fichas(g,L=fichasDe(g)){
   const d=g.d;for(const c of cartas())if(c.pid===d.id&&!c.ok&&!c.mal&&c.col!==d.yo){c.borrada=true;guarda('cartas',c)}
-  if(!d.yo)return;
-  g.mv.forEach((m,i)=>{if(m.color!==d.yo||!['grave','error'].includes(m.cls))return;const a=g.pos[i].ev;if(!a.best)return;
-    const id='c'+hash(m.fb.split(' ').slice(0,4).join(' ')),ya=D.cartas[id],x=mot(g,i);if(ya&&!ya.borrada){if(ya.pid===d.id&&(ya.texto!==x.mejor+' '+x.que||ya.tema!==x.tema))guarda('cartas',{...ya,tema:x.tema,pista:x.pista,texto:x.mejor+' '+x.que});return}
-    guarda('cartas',{id,fen:m.fb,pv:a.pv.slice(0,8),bw:Math.round(m.antes*10)/10,mate:a.mate!=null&&(a.mate>0)===(m.color==='w')?Math.abs(a.mate):0,jugo:m.san,ult:i?[g.mv[i-1].from,g.mv[i-1].to]:null,tema:x.tema,pista:x.pista,texto:x.mejor+' '+x.que,col:m.color,pid:d.id,ply:i+1,caja:0,prox:0,ok:0,mal:0})});
+  for(const n of L){const ya=D.cartas[n.id];if(ya&&!ya.borrada){if(ya.pid===d.id&&(ya.texto!==n.texto||ya.tema!==n.tema))guarda('cartas',{...ya,tema:n.tema,pista:n.pista,texto:n.texto});continue}guarda('cartas',n)}
 }
 function ponYo(id,c){const g=G_(id);g.d.yo=c;R&&(R.gir=c==='b');if(g.d.lista){resume(g);fichas(g)}guarda('partidas',g.d);pintaRev();pinta()}
 
@@ -109,12 +103,12 @@ const TABS=['partidas','jugar','entrenar','progreso'],FULL=['rev','play','sol','
 if(SOLO)addEventListener('popstate',()=>{if(saltaPop){saltaPop=false;return}if(FULL.includes(vista))$('v-'+vista).querySelector('[data-atras]').click()});
 /* ---------- cajas que se abren, se cierran y se recolocan ---------- */
 const anima_=()=>!document.documentElement.classList.contains('quieta');let toque=null,vengo=null;
-const esq=r=>`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px round 26px)`,llena='inset(0px 0px 0px 0px round 0px)';
+const esq=r=>`translate(${r.left}px,${r.top}px) scale(${r.width/innerWidth},${r.height/innerHeight})`,llena='translate(0px,0px) scale(1,1)';
 /* cómo volver a encontrar la misma caja cuando la pantalla se vuelve a pintar */
 const clave=t=>{for(const x of [t,...t.querySelectorAll('button')])for(const k of ['h','e','cu','c','i'])if(x.dataset[k]!=null)return `[data-${k}="${CSS.escape(x.dataset[k])}"]`;return ''};
 document.addEventListener('click',e=>{const t=e.target.closest('.t,.eta_,.par');toque=t&&!t.closest('dialog')?{r:t.getBoundingClientRect(),c:getComputedStyle(t).backgroundColor,k:clave(t),id:t.dataset.id,ms:performance.now()}:null},true);
 function fantasma(c,de,a,ms,fin){const g=document.createElement('div');g.className='fan';g.style.background=c;document.body.append(g);
-  g.animate([{clipPath:de,opacity:1},{clipPath:a,opacity:1,offset:.68,easing:'ease-out'},{clipPath:a,opacity:0}],{duration:ms,easing:'cubic-bezier(.3,.9,.3,1)',fill:'forwards'}).onfinish=()=>{g.remove();fin?.()}}
+  g.animate([{transform:de,opacity:1},{transform:a,opacity:1,offset:.68,easing:'ease-out'},{transform:a,opacity:0}],{duration:ms,easing:'cubic-bezier(.3,.9,.3,1)',fill:'forwards'}).onfinish=()=>{g.remove();fin?.()}}
 function abreCaja(de,a){if(!anima_()||de===a)return;
   if(FULL.includes(a)&&TABS.includes(de)){if(toque&&performance.now()-toque.ms<1500){vengo={...toque,de};fantasma(toque.c,esq(toque.r),llena,430);toque=null}else vengo=null}
   else if(TABS.includes(a)&&FULL.includes(de)&&vengo?.de===a){const v=vengo;vengo=null;requestAnimationFrame(()=>{const sel=v.id?`.par[data-id="${CSS.escape(v.id)}"]`:v.k,x=sel&&vista===a?$('v-'+a).querySelector(sel):null,t=x?.closest('.t,.eta_,.par');if(!t?.offsetParent)return;
@@ -123,14 +117,20 @@ function abreCaja(de,a){if(!anima_()||de===a)return;
 function recoloca(el,f){const kid=()=>[...el.children].map(x=>[clave(x),x]),r0=el.offsetParent&&anima_()?new Map(kid().map(([k,x])=>[k,x.getBoundingClientRect()])):new Map();f();if(!r0.size||!el.offsetParent)return;
   for(const [k,x] of kid()){const o=r0.get(k),n=x.getBoundingClientRect();if(!o){x.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});continue}
     const dx=o.left-n.left,dy=o.top-n.top,cr=Math.abs(o.width-n.width)>2||Math.abs(o.height-n.height)>2;if(!cr&&!dx&&!dy)continue;
-    const w=Math.max(0,n.width-o.width),h=Math.max(0,n.height-o.height);x.animate([{transform:`translate(${dx}px,${dy}px)`,clipPath:`inset(0 ${w}px ${h}px 0 round 26px)`},{transform:'none',clipPath:'inset(0 0 0 0 round 26px)'}],{duration:400,easing:'cubic-bezier(.25,.95,.3,1)'})}}
+    x.animate([{transform:`translate(${dx}px,${dy}px)`,opacity:cr?0:1},{transform:'none',opacity:1}],{duration:cr?300:360,easing:'cubic-bezier(.25,.95,.3,1)'})}}
 /* baja o sube lo justo para que la caja se vea entera; con medidas de la página, que no cambian mientras se anima */
 function alaVista(t){let y=0;for(let e=t;e;e=e.offsetParent)y+=e.offsetTop;const h=t.offsetHeight,v=innerHeight;if(y<scrollY+10||y+h>scrollY+v-20)scrollTo({top:Math.max(0,h+30>v?y-10:y-(v-h)/2),behavior:anima_()?'smooth':'auto'})}
-/* tableros pequeños: posición fija, o una línea que se juega sola una vez */
-function minis(el,negras,cada){el.querySelectorAll('.mini:not([data-ok])').forEach(m=>{m.dataset.ok=1;const g=m.dataset.g!=null?m.dataset.g==='1':negras,t=new Tablero(m);if(!m.dataset.l||!anima_())return t.pon({fen:m.dataset.f,gir:g,quieto:true,mudo:true});
+/* tableros pequeños que no se mueven: una sola imagen, no treinta piezas sueltas */
+const Estampa=(()=>{const P={};let ya=false;const listas=Promise.all(['w','b'].flatMap(c=>[...'pnbrqk'].map(async t=>{const i=document.createElement('i');i.className='pz '+c+t;i.style.display='none';document.body.append(i);const u=/url\("?(.*?)"?\)$/.exec(getComputedStyle(i).backgroundImage)?.[1];i.remove();
+    const m=new Image();m.src=u;await m.decode();const k=document.createElement('canvas');k.width=k.height=96;k.getContext('2d').drawImage(m,0,0,96,96);P[c+t]=k}))).then(()=>ya=true);
+  const dib=(k,fen,g)=>{const x=k.getContext('2d'),s=k.width/8;x.imageSmoothingQuality='high';fen.split(' ')[0].split('/').forEach((r,y)=>{let c=0;for(const h of r){if(h>'0'&&h<'9'){c+=+h;continue}const l=h.toLowerCase();x.drawImage(P[(h===l?'b':'w')+l],(g?7-c:c)*s,(g?7-y:y)*s,s,s);c++}})};
+  return (m,fen,g,an)=>{const k=document.createElement('canvas');k.width=k.height=Math.round((an||150)*Math.min(2,devicePixelRatio||1)/8)*8;m.classList.add('tab');m.append(k);ya?dib(k,fen,g):listas.then(()=>dib(k,fen,g)).catch(()=>{k.remove();new Tablero(m).pon({fen,gir:g,quieto:true,mudo:true})})}})();
+/* posición fija, o una línea que se juega sola una vez */
+function minis(el,negras,cada){[...el.querySelectorAll('.mini:not([data-ok])')].map(m=>[m,m.clientWidth]).forEach(([m,an])=>{m.dataset.ok=1;const g=m.dataset.g!=null?m.dataset.g==='1':negras;if(!m.dataset.l||!anima_())return Estampa(m,m.dataset.f,g,an);const t=new Tablero(m);
   const F=[INI],U=[null],c=new Chess();for(const s of m.dataset.l.split(' ')){const x=c.move(s);if(!x)break;F.push(c.fen());U.push([x.from,x.to])}
   let i=0;const p=()=>{if(!m.isConnected)return;if(!m.offsetParent)return t.pon({fen:F.at(-1),gir:g,ult:U.at(-1),quieto:true,mudo:true});t.pon({fen:F[i],gir:g,ult:U[i],mudo:true,quieto:!i});cada?.(i-1);if(++i<F.length)setTimeout(p,i===1?800:cada?1100:680)};p()})}
-const finL=l=>{const g=new Chess();l.j.forEach(s=>g.move(s));return g.fen()};
+/* cómo acaba cada línea: se calculan todas en el hilo de fondo al arrancar */
+const finL=l=>l.fin||(l.fin=TAREAS.fines([l.j])[0]);Fondo.haz('fines',LINEAS.map(l=>l.j)).then(F=>F.forEach((f,i)=>LINEAS[i].fin=f)).catch(()=>{});
 const miniL=(l,juega)=>`<i class="mini" data-g="${l.c==='b'?1:0}" data-f="${finL(l)}"${juega?` data-l="${esc(l.j.join(' '))}"`:''}></i>`;
 function ve(v){const antes=vista;if(TABS.includes(v))base=v;vista=v;abreCaja(antes,v);[...TABS,...FULL].forEach(x=>$('v-'+x).hidden=x!==v);$('tabs').hidden=FULL.includes(v);
   document.querySelectorAll('#tabs button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);if(v!=='rev')R=null;if(SOLO){if(FULL.includes(v)){if(!history.state?.f)history.pushState({f:1},'')}else if(history.state?.f){saltaPop=true;history.back()}}pinta()}
@@ -897,9 +897,9 @@ const puedeRep=()=>lista_&&Motor.estado==='listo'&&Motor.kind==='rapido'&&docume
 let tocado=performance.now();for(const e of ['pointerdown','keydown','scroll'])addEventListener(e,()=>tocado=performance.now(),{capture:true,passive:true});
 const calma=async()=>{while(!repYa&&performance.now()-tocado<2000)await new Promise(r=>setTimeout(r,300))};
 function guardaRep(){for(const k of sucios)guarda('ajustes',{...D.ajustes[k]});sucios.clear()}
-async function unaRep(d){const G=monta(d),F=G.pos.filter(p=>!p.ev),b=p=>Motor.busca(p.fen,{depth:10,ms:90,grupo:'fondo'}).then(e=>{if(e)p.ev=e});
-  if(repYa)await Promise.all(F.map(b));else for(const p of F){await calma();if(!puedeRep())return false;await b(p)}
-  if(G.pos.some(p=>!p.ev)||D.partidas[d.id]?.borrada)return false;clasifica(G);const k=Informe.MESD(d);(D.ajustes[k]=D.ajustes[k]||{id:k,t:1})[d.id]=[...Informe.corta(G),d.lista?1:0];sucios.add(k);return true}
+async function unaRep(d){const F=await Fondo.haz('faltan',d),evs=[],b=async(f,i)=>{if(f){const e=await Motor.busca(f,{depth:10,ms:90,grupo:'fondo'});if(e)evs[i]=e}};
+  if(repYa)await Promise.all(F.map(b));else for(let i=0;i<F.length;i++)if(F[i]){await calma();if(!puedeRep())return false;await b(F[i],i)}
+  if(F.some((f,i)=>f&&!evs[i])||D.partidas[d.id]?.borrada)return false;const r=await Fondo.haz('corta',{id:d.id,evs});if(!r)return false;const k=Informe.MESD(d);(D.ajustes[k]=D.ajustes[k]||{id:k,t:1})[d.id]=[...r,d.lista?1:0];sucios.add(k);return true}
 async function repasa(){if(repOn||!puedeRep())return;repOn=true;let n=0;
   try{const L=colaRep();for(const d of L){if(!puedeRep())break;if(D.partidas[d.id]!==d||!faltaRep(d))continue;if(!await unaRep(d))break;if(++n%15===0)guardaRep();if(vista==='progreso'&&Date.now()-repU>2500)pintaInf();await new Promise(r=>setTimeout(r,repYa?0:d.lista?30:500))}}catch(e){console.error(e)}
   repOn=false;guardaRep();if(repYa&&(!colaRep().length||document.visibilityState!=='visible'))paraRep();if(n&&vista==='progreso')pintaInf()}
@@ -919,7 +919,7 @@ $('p-inl').onclick=e=>{const k=e.target.closest('button')?.dataset.ir;if(!k)retu
 $('p-inb').onclick=async()=>{if(repYa)return paraRep();if(Motor.estado!=='listo'||Motor.kind!=='rapido')return aviso('El motor aún no está listo.');repYa=true;NATIVA?.despierta(true);try{luzR=await navigator.wakeLock?.request('screen')}catch(e){}pintaInf();const t=setInterval(()=>{if(!repYa)return clearInterval(t);repasa()},500)};
 $('p-inp').onclick=()=>{ponAj({rep:aj().rep===false});pintaInf();repasa()};
 /* las explicaciones cambian de versión sin volver a analizar: los temas y ejercicios guardados se ponen al día */
-async function renueva(){for(const d of vivas())if(d.lista&&d.vt!==VEX&&d.ev&&!analizando.has(d.id)){try{const g=G_(d.id);if(g.mv.some(m=>!m.cls))continue;resume(g);if(d.vx===3)d.vx=VEX;d.vt=VEX;guarda('partidas',d);fichas(g)}catch(e){console.error(e)}await new Promise(r=>setTimeout(r))}if(R)pintaRev();pinta()}
+async function renueva(){let n=0;for(const d of vivas())if(d.lista&&d.vt!==VEX&&d.ev&&!analizando.has(d.id)){try{const x=await Fondo.haz('explica',{d,nota:NOTA});await calma();if(!x||D.partidas[d.id]!==d||analizando.has(d.id))continue;Object.assign(d,x.r);if(d.vx===3)d.vx=VEX;d.vt=VEX;guarda('partidas',d);fichas({d},x.f);n++}catch(e){console.error(e)}await new Promise(r=>setTimeout(r))}if(n){if(R)pintaRev();pinta()}}
 /* los relojes de las partidas que se trajeron antes de guardarlos: una consulta por mes, una sola vez */
 let relOn=false;
 async function ponRelojes(){const u=(aj().usuario||'').trim().toLowerCase();if(!SOLO||!u||relOn)return;relOn=true;

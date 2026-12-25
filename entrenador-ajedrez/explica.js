@@ -252,3 +252,14 @@ async function preguntas(fen,fT,a,b,busca){
   if(R&&R.captured&&!(ls[1]&&ls[1].to===R.to)){const m=legales(R.fen).filter(m=>m.to===R.to).sort((x,y)=>'pnbrqk'.indexOf(x.piece)-'pnbrqk'.indexOf(y.piece))[0];if(m){const d=new Chess(R.fen);d.move(m);pide(b,'rc',d.fen(),{u:m.from+m.to+(m.promotion||'')})}}
   await Promise.all(q);
 }
+const BUENAS=['brillante','genial'];
+/* datos cortos para listas y progreso */
+function resume(g){const d=g.d,pr=precision(g);d.pw=pr.w;d.pb=pr.b;d.fallos=[];
+  g.mv.forEach((m,i)=>{if(MAL.includes(m.cls))d.fallos.push([i,m.cls,mot(g,i).tema,fase(g,i)])});d.top=d.yo?BUENAS.map(k=>g.mv.filter(m=>m.color===d.yo&&m.cls===k).length):[0,0];
+  const paso=Math.max(1,g.pos.length/40);d.curva=[];for(let k=0;k<g.pos.length;k+=paso)d.curva.push(Math.round(W(g.pos[Math.floor(k)].ev)));d.curva.push(Math.round(W(g.pos[g.pos.length-1].ev)))}
+const mot=(g,i)=>g.mv[i].mot&&g.mv[i].motk===NOTA+g.d.yo+g.paso?g.mv[i].mot:(g.mv[i].motk=NOTA+g.d.yo+g.paso,g.mv[i].mot=motivo({fen:g.mv[i].fb,mv:g.mv[i],a:g.pos[i].ev,b:g.pos[i+1].ev,prev:g.mv[i-1],mia:!g.d.yo||g.mv[i].color===g.d.yo}));
+/* un ejercicio por cada error del alumno */
+function fichasDe(g){const d=g.d,L=[];if(!d.yo)return L;
+  g.mv.forEach((m,i)=>{if(m.color!==d.yo||!['grave','error'].includes(m.cls))return;const a=g.pos[i].ev;if(!a.best)return;const x=mot(g,i);
+    L.push({id:'c'+hash(m.fb.split(' ').slice(0,4).join(' ')),fen:m.fb,pv:a.pv.slice(0,8),bw:Math.round(m.antes*10)/10,mate:a.mate!=null&&(a.mate>0)===(m.color==='w')?Math.abs(a.mate):0,jugo:m.san,ult:i?[g.mv[i-1].from,g.mv[i-1].to]:null,tema:x.tema,pista:x.pista,texto:x.mejor+' '+x.que,col:m.color,pid:d.id,ply:i+1,caja:0,prox:0,ok:0,mal:0})});
+  return L}

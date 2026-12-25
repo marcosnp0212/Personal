@@ -80,7 +80,8 @@ function fase(G,i){const f=G.pos[i].fen.split(' ')[0];const pz=(f.match(/[nbrqNB
 /* Libro: posiciones de lichess-org/chess-openings (CC0) y de los cursos. libro.txt = nombres | posiciones con peso y nombre */
 let LIB=null,LIBN=[];
 const clave=f=>hash(f.split(' ').slice(0,3).join(' '));
-async function cargaLibro(){const t=await (await fetch('libro.txt')).text(),[a,b]=t.split('\n');LIBN=a.split('|');const m=new Map();for(const x of b.split(';')){const [k,w,n]=x.split(',');m.set(k,{w:parseInt(w,36),n:n?LIBN[parseInt(n,36)]:''})}LIB=m}
+async function cargaLibro(){leeLibro(await (await fetch('libro.txt')).text())}
+function leeLibro(t){const [a,b]=t.split('\n');LIBN=a.split('|');const m=new Map();for(const x of b.split(';')){const [k,w,n]=x.split(',');m.set(k,{w:parseInt(w,36),n:n?LIBN[parseInt(n,36)]:''})}LIB=m}
 const enLibro=f=>LIB&&LIB.get(clave(f));
 function sigueLibro(fen){if(!LIB)return [];return legales(fen).map(m=>{const c=new Chess(fen);c.move(m);const e=enLibro(c.fen());return e&&{san:m.san,u:m.from+m.to,w:e.w,n:e.n}}).filter(Boolean).sort((a,b)=>b.w-a.w)}
 /* nombre más concreto alcanzado y última jugada (en medias jugadas) que sigue en el libro */
