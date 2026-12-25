@@ -22,17 +22,19 @@ import java.time.ZoneOffset;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Cada hora, más o menos: avisa de partidas nuevas y repasa el recordatorio de la sesión diaria. */
+/** Cada cuarto de hora, más o menos (Android no deja menos): avisa de partidas nuevas y repasa el recordatorio de la sesión diaria. */
 public class Fondo extends JobService {
     private static final int TAREA = 1, PARTIDAS = 1;
+    private static final long CADA = 900_000L;
     private volatile boolean parada;
 
     static SharedPreferences datos(Context c) { return c.getSharedPreferences("app", MODE_PRIVATE); }
 
     static void programa(Context c) {
         JobScheduler j = c.getSystemService(JobScheduler.class);
-        if (j.getPendingJob(TAREA) == null)
-            j.schedule(new JobInfo.Builder(TAREA, new ComponentName(c, Fondo.class)).setPeriodic(3600_000L)
+        JobInfo ya = j.getPendingJob(TAREA);
+        if (ya == null || ya.getIntervalMillis() != CADA)
+            j.schedule(new JobInfo.Builder(TAREA, new ComponentName(c, Fondo.class)).setPeriodic(CADA)
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
     }
 

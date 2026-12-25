@@ -238,7 +238,11 @@ public class Principal extends Activity {
             int cod = c.getResponseCode();
             if (cod == 200) {
                 String t = c.getContentType();
-                return resp(t != null && t.contains("json") ? "application/json" : "text/plain", 200, "OK", c.getInputStream());
+                WebResourceResponse w = resp(t != null && t.contains("json") ? "application/json" : "text/plain", 200, "OK", c.getInputStream());
+                // la página necesita saber cuándo hizo chess.com esta copia
+                String l = c.getHeaderField("Last-Modified");
+                if (l != null) w.getResponseHeaders().put("Last-Modified", l);
+                return w;
             }
             c.disconnect();
             return resp("text/plain", cod >= 400 && cod < 600 ? cod : 502, "Error", vacio());

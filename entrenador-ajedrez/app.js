@@ -718,7 +718,7 @@ function pintaN(arr){const n=N,l=n.l,u=n.ms.at(-1),fin=n.i>=l.j.length,mio=!fin&
   let t,p='',q='',ch='',c='';const com=l.k[n.i-1];
   if(n.mal){t=`${san(n.mal.san)} no es la de esta línea`;c='var(--grave)';p=n.otraL?'También es buena, así que no cuenta como fallo. Aquí practicas otra.':''}
   else if(fin){if(n.modo==='ver'){t='Línea vista';p=com||'';q='Ahora hazla tú. Con pistas te digo la idea de cada jugada; de memoria, nada.';ch=chip('gui','Hacerla con pistas',1)+chip('exa','De memoria')+chip('rep','Verla otra vez')}
-    else if(n.modo==='guia'){t=n.fallos?`Hecha, con ${n.fallos} ${n.fallos===1?'ayuda':'ayudas'}`:'Hecha sin ayuda';c=n.fallos?'':'var(--bien)';p=com||'';q=n.fallos?'':'Pruébala de memoria: es lo que sube de nivel.';ch=(n.cola.length?chip('sig','Siguiente línea',1):chip('otra',n.vuelve?'Terminar':'Seguir',1))+chip('exa','De memoria')+chip('rep','Repetir')}
+    else if(n.modo==='guia'){t=n.fallos?`Hecha, con ${n.fallos} ${n.fallos===1?'ayuda':'ayudas'}`:'Hecha sin ayuda';c=n.fallos?'':'var(--bien)';p=com||'';q=n.fallos?'':'Pruébala de memoria: es lo que sube de nivel.';ch=!D.lineas[l.id]?chip('exa','Ahora, de memoria',1)+chip('rep','Repetir'):(n.cola.length?chip('sig','Siguiente línea',1):chip('otra',n.vuelve?'Terminar':'Seguir',1))+chip('exa','De memoria')+chip('rep','Repetir')}
     else{t=n.fallos?`Terminada con ${n.fallos} ${n.fallos===1?'fallo':'fallos'}`:'Perfecta';c=n.fallos?'':'var(--bien)';p=com||'';q=n.info||'';ch=(n.cola.length?chip('sig','Siguiente línea',1):chip('otra',n.vuelve?'Terminar':'Seguir',1))+chip('jug','Jugar desde aquí')+chip('rep','Repetir')}}
   else if(mio){const L=sig;if(n.modo==='ver'){t=`Juega ${san(L.san)}`;p=l.k[n.i]||'';q=com?`Su ${san(u.san)}: ${com}`:''}else if(n.modo==='guia'){const w=porqL(l,n.i);t=n.av?`Es ${san(L.san)}`:'¿Qué juegas?';p=w||(n.av?'':'Mueve la pieza marcada.');q=u?`El rival ha jugado ${san(u.san)}.`:''}else{t=n.av?`Era ${san(L.san)}`:'¿Qué juegas?';p=n.av?(l.k[n.i]||''):u?`El rival ha jugado ${san(u.san)}.`:'Empiezas tú.'}ch=n.modo==='examen'?chip('ayu','No me acuerdo')+chip('gui','Con pistas'):n.modo==='guia'?(n.av?'':chip('ayu',n.pz===n.i||!porqL(l,n.i)?'Ver la jugada':'¿Qué pieza es?'))+chip('exa','De memoria'):chip('gui','Con pistas')+chip('exa','De memoria')}
   else{t=u?san(u.san):'Empieza el rival';p=n.modo==='ver'?(com||''):'';ch=''}
@@ -834,27 +834,37 @@ async function repasaLib(){if(!LIB)return;for(const d of vivas())if(d.lv!==2){co
 /* ---------- chess.com (solo en la app instalada: el visor de Claude no deja conectar) ---------- */
 let trayendo=false,paraCC=false,espCC=0,espera_=false;
 const botCC=()=>{if(!trayendo)$('b-cc').textContent=espera_?'Esperando a chess.com…':'Traer de chess.com'};
-/* chess.com guarda una copia de la lista durante unos 5 minutos: tras jugar puede seguir dando la vieja. El mes en PGN lleva su propia copia,
-   así que se miran las dos por turnos hasta que sale la partida (7 minutos). La hora de fin identifica las que ya están. */
+/* chess.com hace una copia de tu lista cuando alguien la pide y la repite unos 5 minutos. Preguntar sin necesidad «gasta» la copia: si acabas
+   de jugar, te toca esperar a la siguiente. Hay dos listas con copia propia: json (la normal) y pgn. La segunda se reserva para cuando
+   vuelves de jugar o pulsas el botón. copia_ = cuándo se hizo la última copia que hemos visto de cada una. */
+const DURA=305e3,copia_=(()=>{try{return JSON.parse(localStorage.getItem('aj2-copias'))||{}}catch(e){return {}}})();
+function anota(k,r){const h=Date.now(),t=r?Date.parse(r.headers.get('last-modified')||''):h-DURA+6e4;copia_[k]=t>h-864e5&&t<h?t:h;try{localStorage.setItem('aj2-copias',JSON.stringify(copia_))}catch(e){}}
+/* cuándo merece la pena pedir cada lista: al caducar su copia y nunca pegada a una copia recién hecha de la otra, que diría lo mismo */
+const caduca=k=>(copia_[k]||0)+DURA,tocaCC=k=>Math.max(caduca(k),(copia_[k==='pgn'?'json':'pgn']||0)+4e4);
 async function pgnCC(){
   const u=(aj().usuario||'').trim().toLowerCase(),h=new Date(),q=encodeURIComponent(u)+`/games/${h.getUTCFullYear()}/${String(h.getUTCMonth()+1).padStart(2,'0')}/pgn`,no=aj().ccno||[],ids=[];if(!u)return ids;let t='';
-  for(const b of NATIVA?['cc/']:['https://api.chess.com/pub/player/'])try{const r=await fetch(b+q,{cache:'no-cache'});if(r.ok)t=await r.text()}catch(e){}
+  for(const b of NATIVA?['cc/']:['https://api.chess.com/pub/player/'])try{const r=await fetch(b+q,{cache:'no-cache'});if(r.ok){t=await r.text();anota('pgn',r)}}catch(e){}if(tocaCC('pgn')<=Date.now())anota('pgn');
   const V=new Set(Object.values(D.partidas).map(d=>d.alta)),H=(x,k)=>new RegExp(`\\[${k} "([^"]*)"\\]`).exec(x)?.[1]||'';
   for(const x of t.replace(/\r/g,'').split(/\n(?=\[Event ")/)){const alta=Date.parse(`${H(x,'EndDate').replace(/\./g,'-')}T${H(x,'EndTime')}Z`);if(!(alta>0)||V.has(alta)||H(x,'Variant'))continue;
     const c=H(x,'TimeControl'),[s,m]=c.split('+').map(Number),tc=c.includes('/')?'daily':s+40*(m||0)<180?'bullet':s+40*(m||0)<600?'blitz':'rapid';if(no.includes(tc))continue;
     const p=lee(x),l=H(x,'Link');if(!p)continue;const r=nueva(p,{auto:true,alta,tc,url:/^https:\/\/www\.chess\.com\//.test(l)?l:''});if(!r.rep)ids.push(r.id)}
   if(ids.length){pinta();cuentaFondo();aviso(ids.length===1?'1 partida nueva de chess.com':`${ids.length} partidas nuevas de chess.com`)}return ids}
-async function esperaCC(a,ya){
-  const k=++espCC,V=new Set(vivas().map(d=>d.id)),hay=ya||(()=>vivas().some(d=>d.url&&!V.has(d.id)));if(a){espera_=true;botCC()}
-  for(let i=0;i<21;i++){await new Promise(r=>setTimeout(r,i?2e4:6e3));if(espCC!==k)return hay();if(document.visibilityState!=='visible')break;
-    if(!hay()){if(i%2)await traeCC(false,false,!!ya);else if(!trayendo){const L=await pgnCC();if(!ya)(async()=>{for(const id of L.slice(0,5))await analiza(id)})()}}
-    if(espCC!==k)return hay();if(hay())break}
+/* mira cada lista justo cuando puede traer algo nuevo. a: lo ha pedido la persona; ya: qué se espera, si es una partida concreta */
+async function esperaCC(a,ya,abrir){
+  if(!SOLO||!(aj().usuario||'').trim())return false;const k=++espCC,V=new Set(vivas().map(d=>d.id)),hay=ya||(()=>vivas().some(d=>d.url&&!V.has(d.id))),fin=Date.now()+(a?11:6)*6e4;let dicho=!a;const t0=Date.now();if(a){espera_=true;botCC()}
+  while(!hay()){/* al abrir, si la lista normal está recién hecha y no trae nada, la otra se guarda para luego */if(abrir&&copia_.json>t0-5e3)break;const q=tocaCC('json')<=tocaCC('pgn')?'json':'pgn',t=tocaCC(q)-Date.now();
+    if(t>1500){if(Date.now()+t>fin)break;if(!dicho){dicho=true;const m=Math.ceil(t/6e4);aviso(`chess.com aún no la da. Vuelvo a mirar sola ${m>1?`en ${m} minutos`:'en menos de un minuto'}.`)}}
+    await new Promise(r=>setTimeout(r,Math.max(trayendo?500:0,Math.min(t,5000))));if(espCC!==k)return hay();if(document.visibilityState!=='visible')break;
+    if(trayendo||tocaCC(q)>Date.now())continue;
+    if(q==='json')await traeCC(false,false,!!ya);else{const L=await pgnCC();if(!ya)(async()=>{for(const id of L.slice(0,5))await analiza(id)})()}
+    if(espCC!==k)return hay()}
   espera_=false;botCC();if(a&&!ya&&!hay()&&document.visibilityState==='visible')aviso('chess.com sigue sin publicar ninguna partida nueva.');return hay()}
+const mesCC=()=>{const h=new Date();return `/games/${h.getUTCFullYear()}/${String(h.getUTCMonth()+1).padStart(2,'0')}`};
 async function pideCC(p){
   for(const b of NATIVA?['cc/','https://api.chess.com/pub/player/']:['https://api.chess.com/pub/player/','cc/']){let r;try{r=await fetch(b+p,{cache:'no-cache'})}catch(e){continue}
     if(NATIVA||b!=='cc/'){if(r.status===404)throw new Error('nousu');if(r.status===429)throw new Error('muchas')}
-    if(r.ok&&/json/.test(r.headers.get('content-type')||''))return r.json()}
-  throw new Error('red')}
+    if(r.ok&&/json/.test(r.headers.get('content-type')||'')){if(p.endsWith(mesCC()))anota('json',r);return r.json()}}
+  if(p.endsWith(mesCC()))anota('json');throw new Error('red')}
 const FALLOCC={nousu:'chess.com no encuentra ese usuario.',muchas:'chess.com pide esperar un poco. Prueba en un minuto.',red:'No he podido conectar con chess.com. En Añadir puedes descargar el mes en un archivo.'};
 /* a: lo ha pedido la persona. todo: el historial completo; si no, desde el último mes traído (o los 3 últimos la primera vez) */
 async function traeCC(a,todo,rapido){
@@ -872,9 +882,9 @@ async function traeCC(a,todo,rapido){
       if(n)pinta();
     }
     if(!paraCC&&M.length&&(cc?.u!==u||cc.mes!==M.at(-1)))ponAj({cc:{u,mes:M.at(-1)}});
-    if(n)aviso(n===1?'1 partida nueva de chess.com':`${n} partidas nuevas de chess.com`);else if(a&&!rapido){aviso('No hay partidas nuevas todavía. Si acabas de jugar, espera: chess.com tarda hasta 5 minutos y sigo mirando.');setTimeout(()=>esperaCC(true))}
-  }catch(e){if(a){const s=e.message!=='nousu'&&!rapido;aviso(s?'chess.com no contesta ahora. Lo sigo intentando unos minutos.':FALLOCC[e.message]||FALLOCC.red);if(s)setTimeout(()=>esperaCC(true))}}
-  trayendo=false;if(n)espera_=false;botCC();pinta();cuentaFondo();
+    if(n)aviso(n===1?'1 partida nueva de chess.com':`${n} partidas nuevas de chess.com`);else if(a&&!rapido)setTimeout(()=>esperaCC(true))
+  }catch(e){if(a){const s=e.message!=='nousu'&&!rapido;aviso(s?'chess.com no contesta ahora. Lo sigo intentando unos minutos.':FALLOCC[e.message]||FALLOCC.red);if(s)setTimeout(()=>esperaCC(true))}anota('json')}
+  if(caduca('json')<Date.now())anota('json',{headers:new Headers()});trayendo=false;if(n)espera_=false;botCC();pinta();cuentaFondo();
   if(!rapido)for(const id of ids.sort((a,b)=>D.partidas[b].alta-D.partidas[a].alta).slice(0,5))await analiza(id);
 }
 $('b-cc').hidden=!SOLO;$('b-cc').onclick=()=>traeCC(true);
@@ -882,7 +892,9 @@ document.querySelectorAll('[data-solo]').forEach(x=>x.hidden=!SOLO);document.que
 $('a-todo').onclick=()=>{$('d-aj').close();const t=setInterval(()=>{if(!trayendo){clearInterval(t);traeCC(true,true)}},200)};
 const pintaRit=()=>document.querySelectorAll('#a-rit button').forEach(b=>b.setAttribute('aria-pressed',!(aj().ccno||[]).includes(b.dataset.k)));
 $('a-rit').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;const s=new Set(aj().ccno||[]);s.has(k)?s.delete(k):s.add(k);ponAj({ccno:[...s]});pintaRit()};
-if(SOLO){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){traeCC();esperaCC()}});setInterval(()=>document.visibilityState==='visible'&&traeCC(),12e4)}
+/* al volver tras un minuto o más fuera puede que hayas jugado: se usan las dos listas. Con la app delante, solo la normal, cuando caduca */
+if(SOLO){let fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){fuera=Date.now();return}if(Date.now()-fuera>6e4||espera_)esperaCC(espera_)});
+  setInterval(()=>{if(document.visibilityState==='visible'&&!trayendo&&caduca('json')<Date.now()&&(aj().usuario||'').trim())traeCC()},2e4)}
 
 /* ---------- copia de seguridad: también sirve para pasar los datos del artifact a la app ---------- */
 const copia=()=>JSON.stringify({ajedrez:1,...D});
@@ -1094,6 +1106,6 @@ Motor.onestado=()=>{$('mot').textContent=cap(estMotor().replace(/^cargando/,'Car
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:$('d-pgn').value,dlg:$('d-add').open,rev:R&&{id:R.id,ply:R.ply}}));
 const vuelve=d=>{if(d?.pgn){$('d-pgn').value=d.pgn;if(d.dlg)$('d-add').showModal()}if(d?.rev&&D.partidas[d.rev.id]&&!D.partidas[d.rev.id].borrada)abre(d.rev.id,d.rev.ply)};
 Motor.arranca();
-(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;renueva();cuentaFondo();copiaDiaria();miraVersion();if(claveN())await Promise.race([nube(),new Promise(r=>setTimeout(r,9000))]);if(!recogeCompartido())traeCC();setTimeout(ponRelojes,2500)})();
+(async()=>{await cargaBD();aplicaAj();ve('partidas');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;renueva();cuentaFondo();copiaDiaria();miraVersion();if(claveN())await Promise.race([nube(),new Promise(r=>setTimeout(r,9000))]);if(!recogeCompartido())esperaCC(false,null,true);setTimeout(ponRelojes,2500)})();
 if(SOLO&&!NATIVA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
