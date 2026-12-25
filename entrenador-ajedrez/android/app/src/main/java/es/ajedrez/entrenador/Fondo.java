@@ -84,7 +84,7 @@ public class Fondo extends JobService {
         m.createNotificationChannel(new NotificationChannel("c" + id, canal, NotificationManager.IMPORTANCE_DEFAULT));
         Intent i = new Intent(c, Principal.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (ir != null) i.putExtra("ir", ir);
-        m.notify(id, new Notification.Builder(c, "c" + id).setSmallIcon(R.drawable.aviso).setColor(0xff2743cf).setContentTitle(titulo).setContentText(texto)
+        m.notify(id, new Notification.Builder(c, "c" + id).setSmallIcon(R.drawable.aviso).setColor(0xff14503b).setContentTitle(titulo).setContentText(texto)
             .setStyle(new Notification.BigTextStyle().bigText(texto)).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, id, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
     }
