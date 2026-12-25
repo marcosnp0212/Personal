@@ -604,7 +604,7 @@ const COLN=c=>c==='w'?'blancas':'negras';
 const mia=l=>{const r=aj().rep;return !!r&&(l.id.replace(/\d+$/,'')===r.w||l.id.replace(/\d+$/,'')===r.b)};
 function cursoDe(d){let m=d.yo==='w'?3:1,r=null;for(const l of LINEAS)if(l.c===d.yo){let k=0;while(k<l.j.length&&l.j[k]===d.jug[k])k++;if(k>m||k===m&&r&&mia(l)&&!mia(r)){m=k;r=l}}return r&&CURSOS.find(c=>c.l.includes(r))}
 /* si ninguna partida llega a una línea del curso, el curso que mejor le va a esa apertura */
-const CUAPE={w:{Italiana:'ita','Apertura del alfil':'ita','Española':'ita',Vienesa:'vie',Siciliana:'cs','Peón de dama':'lon'},b:{Italiana:'e5'}};
+const CUAPE={w:{Italiana:'ita','Apertura del alfil':'ita','Española':'ita',Vienesa:'vie',Siciliana:'cs','Peón de dama':'gdd'},b:{Italiana:'e5'}};
 /* una línea se sabe cuando ha salido cuatro veces con días de por medio (1, 3 y 7) */
 const NIV_L=4,nivL=l=>Math.min(NIV_L,D.lineas[l.id]?.caja||0),sabe=l=>nivL(l)>=NIV_L,apD=c=>D.ajustes['ap-'+c.id]||{id:'ap-'+c.id},NEC_V=4;
 /* de una apertura cuentan cuatro cosas: recordar las líneas, entender el porqué, apañarse cuando el rival cambia y usarla en partidas de verdad */
@@ -627,7 +627,7 @@ function pintaRep(){const R=miRep(),h=apeHoy(),A=R.map(avCurso);
   ${h?`<button class="pri gran" data-r="hoy" style="margin-top:14px">${esc(h.p[1])}</button><p class="mu pq" style="margin-top:8px">${esc(h.c.n)}. ${esc(h.p[2])}</p>`:''}
   <details><summary>Cuál es el plan</summary><ol class="pla">${['Una línea nueva por día, primero con flechas y luego de memoria.','Vuelven al día siguiente, a los 3 y a los 7. Si fallas, bajan de nivel. Entre medias, las ideas.','Diez jugadas sin saber qué te van a jugar, hasta que salga sin fallos cuatro días distintos.',`En chess.com, mejor a 10 minutos o más. La app te dice en qué jugada te sales. Hacen falta ${NEC_R} de las últimas 10 bien.`].map((t,i)=>`<li><b>${FASES[i]}.</b> ${t}</li>`).join('')}</ol><p>Haciendo la sesión casi a diario, las tres primeras fases son unas ${Math.ceil((Math.max(...R.map(c=>c.l.filter(l=>!D.lineas[l.id]).length))*R.length+14)/7)} semanas. ${R.length>1?'Un día toca una apertura y al siguiente la otra, ya metidas en tu sesión.':'Va metida en tu sesión.'}</p><p class="mu">Mientras tanto, si te juegan otra cosa: centro, caballos y alfiles fuera, y enroque. ${/^(ita|vie)$/.test(R[0].id)?'Cuando lleves estas a la mitad, sigue con «Contra otras defensas» y «Contra la siciliana» con blancas, y «Defenderte de 1.d4» con negras.':'Cuando lleves estas a la mitad, sigue con «Defenderte de 1.d4» con negras.'}</p></details></div>`}
 $('l-rep').onclick=e=>{const k=e.target.closest('[data-r]')?.dataset.r,vu=()=>ve('entrenar');if(k==='hoy'){const x=apeHoy();if(x)hazAp(x.c,x.p[0],vu)}
-  if(k==='cam'){const R=miRep().map(c=>c.id);$('d-rel').innerHTML=[['w',['ita','lon','gdd','vie'],'Con blancas'],['b',['acel','sic','e5','car'],'Con negras, contra 1.e4']].map(([c,L,t])=>`<h3 class="gr">${t}</h3>`+L.map(i=>`<button data-rc="${c}" data-ri="${i}" aria-pressed="${R.includes(i)}"><b>${esc(curso(i).n)}</b><small>${esc(curso(i).idea)}</small></button>`).join('')).join('');$('d-rep').showModal()}};
+  if(k==='cam'){const R=miRep().map(c=>c.id);$('d-rel').innerHTML=[['w',['gdd','colle','zuk','ita','lon','vie'],'Con blancas'],['b',['acel','sic','e5','car'],'Con negras, contra 1.e4']].map(([c,L,t])=>`<h3 class="gr">${t}</h3>`+L.map(i=>`<button data-rc="${c}" data-ri="${i}" aria-pressed="${R.includes(i)}"><b>${esc(curso(i).n)}</b><small>${esc(curso(i).idea)}</small></button>`).join('')).join('');$('d-rep').showModal()}};
 $('d-rel').onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;ponAj({rep:{...(aj().rep||{}),[b.dataset.rc]:b.dataset.ri}});$('d-rel').querySelectorAll(`[data-rc="${b.dataset.rc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('d-rek').onclick=()=>{$('d-rep').close();pinta()};
 function hazAp(c,k,vu){if(k==='ver')return linEmp(c.l.find(l=>!D.lineas[l.id]),'ver',[],vu);if(k==='ide')return ideas(c,vu);if(k==='jug')return $('d-jug').showModal();return varia(c,vu)}
@@ -703,7 +703,10 @@ $('v-co').onclick=e=>{const b=e.target.closest('[data-o]'),v=V_;if(!b||!v?.q||v.
 /* partida de apertura: diez jugadas tuyas. El rival elige entre las líneas del curso, lo que te han jugado de verdad y el libro */
 const TOPE_V=10;let arbolV=null;
 function arbol(c){const n=vivas().length;if(arbolV?.c===c.c&&arbolV.n===n)return arbolV.m;const m=new Map();for(const d of vivas()){if(d.yo!==c.c||d.fen0||d.de)continue;let p='';for(let i=0;i<Math.min(20,d.jug.length);i++){if((i%2===0)!==(c.c==='w')){const x=m.get(p)||m.set(p,{}).get(p);x[d.jug[i]]=(x[d.jug[i]]||0)+1}p+=d.jug[i]+' '}}arbolV={c:c.c,n,m};return m}
-const sigC=v=>v.c.l.filter(l=>v.ms.every((m,i)=>l.j[i]===m.san)&&l.j.length>v.ms.length);
+/* cómo sigue el curso desde esta posición, aunque se haya llegado con las jugadas en otro orden */
+const posF=f=>f.split(' ').slice(0,3).join(' '),mapaC=new Map();
+function sigC(v){let M=mapaC.get(v.c.id);if(!M){M=new Map();for(const l of v.c.l){let f=INI;l.j.forEach((s,i)=>{const k=posF(f);(M.get(k)||M.set(k,[]).get(k)).push({s,co:l.k[i]});f=juega_(f,s).fen})}mapaC.set(v.c.id,M)}
+  const n=v.ms.length;return (M.get(posF(fenV(v)))||[]).map(x=>({j:{[n]:x.s},k:{[n]:x.co}}))}
 const fenV=v=>v.ms.length?v.ms.at(-1).fen:INI;
 function varia(c,vuelve){V_={c,vuelve,ms:[],mias:0,fallos:0,k:0,no:0,msg:null};ve('var');turnoV()}
 const pesa=L=>{let s=L.reduce((a,x)=>a+x[1],0)*Math.random();for(const x of L)if((s-=x[1])<=0)return x[0];return L[0]?.[0]};
