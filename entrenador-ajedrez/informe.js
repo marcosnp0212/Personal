@@ -58,11 +58,11 @@ const Informe=(()=>{
     const pre=x=>x.map(d=>d.yo==='w'?d.pw:d.pb).filter(x=>x!=null),gra=x=>x.map(d=>(d.fallos||[]).filter(f=>f[1]==='grave'&&mia(d,f[0])).length),te=x=>{const o={};for(const d of x)for(const [i,c,t] of d.fallos||[])if(c!=='imp'&&mia(d,i))o[t]=(o[t]||0)+1;return o};
     const tn=te(R),ta=te(A),Q=[],ej=D.reduce((s,d)=>s+(d.h_rep||0)+(d.h_eta||0),0),v=P.map(puntos).filter(x=>x!=null),ses=D.filter(d=>d.fin).length;
     const pn=pre(R),pa=pre(A),gn=gra(R),ga=gra(A);
-    if(pn.length&&pa.length>=3){const x=Math.round(media(pn)-media(pa));Q.push({t:x>=2?'Más precisión':x<=-2?'Menos precisión':'Misma precisión',p:x>=2?`Tu precisión sube ${x} puntos: ${Math.round(media(pn))} %, frente al ${Math.round(media(pa))} % de antes.`:x<=-2?`Tu precisión baja ${-x} puntos: ${Math.round(media(pn))} %, frente al ${Math.round(media(pa))} % de antes.`:`Tu precisión se mantiene en el ${Math.round(media(pn))} %.`,b:x>=2})}
+    if(pn.length&&pa.length>=3){const x=Math.round(media(pn))-Math.round(media(pa));Q.push({t:x>=2?'Más precisión':x<=-2?'Menos precisión':'Misma precisión',p:x>=2?`Tu precisión sube ${x} puntos: ${Math.round(media(pn))} %, frente al ${Math.round(media(pa))} % de antes.`:x<=-2?`Tu precisión baja ${-x} puntos: ${Math.round(media(pn))} %, frente al ${Math.round(media(pa))} % de antes.`:`Tu precisión se mantiene en el ${Math.round(media(pn))} %.`,b:x>=2})}
     const co=x=>x.toFixed(1).replace('.',',');if(gn.length>=2&&ga.length>=3&&Math.abs(media(gn)-media(ga))>=.4)Q.push({t:media(gn)<media(ga)?'Menos errores graves':'Más errores graves',p:`${co(media(gn))} por partida; antes, ${co(media(ga))}.`,b:media(gn)<media(ga)});
     const m=Object.entries(tn).sort((x,y)=>y[1]-x[1])[0];if(m&&m[1]>1)Q.push({t:'Se repite: '+m[0].toLowerCase(),p:`${m[1]} veces en ${R.length} ${R.length===1?'partida':'partidas'}.`,tema:m[0]});
-    if(R.length>=2)for(const [t,n] of Object.entries(ta).sort((x,y)=>y[1]-x[1]))if(!tn[t]&&n/A.length>=.5){Q.push({t:'Sin rastro de: '+t.toLowerCase(),p:'Antes te salía a menudo y esta semana, ni una vez.',b:true});break}
+    let sin='';if(R.length>=2)for(const [t,n] of Object.entries(ta).sort((x,y)=>y[1]-x[1]))if(!tn[t]&&n/A.length>=.5){Q.push({t:'Sin rastro de: '+t.toLowerCase(),p:'Antes te salía a menudo y esta semana, ni una vez.',b:true});sin=t;break}
     const top=R.filter(d=>d.top?.[0]).concat(R.filter(d=>!d.top?.[0]&&d.top?.[1]))[0]||null;
-    return {id:Plan.iso(ini),ses,ej,n:P.length,g:v.filter(x=>x===1).length,Q,top,hay:!!(ses||ej||P.length)}}
+    return {id:Plan.iso(ini),pre:pn.length?[media(pn),pa.length>=3?media(pa):null]:null,gra:gn.length>=2?[media(gn),ga.length>=3?media(ga):null]:null,tema:m&&m[1]>1?[m[0],m[1],R.length]:null,sin,v:v.length,ses,ej,n:P.length,g:v.filter(x=>x===1).length,Q,top,hay:!!(ses||ej||P.length)}}
   return {V,tiempos,seg,prisa,corta,lee:lee_,MESD,vale,haz,lunes,semana,mia};
 })();

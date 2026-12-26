@@ -14,7 +14,7 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
  <div class="hbaj an">
   <div id="nueva" class="nota_" hidden><p id="nueva-t"></p><a id="nueva-a" class="btn" target="_blank" rel="noopener">Descargar</a></div>
   <div id="h-des"><div class="h2"><h2 id="h-t">Después</h2><button id="h-ed" class="pil"></button></div><div id="h-l"></div></div>
-  <div id="i-sem" class="bloque" hidden></div>
+  <div id="i-sem" class="semv" hidden></div>
   <div id="h-ra"></div><p class="mu pq" id="h-re"></p>
   <span id="mot" class="mu pq" role="status">Preparando el motor…</span>
  </div>
@@ -51,9 +51,9 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
  <div class="pdos" id="p-con" hidden><div><div id="p-cif"></div><svg id="g-prec" role="img" aria-label="Precisión por partida"></svg><div class="anis" id="p-ani"></div></div>
  <div><h2>Lo que más fallas</h2><div id="p-tem"></div></div>
  <div><h2>En qué momento</h2><div id="p-fas"></div></div>
- <div id="p-sem" class="bloque" hidden></div></div>
+ <div id="p-sem" class="semv" hidden></div></div>
  <div id="p-inf" hidden><div class="h2"><h2>Informe de tus partidas</h2></div><div class="seg" id="p-inr"></div><div id="p-inl"></div><div id="p-ina"></div><p class="mu pq" id="p-ine" style="margin-top:14px"></p><div class="fila" style="margin-top:8px"><button id="p-inb"></button><button id="p-inp"></button></div></div>
- <div class="bloque" id="p-pla"><h2>Plan del entrenador</h2><div id="p-plan" class="txt mu">Claude mira tus errores acumulados y te dice qué practicar esta semana.</div><button id="p-pide">Pedir plan</button></div>
+ <div id="p-pla"><h2>Plan del entrenador</h2><div class="pl_"><i class="mini letra" data-ok="1"><i class="pz wk"></i></i><div id="p-plan" class="txt mu">Claude mira tus errores acumulados y te dice qué practicar esta semana.</div></div><button class="gran" id="p-pide">Pedir plan</button></div>
 </main>
 
 <main id="v-mas" class="full an" hidden><div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="x-tit"></b><span class="mu" id="x-sub"></span></div></div><div id="x-c"></div></main>
@@ -84,7 +84,7 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
  <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="q-tit"></b><span class="mu" id="q-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-et"></div></div><div class="der"><div class="cont"><p id="q-tip"></p><div id="q-ej" aria-live="polite"></div><button id="q-ot" class="lig" hidden>Ver otro ejemplo</button>
  <p class="mu pq" id="q-es"></p><div class="fila"><button id="q-te">Examen de 10</button><button id="q-re" hidden></button><button id="q-ch" hidden>Chuleta de signos</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div>
- <div id="q-jt"><h2 class="gr">Juégalo contra Stockfish</h2></div><div id="q-ju"></div></div><div class="fijo"><button class="pri" id="q-go">Practicar</button></div></div></div>
+ <div id="q-jt"><h2 class="gr">Juégalo contra Stockfish</h2></div><div id="q-ju" class="rej tres"></div></div><div class="fijo"><button class="pri" id="q-go">Practicar</button></div></div></div>
 </main>
 
 <main id="v-not" class="full an" hidden>
