@@ -5,6 +5,10 @@ const TAREAS={
   /* repaso rápido: primero las posiciones que faltan por mirar y, con sus evaluaciones, el resumen de la partida */
   faltan(d){const G=monta(d);TAREAS.G=G;return G.pos.map(p=>p.ev?null:p.fen)},
   corta({id,evs}){const G=TAREAS.G;if(!G||G.d.id!==id)return null;evs.forEach((e,i)=>{if(e)G.pos[i].ev=e});clasifica(G);TAREAS.G=null;return Informe.corta(G)},
+  /* los textos de los fallos de una partida, para que estén hechos antes de llegar a ellos */
+  mots({d,nota,L}){NOTA=nota;const g=monta(d);return L.map(i=>[i,mot(g,i)])},
+  /* la mejor jugada tuya de una partida, para el resumen de la semana */
+  joya({d,nota}){NOTA=nota;const g=monta(d),i=['brillante','genial'].map(k=>g.mv.findIndex(m=>m.cls===k&&m.color===d.yo)).find(i=>i>=0)??-1;return i<0?null:{i,cls:g.mv[i].cls,t:numera(g.mv[i].fb,[g.mv[i]])}},
   /* explicaciones y ejercicios de una partida ya analizada */
   explica({d,nota}){NOTA=nota;const g=monta(d);if(g.mv.some(m=>!m.cls))return null;resume(g);const {pw,pb,fallos,top,curva}=g.d;return {r:{pw,pb,fallos,top,curva},f:fichasDe(g)}}
 };

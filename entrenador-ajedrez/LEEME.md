@@ -35,7 +35,7 @@ No hay que compilar nada salvo `claude.js`, que sale de `fuente/claude.mjs` con 
 
 ## Licencias
 
-Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)), piezas de Colin M.L. Burnett (GPLv2+), chess.js (BSD), tipografía Onest (OFL 1.1), libro de aperturas de lichess-org/chess-openings (CC0), SDK de Anthropic (MIT).
+Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)), piezas de Colin M.L. Burnett (GPLv2+), chess.js (BSD), tipografía Plus Jakarta Sans (OFL 1.1, `jakarta-licencia.txt`), libro de aperturas de lichess-org/chess-openings (CC0), SDK de Anthropic (MIT).
 
 ## Explicaciones
 

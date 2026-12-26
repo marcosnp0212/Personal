@@ -43,7 +43,7 @@ self.addEventListener('error',e=>postMessage('__err '+e.message));
     try{
       const [b,s]=await Promise.all([bytes(),fetch('sf18.js').then(r=>r.text())]);buf=b;src=s;
       const w=await nuevo();M.workers.push(w);set('listo',{kind:'rapido',pct:100});bombea();
-      const n=Math.max(1,Math.min(4,Math.floor((navigator.hardwareConcurrency||4)/2)));
+      const n=Math.max(1,Math.min(matchMedia('(pointer:coarse)').matches?2:4,Math.floor((navigator.hardwareConcurrency||4)/2)));
       for(let i=1;i<n;i++){try{M.workers.push(await nuevo());M.onestado(M);bombea()}catch(e){break}}
       buf=null;
     }catch(e){errs.push(e&&e.message||String(e));enPagina()}

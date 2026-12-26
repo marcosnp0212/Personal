@@ -1,1 +1,1 @@
-{"codigo": 28, "nombre": "2.7.8", "novedades": "Al acabar un ejercicio se separa por qué es buena la jugada y qué pasó con la que jugaste tú, y avisa si aún quedan piezas por capturar."}
+{"codigo": 29, "nombre": "3.0", "novedades": "Diseño nuevo con cinco secciones: Hoy, Partidas, Aprender, Jugar y Progreso. Va mucho más ligera. Los errores se ven en dos cajas, lo que jugaste y lo mejor. Y las partidas de chess.com entran antes y reintentan solas si falla la red."}

@@ -44,11 +44,38 @@ function leeVarias(txt){
   txt=txt.replace(/\r/g,'').trim();const tr=txt.split(/\n(?=\[Event\s+")/).filter(x=>x.trim());
   return tr.map(x=>({x:x.trim(),p:lee(x)})).filter(x=>x.p);
 }
+/* Reproductor rápido de jugadas ya comprobadas (san tal cual lo escribe chess.js): unas 60 veces más rápido que volver a generar todas las
+   jugadas legales en cada paso. Devuelve null si algo no cuadra y entonces se usa chess.js. */
+const corre=(()=>{
+  const DN=[[-1,-2],[1,-2],[-2,-1],[2,-1],[-2,1],[2,1],[-1,2],[1,2]],DR=[[0,1],[0,-1],[1,0],[-1,0]],DB=[[1,1],[1,-1],[-1,1],[-1,-1]],F='abcdefgh';
+  const RE=/^([NBRQK])?([a-h])?([1-8])?(x)?([a-h])([1-8])(?:=([QRNB]))?$/,q=i=>F[i&7]+(8-(i>>3));
+  /* ¿llega la pieza t desde i hasta j con el camino libre? */
+  const llega=(b,t,i,j)=>{const dx=(j&7)-(i&7),dy=(j>>3)-(i>>3),ax=Math.abs(dx),ay=Math.abs(dy);if(!ax&&!ay)return false;
+    if(t==='n')return ax*ay===2;if(t==='k')return ax<2&&ay<2;const rec=!ax||!ay,dia=ax===ay;if(t==='r'?!rec:t==='b'?!dia:!rec&&!dia)return false;
+    const p=Math.sign(dx)+8*Math.sign(dy);for(let k=i+p;k!==j;k+=p)if(b[k])return false;return true};
+  const jaque=(b,c)=>{const r=c==='w'?'K':'k',k=b.indexOf(r);if(k<0)return false;for(let i=0;i<64;i++){const p=b[i];if(!p||(p<'a')===(c==='w'))continue;const t=p.toLowerCase();if(t==='p'){const d=c==='w'?1:-1;if((k>>3)-(i>>3)===d&&Math.abs((k&7)-(i&7))===1)return true}else if(llega(b,t,i,k))return true}return false};
+  const pone=b=>{let s='';for(let y=0;y<8;y++){let n=0;for(let x=0;x<8;x++){const p=b[y*8+x];if(p){if(n){s+=n;n=0}s+=p}else n++}if(n)s+=n;if(y<7)s+='/'}return s};
+  return (jug,fen0)=>{
+    const P=(fen0||INI).split(' '),b=[];for(const h of P[0])if(h>'0'&&h<'9')for(let i=+h;i--;)b.push('');else if(h!=='/')b.push(h);
+    let c=P[1],K=P[2],ep=P[3],me=+P[4],n=+P[5];const pos=[P.join(' ')],mv=[];if(b.length!==64)return null;
+    for(const s0 of jug){const s=s0.replace(/[+#]$/,''),w=c==='w',M={color:c,from:'',to:'',flags:'n',piece:'p',san:s0};let i=-1,j=-1,ne='-',cap='';
+      if(s==='O-O'||s==='O-O-O'){const y=w?56:0,l=s==='O-O';i=y+4;j=l?y+6:y+2;if(b[i]!==(w?'K':'k'))return null;b[j]=b[i];b[i]='';const t=l?y+7:y;b[l?y+5:y+3]=b[t];b[t]='';M.piece='k';M.flags=l?'k':'q'}
+      else{const x=RE.exec(s);if(!x)return null;j=(8-x[6])*8+F.indexOf(x[5]);const t=(x[1]||'P').toLowerCase(),yo=w?t.toUpperCase():t;M.piece=t;cap=b[j];
+        if(t==='p'){const d=w?8:-8;if(x[4]){i=j+d;i=(i>>3)*8+F.indexOf(x[2]);if(!cap){if(q(j)!==ep)return null;M.flags='e';M.captured='p';b[j+d]=''}else M.flags='c'}else{i=j+d;if(b[i]!==yo){i=j+2*d;M.flags='b';ne=q(j+d)}}if(b[i]!==yo)return null}
+        else{const C=[];for(let k=0;k<64;k++)if(b[k]===yo&&(!x[2]||F[k&7]===x[2])&&(!x[3]||8-(k>>3)===+x[3])&&llega(b,t,k,j))C.push(k);
+          i=C.length>1?C.find(k=>{const z=b[j];b[j]=yo;b[k]='';const m=jaque(b,c);b[k]=yo;b[j]=z;return !m})??-1:C[0]??-1;if(i<0)return null;if(cap)M.flags='c'}
+        if(cap)M.captured=cap.toLowerCase();b[j]=x[7]?(w?x[7]:x[7].toLowerCase()):yo;b[i]='';if(x[7]){M.promotion=x[7].toLowerCase();M.flags+='p'}}
+      M.from=q(i);M.to=q(j);if(K!=='-'){if(i===60||j===60)K=K.replace(/[KQ]/g,'');if(i===4||j===4)K=K.replace(/[kq]/g,'');if(i===63||j===63)K=K.replace('K','');if(i===56||j===56)K=K.replace('Q','');if(i===7||j===7)K=K.replace('k','');if(i===0||j===0)K=K.replace('q','');K=K||'-'}
+      me=M.piece==='p'||M.captured?0:me+1;if(!w)n++;c=w?'b':'w';ep=ne;pos.push(pone(b)+' '+c+' '+K+' '+ep+' '+me+' '+n);mv.push(M)}
+    return {pos,mv}}})();
+/* cómo quedó el tablero al final, para las miniaturas */
+const finalDe=d=>{const r=corre(d.jug,d.fen0);if(r)return r.pos.at(-1);const c=new Chess(d.fen0||INI);for(const s of d.jug)if(!c.move(s,{sloppy:true}))break;return c.fen()};
 /* partida guardada → partida con posiciones */
 function monta(d){
-  const c=new Chess(d.fen0||INI),pos=[{fen:c.fen()}],mv=[];
-  for(const s of d.jug){const f=c.fen(),m=c.move(s,{sloppy:true});if(!m)break;mv.push({...m,fb:f,fen:c.fen(),num:+f.split(' ')[5],uci:m.from+m.to+(m.promotion||'')});pos.push({fen:c.fen()})}
-  const u=pos[pos.length-1];if(c.in_checkmate())u.ev={term:c.turn()==='w'?0:100};else if(c.in_draw())u.ev={term:50};
+  const pos=[],mv=[],r=corre(d.jug,d.fen0);let c;
+  if(r){r.pos.forEach(f=>pos.push({fen:f}));r.mv.forEach((m,i)=>mv.push({...m,fb:r.pos[i],fen:r.pos[i+1],num:+r.pos[i].split(' ')[5],uci:m.from+m.to+(m.promotion||'')}));c=new Chess(r.pos.at(-1))}
+  else{c=new Chess(d.fen0||INI);pos.push({fen:c.fen()});for(const s of d.jug){const f=c.fen(),m=c.move(s,{sloppy:true});if(!m)break;mv.push({...m,fb:f,fen:c.fen(),num:+f.split(' ')[5],uci:m.from+m.to+(m.promotion||'')});pos.push({fen:c.fen()})}}
+  const u=pos[pos.length-1],y=f=>f.split(' ').slice(0,4).join(' '),fu=y(u.fen);if(c.in_checkmate())u.ev={term:c.turn()==='w'?0:100};else if(c.in_draw()||pos.filter(p=>y(p.fen)===fu).length>2)u.ev={term:50};
   (d.ev||[]).forEach((e,k)=>{if(e&&pos[k]&&!pos[k].ev)pos[k].ev={cp:e[0],mate:e[1],pv:e[2]?e[2].split(' '):[],best:(e[2]||'').split(' ')[0]||null,depth:e[3],...e[4]}});
   const G={d,pos,mv};clasifica(G);return G;
 }

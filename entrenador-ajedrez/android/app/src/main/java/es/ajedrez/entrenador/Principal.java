@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
 public class Principal extends Activity {
     // Dominio que Android reserva para contenido local: nada de esto sale a la red.
     private static final String HOST = "appassets.androidplatform.net", INICIO = "https://" + HOST + "/index.html";
-    private static final Pattern RUTA_CC = Pattern.compile("/cc/[A-Za-z0-9_%-]+/games/(archives|\\d{4}/\\d{2}(/pgn)?)");
+    private static final Pattern RUTA_CC = Pattern.compile("/cc/[A-Za-z0-9_%-]+/(stats|games/(archives|\\d{4}/\\d{2}(/pgn)?))");
     private static final int ABRIR = 1, GUARDAR = 2, COPIA = 3;
     private WebView web;
     private ValueCallback<Uri[]> elegido;
@@ -41,7 +41,7 @@ public class Principal extends Activity {
         if (b == null) compartido = texto(getIntent());
         Fondo.programa(this);
         web = new WebView(this);
-        pintaBarras(Fondo.datos(this).getString("tema", ""));
+        pintaBarras(Fondo.datos(this).getString("tema", "light"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -66,7 +66,7 @@ public class Principal extends Activity {
     /** Barras del sistema y fondo: "light", "dark" o "" para seguir al sistema. */
     private void pintaBarras(String tema) {
         boolean noche = tema.isEmpty() ? (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES : tema.equals("dark");
-        int color = noche ? 0xff0a1a27 : 0xffe6edf0, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        int color = noche ? 0xff0f1626 : 0xffffffff, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         web.setBackgroundColor(color);
         getWindow().setBackgroundDrawable(new ColorDrawable(color));
         getWindow().setStatusBarColor(color);
@@ -199,6 +199,9 @@ public class Principal extends Activity {
             Uri u = r.getUrl();
             if (!HOST.equals(u.getHost())) return null;
             String p = u.getEncodedPath();
+            if ("/cc/guardado".equals(p))
+                try { return resp("application/json", 200, "OK", openFileInput(Fondo.GUARDADO)); }
+                catch (IOException e) { return resp("text/plain", 404, "Not Found", vacio()); }
             if (p != null && RUTA_CC.matcher(p).matches()) return chessCom(p.substring(4));
             try { return resp(tipo(p), 200, "OK", getAssets().open("www" + p)); }
             catch (IOException e) { return resp("text/plain", 404, "Not Found", vacio()); }
@@ -223,18 +226,33 @@ public class Principal extends Activity {
 
     static HttpURLConnection pide(String ruta) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL("https://api.chess.com/pub/player/" + ruta).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(30000);
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(20000);
         c.setRequestProperty("User-Agent", "EntrenadorAjedrez/1.0 (Android)");
         c.setRequestProperty("Accept", ruta.endsWith("/pgn") ? "*/*" : "application/json");
         return c;
+    }
+
+    /** Como pide(), con dos reintentos: al volver a la app o con la pantalla apagada, la conexión tarda un momento en despertar. */
+    static HttpURLConnection insiste(String ruta) throws IOException {
+        for (int i = 0; ; i++) {
+            HttpURLConnection c = pide(ruta);
+            try {
+                if (c.getResponseCode() < 500 || i == 2) return c;
+                c.disconnect();
+            } catch (IOException e) {
+                c.disconnect();
+                if (i == 2) throw e;
+            }
+            try { Thread.sleep(700L * (i + 1)); } catch (InterruptedException e) { throw new IOException(e); }
+        }
     }
 
     /** Pide a la API pública de chess.com. Aquí no se aplica CORS. */
     private static WebResourceResponse chessCom(String ruta) {
         HttpURLConnection c = null;
         try {
-            c = pide(ruta);
+            c = insiste(ruta);
             int cod = c.getResponseCode();
             if (cod == 200) {
                 String t = c.getContentType();

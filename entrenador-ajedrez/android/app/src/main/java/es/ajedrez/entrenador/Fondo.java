@@ -15,15 +15,20 @@ import android.content.SharedPreferences;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /** Cada cuarto de hora, más o menos (Android no deja menos): avisa de partidas nuevas y repasa el recordatorio de la sesión diaria. */
 public class Fondo extends JobService {
+    /** Partidas encontradas con la app cerrada; la página las recoge al abrirse. */
+    static final String GUARDADO = "cc-guardado.json";
     private static final int TAREA = 1, PARTIDAS = 1;
     private static final long CADA = 900_000L;
     private volatile boolean parada;
@@ -57,13 +62,22 @@ public class Fondo extends JobService {
         String u = o.optString("usuario");
         if (!o.optBoolean("nuevas") || !u.matches("[a-z0-9_-]+")) return;
         long desde = Math.max(o.optLong("visto"), s.getLong("avisado", 0));
+        // Las estadísticas dicen cuándo acabó la última partida puntuada. La lista solo se pide si hay algo nuevo: chess.com la congela
+        // cinco minutos cada vez que alguien la pide, y gastarla aquí retrasaría la siguiente partida.
+        JSONObject e = baja(u + "/stats");
+        if (e == null || Nuevas.ultimaDe(e, o.optJSONArray("no")) <= desde) return;
         // Se cuenta desde lo último visto en la app; "avisado" solo evita repetir el mismo aviso.
         Nuevas v = new Nuevas();
+        JSONArray g = new JSONArray();
         LocalDate utc = LocalDate.now(ZoneOffset.UTC);
         for (String m : Nuevas.meses(YearMonth.from(utc), utc.getDayOfMonth())) {
             JSONObject j = baja(u + "/games/" + m);
             if (j != null) v.suma(j, u, o.optLong("visto"), o.optJSONArray("no"));
+            if (j != null) Nuevas.junta(g, j, o.optLong("visto"));
         }
+        if (g.length() > 0)
+            try (OutputStream f = openFileOutput(GUARDADO, MODE_PRIVATE)) { f.write(new JSONObject().put("u", u).put("games", g).toString().getBytes(StandardCharsets.UTF_8)); }
+            catch (IOException x) { android.util.Log.w("Ajedrez", "guardar partidas", x); }
         if (v.n == 0 || v.ultima <= desde || parada) return;
         avisa(this, PARTIDAS, "Partidas nuevas", v.titulo(), v.texto(), null);
         s.edit().putLong("avisado", v.ultima).apply();
@@ -72,7 +86,7 @@ public class Fondo extends JobService {
     private static JSONObject baja(String ruta) {
         HttpURLConnection c = null;
         try {
-            c = Principal.pide(ruta);
+            c = Principal.insiste(ruta);
             if (c.getResponseCode() != 200) return null;
             ByteArrayOutputStream b = new ByteArrayOutputStream();
             try (InputStream i = c.getInputStream()) { byte[] t = new byte[16384]; for (int n; (n = i.read(t)) > 0; ) b.write(t, 0, n); }
@@ -86,7 +100,7 @@ public class Fondo extends JobService {
         m.createNotificationChannel(new NotificationChannel("c" + id, canal, NotificationManager.IMPORTANCE_DEFAULT));
         Intent i = new Intent(c, Principal.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (ir != null) i.putExtra("ir", ir);
-        m.notify(id, new Notification.Builder(c, "c" + id).setSmallIcon(R.drawable.aviso).setColor(0xff14503b).setContentTitle(titulo).setContentText(texto)
+        m.notify(id, new Notification.Builder(c, "c" + id).setSmallIcon(R.drawable.aviso).setColor(0xff2456c9).setContentTitle(titulo).setContentText(texto)
             .setStyle(new Notification.BigTextStyle().bigText(texto)).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(c, id, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
     }

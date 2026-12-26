@@ -31,6 +31,20 @@ final class Nuevas {
             res = "win".equals((blancas ? b : k).optString("result")) ? "Ganaste" : "win".equals((blancas ? k : b).optString("result")) ? "Perdiste" : "Tablas";
         }
     }
+    /** Fin de la última partida puntuada (en segundos) según las estadísticas de chess.com. */
+    static long ultimaDe(JSONObject stats, JSONArray no) {
+        long m = 0;
+        for (String t : new String[]{"rapid", "blitz", "bullet", "daily"}) {
+            JSONObject x = stats.optJSONObject("chess_" + t), u = x == null || esta(no, t) ? null : x.optJSONObject("last");
+            if (u != null) m = Math.max(m, u.optLong("date"));
+        }
+        return m;
+    }
+    /** Añade a {@code a} las partidas del mes acabadas después de {@code desde}. */
+    static void junta(JSONArray a, JSONObject mes, long desde) throws JSONException {
+        JSONArray g = mes.optJSONArray("games");
+        for (int i = 0; g != null && i < g.length(); i++) if (g.getJSONObject(i).optLong("end_time") > desde) a.put(g.getJSONObject(i));
+    }
     String titulo() { return n == 1 ? "Partida nueva por revisar" : n + " partidas nuevas por revisar"; }
     String texto() { return rival.isEmpty() ? "Toca para ver tus errores." : (n == 1 ? "" : "La última: ") + res + " contra " + rival + ". Toca para ver tus errores."; }
 

@@ -2,259 +2,131 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
-<meta name="theme-color" content="#e6edf0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0a1a27" media="(prefers-color-scheme:dark)"><script>/* antes de pintar, para que no parpadee. '' = como el sistema */
-function ponTema(k){const r=document.documentElement;k?r.dataset.theme=k:delete r.dataset.theme;document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=['#e6edf0','#0a1a27'][k?+(k==='dark'):i]);window.Nativo?.tema?.(k)}
-try{ponTema({light:'light',dark:'dark'}[localStorage.getItem('aj2-tema')]||'')}catch(e){}</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ajedrez">
+<meta name="theme-color" content="#ffffff"><script>/* antes de pintar, para que no parpadee. Sin elegir nada, claro; 'auto' sigue al sistema */
+function ponTema(k){const r=document.documentElement;k==='auto'?delete r.dataset.theme:r.dataset.theme=k;const n=k==='dark'||k==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;document.querySelector('meta[name=theme-color]').content=n?'#0f1626':'#ffffff';window.Nativo?.tema?.(k==='auto'?'':k)}
+try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light');if(localStorage.getItem('aj2-ani')==='0'||matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('quieta')}catch(e){ponTema('light')}</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ajedrez">
 <title>Entrenador de ajedrez</title>
-<meta name="claude:search" content="Entrenador de ajedrez para el móvil. Trae tus partidas de chess.com y Stockfish las revisa jugada a jugada, juegas partidas guiadas contra el motor con avisos y pistas, aprendes aperturas línea a línea y tus errores vuelven como ejercicios con repaso espaciado. Claude explica las posiciones y responde preguntas. Tablero azul, parecido a la revisión de chess.com o Lichess.">
-<link rel="stylesheet" href="piezas.css">
-<style>
-@font-face{font-family:Onest;src:url(onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#e6edf0,#0a1a27);--card:light-dark(#fff,#16303f);--ink:light-dark(#0f2030,#eef5f8);--mute:light-dark(#4a5d6b,#a6bac7);--sup:light-dark(#d2dee5,#1f3f52);--alto:light-dark(#fff,#34637f);--line:light-dark(#d3dee4,#294757);--pri:light-dark(#123f5e,#ff9a63);--spri:light-dark(#fff,#24100a);--campo:light-dark(#123f5e,#1c5479);--ce:light-dark(#b4d5e6,#2a6484);--sol:#ff8a4c;--noche:#24100a;--grave:light-dark(#c92f2b,#ff7a6e);--error:light-dark(#b25200,#ffa04f);--imp:light-dark(#836300,#f0c53a);--bien:light-dark(#0c7a55,#5fd9a4);--gen:light-dark(#2563c9,#8ab6ff);--bri:light-dark(#00777a,#45d8d2);--som:0 0 0 transparent}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.08;font-weight:700;letter-spacing:-.025em}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:var(--sup);border-radius:14px;min-height:46px;padding:0 16px;font-weight:600;transition:transform .12s ease-out,background-color .16s}
-button:not(:disabled):active,.btn:active{transform:scale(.975)}@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.04)}}
-button:disabled{opacity:.4}button.pri{background:var(--pri);color:var(--spri)}button.lig{background:none;padding:0 8px}
-:focus-visible{outline:3px solid var(--pri);outline-offset:2px}[hidden]{display:none!important}
-.mu{color:var(--mute)}.pq{font-size:15px}svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
-.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.an{max-width:1080px;margin:0 auto;padding-inline:16px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="cajas.css"></head><body>
-<script>try{const q=localStorage.getItem('aj2-ani')==='0'||matchMedia('(prefers-reduced-motion:reduce)').matches;if(q)document.documentElement.classList.add('quieta');else if(!sessionStorage.getItem('aj2-sp')){sessionStorage.setItem('aj2-sp',1);document.write(`<div id="sp"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#e6edf0" class="c0"/><rect x="10" y="10" width="48" height="80" rx="12" fill="#123f5e" class="c1"/><rect x="62" y="10" width="28" height="38" rx="10" fill="#ff8a4c" class="c2"/><rect x="62" y="52" width="28" height="38" rx="10" fill="#b4d5e6" class="c3"/><g class="ca"><g transform="translate(8 25) scale(.5)"><path d="M30 88V74c0-12 14-16 14-28l-14 8c-5 3-11 1-13-4l-1-3c-1-3 0-6 2-8l20-20V9l12 9c20 3 33 18 33 40v30z" fill="#fff"/><circle cx="46" cy="32" r="4.5" fill="#123f5e"/></g></g></svg></div>`)}}catch(e){}</script>
+<meta name="claude:search" content="Entrenador de ajedrez para móvil, tableta y ordenador. Trae tus partidas de chess.com y Stockfish las revisa jugada a jugada, juegas partidas guiadas contra rivales que fallan como personas, aprendes aperturas línea a línea y tus errores vuelven como ejercicios con repaso espaciado.">
+<link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="piezas.css"><link rel="stylesheet" href="estilo.css"></head><body>
 
-<style>
-.vista{padding-bottom:96px}
-.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px}.cab h1{font-size:34px}.cab button{background:none;padding:0 11px;margin-right:-11px}
-#mot{font-size:14px;color:var(--mute);display:block}#mot[hidden]{display:none}
-.ini{display:grid;gap:0 48px;align-items:start}
-.hoy{background:var(--campo);color:#fff;border-radius:26px;padding:16px;display:grid;gap:16px;margin-top:14px}.hoy h2{font-size:30px}.hoy p{margin-top:6px}.hoy .pri,.panel .ir{background:var(--sol);color:var(--noche)}.hoy .pri{margin-top:14px;min-height:56px;width:100%;font-size:18px}
-@keyframes llega{from{transform:translateY(46px) scale(.86);opacity:0}}@keyframes entra{from{opacity:0;transform:translateY(10px)}}@keyframes asoma{from{opacity:0}}
-.vista>*{animation:entra .32s cubic-bezier(.2,.8,.3,1) backwards}.full .coach{animation:asoma .2s backwards}
-.foco{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.foco .fila{margin-top:8px}
-.hoy .tab{width:100%;max-width:max(240px,calc(100dvh - 230px));margin-inline:auto}@media(min-width:660px){.hoy{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;padding:22px}}
-@media(min-width:900px) and (min-aspect-ratio:1/1){.ini:not(.uno){grid-template-columns:minmax(0,460px) minmax(0,1fr)}.ini:not(.uno) #lista{grid-template-columns:minmax(0,1fr)}.ini .sec{margin-top:16px}}
-@media(min-width:760px) and (max-aspect-ratio:1/1){#e-hoy{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 32px;align-items:start}}
-.sec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 6px}.sec h2{font-size:26px}
-.par{display:grid;grid-template-columns:4px minmax(0,1fr) 60px 58px;gap:1px 12px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 0;font-weight:400;align-items:center}
-.par::before{content:"";grid-row:1/4;align-self:stretch;border-radius:2px;background:var(--r,var(--line))}.par>*{grid-column:2}
-.par b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.par>b{font-size:18px;line-height:1.25}.par svg{grid-row:1/4;grid-column:3;width:60px;height:42px;border-radius:7px;display:block}
-.par .pre_{grid-row:1/4;grid-column:4;text-align:right;font-size:27px;font-weight:700;letter-spacing:-.04em;line-height:1}.par .pre_ small{font-size:14px;letter-spacing:0;font-weight:600;color:var(--mute)}.par .pre_.no{font-size:14px;letter-spacing:0;font-weight:600;color:var(--pri)}
-.par .g{color:var(--bien)}.par .p{color:var(--grave)}
-.tab{position:relative;aspect-ratio:1;border-radius:10px;user-select:none;-webkit-user-select:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23e4ebee' d='M0 0h8v8H0z'/%3E%3Cpath stroke='%236d93a8' stroke-dasharray='1' d='M1 .5h8M0 1.5h8M1 2.5h8M0 3.5h8M1 4.5h8M0 5.5h8M1 6.5h8M0 7.5h8'/%3E%3C/svg%3E") 0 0/100% 100%;color:#0f2030}
-.tab>div,.tab>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tab .cor{pointer-events:auto}
-.cas s{position:absolute;text-decoration:none;font-size:11px;font-weight:700;line-height:1.1;color:#3f647a}.cas s.d{color:#f4f9fb}
-.mar i,.ins b{position:absolute;width:12.5%;height:12.5%}
-.mar .u{background:rgba(255,138,76,.62)}.mar .s{background:rgba(255,138,76,.86)}.mar .m{box-shadow:inset 0 0 0 4px #ff8a4c}
-.mar .j{background:radial-gradient(circle,rgba(240,40,40,.95) 15%,rgba(240,40,40,0) 72%)}
-.mar .p{background:radial-gradient(circle,rgba(8,28,42,.36) 0 22%,transparent 24%)}.mar .c{background:radial-gradient(circle,transparent 0 56%,rgba(8,28,42,.36) 58%)}
-.pz{position:absolute;left:0;top:0;width:12.5%;height:12.5%;background-size:100%;transition:transform .17s ease-out}.quieto .pz,.pz.coge{transition:none}.pz.coge{z-index:9;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}.mar .h{box-shadow:inset 0 0 0 4px var(--sol)}
-.ins b{display:grid;place-items:center;background:var(--c);color:light-dark(#fff,#0f2030);width:5.6%;height:5.6%;min-width:22px;min-height:22px;border-radius:50%;font-size:12px;transform:translate(125%,-28%);box-shadow:0 0 0 2px #fff}
-.cor{position:absolute!important;inset:auto;width:12.5%!important;height:50%!important;display:grid;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);border-radius:6px;z-index:12}.cor button{padding:0;min-height:0;background:none;position:relative}.cor .pz{position:absolute;inset:0;width:100%;height:100%}
-</style>
-
-<main id="v-partidas" class="vista an">
- <div class="cab"><button class="logo" id="b-logo" aria-label="Repetir la entrada"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#e6edf0" class="c0"/><rect x="10" y="10" width="48" height="80" rx="12" fill="#123f5e" class="c1"/><rect x="62" y="10" width="28" height="38" rx="10" fill="#ff8a4c" class="c2"/><rect x="62" y="52" width="28" height="38" rx="10" fill="#b4d5e6" class="c3"/><g class="ca"><g transform="translate(8 25) scale(.5)"><path d="M30 88V74c0-12 14-16 14-28l-14 8c-5 3-11 1-13-4l-1-3c-1-3 0-6 2-8l20-20V9l12 9c20 3 33 18 33 40v30z" fill="#fff"/><circle cx="46" cy="32" r="4.5" fill="#123f5e"/></g></g></svg></button><div><h1 id="i-dia">Hoy</h1><span id="mot" role="status">Preparando el motor…</span></div><button id="b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></div>
- <div class="ini" id="i-ini"><div>
-  <div class="hoy" id="i-pri"><div class="tab" id="t-hoy"></div><div><h2 id="hoy-t">Pega tu primera partida</h2><p id="hoy-p">La reviso en segundos y saco ejercicios de tus propios errores.</p><button class="pri" id="hoy-b">Añadir partida</button></div></div>
-  <div id="e-hoy"><div id="h-pa"><div class="sup"><h2 id="h-t">Tu sesión de hoy</h2><button id="h-ed"></button></div>
-   <div class="seg" id="h-min" role="group" aria-label="Cuánto tiempo tienes" hidden></div>
-   <div class="t az" id="h-fin" hidden><b>Todo hecho. Mañana, más.</b><i class="peon pz wp" aria-hidden="true"></i><button class="go" id="h-mas">Tengo ganas de más</button></div>
-   <div id="h-l" class="m seis"></div><div class="fila" id="h-an"></div></div>
-   <div><div class="dato"><div id="h-ra"></div><p class="mu pq" id="h-re"></p></div>
-   <div class="foco"><div><span class="mu pq">Ahora trabajas</span><div id="h-fo"></div></div><button id="h-fb">Otro tema</button><p class="pq mu" id="h-fp" style="grid-column:1/3"></p><button id="h-fa" class="lig" style="color:var(--pri);justify-self:start" hidden>Que lo elija la app</button></div></div></div>
+<main id="v-hoy" class="vista">
+ <div id="h-por"></div>
+ <div class="hbaj an">
+  <div id="nueva" class="nota_" hidden><p id="nueva-t"></p><a id="nueva-a" class="btn" target="_blank" rel="noopener">Descargar</a></div>
+  <div id="h-des"><div class="h2"><h2 id="h-t">Después</h2><button id="h-ed" class="pil"></button></div><div id="h-l"></div></div>
+  <div id="i-sem" class="bloque" hidden></div>
+  <div id="h-ra"></div><p class="mu pq" id="h-re"></p>
+  <span id="mot" class="mu pq" role="status">Preparando el motor…</span>
  </div>
- <div><div id="i-sem" class="semana" hidden></div><div id="nueva" style="background:var(--card);border-radius:26px;padding:14px 16px;margin-top:16px" hidden><p id="nueva-t"></p><a id="nueva-a" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700;display:inline-block;padding:8px 0">Descargar</a></div><div class="sec" style="flex-wrap:wrap"><h2>Partidas</h2><div class="fila" style="flex-wrap:nowrap"><button id="b-cc" hidden>Traer de chess.com</button><button class="pri" id="b-add">Añadir</button></div></div><button id="b-pend" hidden></button><div class="fila" id="buscar" style="margin:8px 0;flex-wrap:nowrap" hidden><input id="q-txt" type="search" autocomplete="off" placeholder="Rival o apertura" aria-label="Buscar partidas"><select id="q-res" aria-label="Filtrar"><option value="">Todas</option><option value="g">Ganadas</option><option value="p">Perdidas</option><option value="t">Tablas</option><option value="n">Sin revisar</option></select></div><div id="lista"></div><button class="gran" id="b-mas" hidden>Ver más</button></div></div>
+ <button class="red b-aj sobre" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button>
 </main>
 
-<style>
-#v-jugar h1,#v-entrenar h1,#v-progreso h1{font-size:34px;padding-top:18px}
-fieldset{border:0;padding:0;margin:22px 0 0}legend{font-weight:700;font-size:18px;padding:0;margin-bottom:8px}
-.ops{display:grid;gap:8px}.ops.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
-.ops button{min-height:58px;text-align:left;font-weight:600;font-size:18px;padding:9px 16px;line-height:1.25;background:var(--card);box-shadow:var(--som);border-radius:16px}.ops.tres button{text-align:center;padding:8px 4px 12px;font-size:16px}.ops .rey{position:static;display:block;width:60px;height:60px;margin:0 auto 2px}:is(.ops .rey.bk,.ops .rey.dos){filter:drop-shadow(0 0 1.5px light-dark(transparent,#b9ccd8))}.ops .rey.dos{background:none;display:flex}.ops .rey.dos i{flex:none;width:30px;height:60px;overflow:hidden;background-size:60px;background-repeat:no-repeat}.ops .rey.dos i+i{background-position:-30px 0}
-.ops button span{display:block;font-weight:400;font-size:14px;color:var(--mute)}.ops button[aria-pressed=true]{background:var(--pri);color:var(--spri)}.ops button[aria-pressed=true] span{color:inherit}
-.ops.niv{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:680px){.ops.niv{grid-template-columns:repeat(3,minmax(0,1fr))}.ops.ayu{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.btn{display:grid;place-items:center;min-height:56px;margin-top:16px;border-radius:16px;background:var(--pri);color:var(--spri);font-weight:700;font-size:17px;text-decoration:none}
-.gran{width:100%;min-height:58px;margin-top:22px;font-size:18px;border-radius:16px}
-</style>
+<main id="v-partidas" class="vista an" hidden>
+ <header class="cab"><h1>Partidas</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
+ <div class="fila" id="p-acc"><button class="pil b-cc" hidden>Buscar nuevas</button><button class="pil" id="b-pend" hidden></button><button class="pil" id="b-add">Pegar una</button></div>
+ <div id="buscar" hidden><input id="q-txt" type="search" autocomplete="off" placeholder="Rival o apertura" aria-label="Buscar partidas"><select id="q-res" aria-label="Filtrar"><option value="">Todas</option><option value="g">Ganadas</option><option value="p">Perdidas</option><option value="t">Tablas</option><option value="n">Sin revisar</option></select></div>
+ <div id="lista"></div><button class="gran" id="b-mas" hidden>Ver más</button>
+</main>
+
+<main id="v-aprender" class="vista an" hidden>
+ <header class="cab"><h1>Aprender</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
+ <div class="h2"><h2>Tus aperturas</h2><button class="lig" data-mas="aperturas">Todas</button></div><div class="tira" id="a-ape"></div>
+ <button class="tus" id="a-lin" hidden></button>
+ <div class="h2"><h2>Temas</h2><button class="lig" data-mas="temas">Todos</button></div><div class="tira peq" id="a-tem_"></div>
+ <button class="tus" id="a-err" data-mas="errores"></button>
+</main>
+
 <main id="v-jugar" class="vista an" hidden>
- <h1>Jugar con guía</h1><p class="mu" style="margin-top:6px">Los cuatro primeros rivales juegan y fallan como personas de ese nivel. Al terminar, la partida se revisa sola.</p>
- <button class="pri gran" id="j-sigue" hidden>Seguir la partida a medias</button>
- <section id="j-rem" hidden><div class="sec"><h2>Desde tus errores</h2><button id="j-rot" class="lig" style="color:var(--pri)">Otras</button></div><p class="mu pq">Tus partidas, justo antes del fallo. Termínalas contra un rival fuerte.</p><div id="j-rel" class="m rem_"></div></section>
- <fieldset><legend>Rival</legend><div class="ops niv" id="j-niv"></div></fieldset>
- <fieldset><legend>Tu color</legend><div class="ops tres" id="j-col"></div></fieldset>
- <fieldset><legend>Ayuda</legend><div class="ops ayu" id="j-ayu"></div></fieldset>
- <button class="pri gran" id="j-go">Empezar</button>
+ <header class="cab"><h1>Jugar</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
+ <div class="jdos"><div id="j-niv" class="carr" role="radiogroup" aria-label="Rival"></div>
+ <div class="jop"><h3>Tu color</h3><div class="seg" id="j-col"></div><h3>Ayuda</h3><div class="seg" id="j-ayu"></div><p class="mu pq" id="j-aex"></p>
+ <div class="jgo"><button class="pri gran" id="j-go">Empezar partida</button><button class="gran" id="j-sigue" hidden>Seguir la partida a medias</button></div></div></div>
+ <section id="j-rem" hidden><div class="h2"><h2>Desde tus errores</h2></div><p class="mu pq">Tus partidas, justo antes del fallo. A ver si ahora las ganas.</p><div id="j-rel" class="tira"></div></section>
+ <p class="pq" style="margin-top:22px"><a href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a></p>
 </main>
 
-<main id="v-entrenar" class="vista an" hidden>
- <h1>Entrenar</h1><div class="seg" role="tablist" id="e-seg" style="margin-top:12px"><button role="tab" data-k="cur">Cursos</button><button role="tab" data-k="err">Errores</button><button role="tab" data-k="ape">Aperturas</button></div>
- <div id="e-cam" style="margin-top:14px" hidden></div><div id="e-cur" hidden></div>
- <div id="e-err" hidden><p class="mu" id="e-txt"></p>
- <button class="pri gran" id="e-go">Repasar</button>
- <div class="sec"><h2>Por tema</h2></div><div id="e-temas"></div></div>
- <div id="e-ape" hidden><div id="l-rep"></div><button class="pri gran" id="l-go" style="margin-top:4px" hidden></button><div class="sec"><h2>Las que juegas</h2></div><div id="l-mias"></div><div class="sec"><h2>Aprender</h2></div><div id="l-cur"></div></div>
-</main>
-
-<style>
-.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:none;border-radius:0;padding:10px 0;border-bottom:1px solid var(--line);font-weight:500}
-.bar i{grid-column:1/3;height:8px;border-radius:4px;background:var(--sup);overflow:hidden}.bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--pri));border-radius:4px}
-.cif{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 16px}
-.cam{margin:14px 0 6px;border-radius:22px;overflow:hidden;background:var(--campo);color:#fff}.cam .fi{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cam .fi span{aspect-ratio:1;display:grid;place-items:center;font-weight:700;font-size:18px;position:relative;background:#e4ebee;color:#123f5e}.cam .fi span:nth-child(even){background:#6d93a8;color:#fff}.cam .fi .ya{box-shadow:inset 0 -5px var(--sol)}.cam .fi .pz{position:static;width:88%;height:88%}.cam .fi .wp{animation:llega .6s cubic-bezier(.2,1.1,.3,1) both}.cam .fi .wq{opacity:.75}.cam p{padding:12px 16px 14px;line-height:1.35}.cam p b{font-size:20px;font-weight:700;letter-spacing:-.02em;display:block}
-@media(min-width:760px){.cam{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}.cam p{padding:12px 24px}}
-.cif b{display:block;font-size:42px;line-height:1;font-weight:700;letter-spacing:-.045em;margin-bottom:4px}
-#g-prec{width:100%;height:150px;display:block}
-.txt p+p,.txt ul{margin:10px 0 0}.txt ul{padding-left:20px}.dosc{display:grid;gap:0 40px}@media(min-width:760px){.dosc{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
 <main id="v-progreso" class="vista an" hidden>
- <h1>Progreso</h1><div id="p-vac" class="mu" style="margin-top:8px">Cuando tengas partidas revisadas verás aquí tu precisión, tus errores más repetidos y en qué fase fallas.</div>
- <div id="p-cam"></div><div id="p-sem" class="semana" hidden></div><div id="p-con" hidden><div class="cif" id="p-cif"></div><svg id="g-prec" role="img" aria-label="Precisión por partida"></svg>
- <div class="dosc"><div><div class="sec"><h2>Errores que repites</h2></div><div id="p-tem"></div></div><div><div class="sec"><h2>Dónde fallas</h2></div><div id="p-fas"></div></div></div>
- <div id="p-inf" hidden><div class="sec"><h2>Informe de tus partidas</h2></div><div class="seg" id="p-inr"></div><div id="p-inl"></div><div id="p-ina"></div><p class="mu pq" id="p-ine" style="margin-top:14px"></p><div class="fila" style="margin-top:8px"><button id="p-inb"></button><button id="p-inp"></button></div></div>
- <div class="sec"><h2>Plan del entrenador</h2></div><div id="p-plan" class="txt mu">Claude mira tus errores acumulados y te dice qué practicar esta semana.</div><button id="p-pide" style="margin-top:12px">Pedir plan</button></div>
+ <header class="cab"><h1>Progreso</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
+ <div id="p-vac" class="mu">Cuando tengas partidas revisadas verás aquí tu precisión, tus errores más repetidos y en qué fase fallas.</div>
+ <div class="pdos" id="p-con" hidden><div><div id="p-cif"></div><svg id="g-prec" role="img" aria-label="Precisión por partida"></svg><div class="anis" id="p-ani"></div></div>
+ <div><h2>Lo que más fallas</h2><div id="p-tem"></div></div>
+ <div><h2>En qué momento</h2><div id="p-fas"></div></div>
+ <div id="p-sem" class="bloque" hidden></div></div>
+ <div id="p-inf" hidden><div class="h2"><h2>Informe de tus partidas</h2></div><div class="seg" id="p-inr"></div><div id="p-inl"></div><div id="p-ina"></div><p class="mu pq" id="p-ine" style="margin-top:14px"></p><div class="fila" style="margin-top:8px"><button id="p-inb"></button><button id="p-inp"></button></div></div>
+ <div class="bloque" id="p-pla"><h2>Plan del entrenador</h2><div id="p-plan" class="txt mu">Claude mira tus errores acumulados y te dice qué practicar esta semana.</div><button id="p-pide">Pedir plan</button></div>
 </main>
 
-<style>
-.full{position:relative;padding-bottom:20px}
-.barra{display:flex;align-items:center;gap:4px;height:52px}.barra button{background:none;padding:0 10px}.barra .tt{flex:1;overflow:hidden}.barra .tt b,.barra .tt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.ptab{display:grid;gap:0 28px;align-items:start}
-.izq{width:100%;max-width:min(620px,calc(100dvh - 210px));min-width:min(100%,300px);margin-inline:auto}
-.ptab>.izq>.tab{margin-inline:-16px;border-radius:0}
-@media(min-width:660px){.ptab>.izq>.tab{margin-inline:0;border-radius:10px;box-shadow:0 22px 44px -28px rgba(8,28,42,.7)}}
-@media(min-width:900px){.ptab{grid-template-columns:minmax(0,min(60%,calc(100dvh - 92px))) minmax(0,1fr)}.full.an{max-width:1440px}.izq{max-width:none}.full .chips{flex-wrap:wrap;overflow:visible}}
-/* tablet en vertical: tablero a todo lo ancho y el texto debajo */
-@media(min-width:800px) and (max-aspect-ratio:1/1){.ptab{grid-template-columns:minmax(0,1fr)}.izq{max-width:min(100%,calc(100dvh - 430px))}.ptab .coach{font-size:18px;min-height:100px}.ptab .coach h3{font-size:22px}#q-tip{max-width:none!important}}
-@media(min-width:760px){#lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}#e-cur{columns:2;column-gap:40px}#e-cur section{break-inside:avoid;padding-bottom:18px}#e-cur .gr{margin-top:0;padding-top:20px}.ins b{font-size:18px}}
-@media(min-width:1100px){.vista.an,.vista .an{max-width:1240px}}
-.eva{height:20px;background:#17384e;margin-inline:-16px;position:relative;overflow:hidden}.eva i{position:absolute;inset:0 auto 0 0;background:#eef4f7;transition:width .25s}.eva b{position:absolute;right:16px;top:0;font-size:13px;line-height:20px;color:#fff;mix-blend-mode:difference}
-@media(min-width:660px){.eva{margin-inline:0;border-radius:6px 6px 0 0}}
-.coach{padding:12px 0;min-height:128px}.coach h3{font-size:24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.coach h3 em{font-style:normal;font-size:16px;font-weight:700;letter-spacing:0;color:var(--c)}
-.coach h3 small{font-size:15px;letter-spacing:0;font-weight:500;color:var(--mute);margin-left:auto}.coach p{margin-top:6px}.metas{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px;font-size:16px}.metas li{padding-left:28px;position:relative;line-height:1.3}.metas li::before{content:'';position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--mute)}.metas .ya{color:var(--mute)}.metas .ya::before{background:var(--bien);box-shadow:none}.metas .ya::after{content:'';position:absolute;left:6px;top:4px;width:4px;height:8px;border:solid var(--card);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:3px 16px;scrollbar-width:none}.chips button{flex:none;min-height:44px;font-size:15px;padding:0 14px}
-.pie{position:sticky;bottom:0;background:var(--bg);z-index:20;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-inline:-16px;padding-inline:16px;border-top:1px solid var(--line)}
-#graf{width:100%;height:40px;display:block;border-radius:6px;cursor:pointer;touch-action:none}
-.nav{display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1fr 2.4fr;gap:6px;margin-top:6px}.nav button{padding:0;display:grid;place-items:center;font-size:14px;letter-spacing:-.01em}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sup);border-radius:15px;padding:4px;margin:8px 0 12px}.seg button{min-height:42px;padding:0 6px;background:none;border-radius:11px;font-size:16px;font-weight:600}.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--alto);box-shadow:0 1px 3px rgba(8,28,42,.2)}
-.jug{display:grid;grid-template-columns:2.4em repeat(2,minmax(0,1fr));gap:2px}.jug span{color:var(--mute);align-self:center;font-size:14px}.jug button{background:none;text-align:left;min-height:40px;padding:0 10px;font-weight:500;border-radius:8px;color:var(--c,inherit)}.jug button.x{font-weight:700}.jug button.on{background:var(--pri);color:var(--spri)}
-.res{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px 0;align-items:baseline}.res>*{padding:0}.res .d{text-align:right;font-weight:700}.res .xl{font-size:32px;font-weight:700;line-height:1}
-.chat{display:grid;gap:10px}.chat div{padding:10px 14px;border-radius:14px;background:var(--sup);justify-self:start;max-width:92%;overflow-wrap:anywhere}.chat div.yo{background:var(--pri);color:var(--spri);justify-self:end}
-.pre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}input,textarea,select{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:48px;padding:10px 14px;width:100%;font-size:16px}
-/* los botones no se mueven aunque cambie el texto: abajo del todo en móvil y tablet vertical, bajo un texto de alto fijo en horizontal */
-.ptab .pie,.ptab .fijo{position:fixed;inset:auto 0 0;z-index:20;margin:0!important;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,calc(50vw - 524px)) calc(8px + env(safe-area-inset-bottom,0px))}
-.ptab .fijo{min-height:66px}.pie #r-ch{min-height:50px}.full{padding-bottom:84px}#v-rev{padding-bottom:196px}
-@media(min-width:900px) and (min-aspect-ratio:1001/1000){html{scrollbar-gutter:stable}.ptab .pie,.ptab .fijo{position:static;border:0;padding:8px 0}.ptab .coach{height:220px;min-height:0!important;overflow-y:auto}.ptab #n-co{height:132px}.pie{display:flex;flex-direction:column;gap:8px}.pie .nav{order:-1;margin:0}.pie #r-ch{margin:0!important;padding:3px 0}.full,#v-rev{padding-bottom:20px}}
-</style>
+<main id="v-mas" class="full an" hidden><div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="x-tit"></b><span class="mu" id="x-sub"></span></div></div><div id="x-c"></div></main>
+
 <main id="v-rev" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="r-tit"></b><span class="pq mu" id="r-sub"></span></div><button id="r-gir" aria-label="Girar tablero"><svg class="ic"><use href="#i-gi"/></svg></button><button id="r-bor" aria-label="Borrar partida"><svg class="ic"><use href="#i-bo"/></svg></button></div>
- <div class="ptab"><div class="izq"><div class="eva" id="r-eva"><i></i><b></b></div><div class="tab" id="t-rev"></div></div>
- <div><div class="coach" id="r-co" aria-live="polite"></div>
-  <div class="pie"><div class="chips" id="r-ch" style="margin:0 -16px 6px"></div><svg id="graf" role="img" aria-label="Gráfica de la partida"></svg><div class="nav"><button data-n="ini" aria-label="Inicio"><svg class="ic"><use href="#i-in"/></svg></button><button data-n="ant" aria-label="Anterior"><svg class="ic"><use href="#i-iz"/></svg></button><button data-n="sig" aria-label="Siguiente"><svg class="ic"><use href="#i-de"/></svg></button><button data-n="fin" aria-label="Final"><svg class="ic"><use href="#i-fi"/></svg></button><button data-n="err" class="pri">Siguiente error</button></div></div>
-  <div class="seg" role="tablist" id="r-seg" style="margin-top:14px"><button role="tab" data-s="res">Resumen</button><button role="tab" data-s="jug">Jugadas</button><button role="tab" data-s="pre">Preguntar</button></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="r-tit"></b><span class="mu" id="r-sub"></span></div><button id="r-err" class="pil"></button><button id="r-men" class="red" aria-label="Más opciones"><svg class="ic"><use href="#i-pun"/></svg></button></div>
+ <div class="ptab"><div class="izq"><div class="eva" id="r-eva"><i></i></div><div class="tab" id="t-rev"></div></div>
+ <div class="der"><div class="cont"><div class="coach" id="r-co" aria-live="polite"></div>
+  <svg id="graf" role="img" aria-label="Gráfica de la partida"></svg>
+  <div class="seg" role="tablist" id="r-seg"><button role="tab" data-s="res">Resumen</button><button role="tab" data-s="jug">Jugadas</button><button role="tab" data-s="pre">Preguntar</button></div>
   <div id="r-res"></div><div id="r-jug" class="jug"></div>
-  <div id="r-pre"><div class="chat" id="chat"></div><div class="chips" id="chat-s"></div><form class="pre" id="chat-f"><input id="chat-i" autocomplete="off" placeholder="Pregunta sobre esta posición" aria-label="Pregunta"><button class="pri" id="chat-b">Enviar</button></form></div>
+  <div id="r-pre"><div class="chat" id="chat"></div><div class="chips" id="chat-s"></div><form class="pre" id="chat-f"><input id="chat-i" autocomplete="off" placeholder="Pregunta sobre esta posición" aria-label="Pregunta"><button class="pri" id="chat-b">Enviar</button></form></div></div>
+  <div class="pie"><div class="chips" id="r-ch"></div><div class="nav"><button data-n="ant" class="red" aria-label="Jugada anterior"><svg class="ic"><use href="#i-iz"/></svg></button><button data-n="sig" class="red" aria-label="Jugada siguiente"><svg class="ic"><use href="#i-de"/></svg></button><button data-n="err" class="pri" id="r-pri"></button></div></div>
  </div></div>
 </main>
 
 <main id="v-play" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="y-tit"></b><span class="pq mu" id="y-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-play"></div></div><div><div class="coach" id="y-co" aria-live="polite"></div><div class="chips fijo" id="y-ch"></div></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="y-tit"></b><span class="mu" id="y-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-play"></div></div><div class="der"><div class="cont"><div class="coach" id="y-co" aria-live="polite"></div></div><div class="chips fijo" id="y-ch"></div></div></div>
 </main>
 
-<style>
-.ape{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400}.ape:disabled{opacity:1;cursor:default}.ape .pq{grid-column:1/3}.ape u{color:var(--pri);font-weight:700;text-decoration:none}
-.gr{font-size:22px;margin:24px 0 4px;display:flex;justify-content:space-between;align-items:baseline}.gr span{font-size:15px;font-weight:400;letter-spacing:0;color:var(--mute)}
-#l-pr{height:4px;background:var(--bien);margin-inline:-16px;width:0;transition:width .3s}
-</style>
 <main id="v-cur" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="c-tit"></b><span class="pq mu" id="c-sub"></span></div></div>
- <p id="c-idea" style="font-size:18px;padding:8px 0 6px;max-width:60ch"></p><div id="c-pa"></div><div id="c-l" class="m"></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="c-tit"></b><span class="mu" id="c-sub"></span></div></div>
+ <div class="cdos"><div><div id="c-pa"></div></div><div><h2 class="gr">Líneas</h2><div id="c-l" class="m"></div></div></div><div class="fijo" id="c-go"></div>
 </main>
-<style>
-#h-ra{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px}#h-ra>div:first-child{display:flex;align-items:center;gap:8px;line-height:1.1;font-weight:600}#h-ra b{flex:none;font-size:46px;font-weight:700;letter-spacing:-.05em;line-height:1}#h-ra div:first-child span{max-width:5em}#h-re{margin-top:10px}
-.sem{display:flex;gap:5px}.sem span{display:grid;gap:4px;justify-items:center;font-size:13px;color:var(--mute)}.sem i{width:28px;height:28px;border-radius:8px;background:var(--sup)}.sem .si i{background:var(--sol) center/24px no-repeat}.sem .hoy_{color:var(--ink);font-weight:700}
 
-#h-fo b,#h-fo span{display:block}#h-fo b{font-size:20px;font-weight:700;letter-spacing:-.02em}#h-fo .mu{display:none}.sig{font-style:normal;font-size:13px;font-weight:700;background:var(--sol);color:#0f2030;border-radius:8px;padding:2px 8px;margin-left:6px}
-</style>
 <main id="v-eta" class="full an" hidden>
- <div class="barra"><button id="q-atr" data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="q-tit"></b><span class="pq mu" id="q-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-et"></div></div><div><p id="q-tip" style="font-size:17px;padding-top:12px;max-width:60ch"></p><div id="q-ej" style="margin-top:14px" aria-live="polite"></div><button id="q-ot" class="lig" style="color:var(--pri)" hidden>Ver otro ejemplo</button>
- <button class="pri gran" id="q-go" style="margin-top:14px">Practicar</button><div class="fila" style="margin-top:10px"><button id="q-te">Ya lo sé: examen de 10</button><button id="q-re" hidden></button><button id="q-ch" hidden>Chuleta de signos</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div><p class="mu pq" id="q-es" style="margin-top:10px"></p>
- <div class="sec" id="q-jt"><h2>Juégalo contra Stockfish</h2></div><div id="q-ju"></div></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="q-tit"></b><span class="mu" id="q-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-et"></div></div><div class="der"><div class="cont"><p id="q-tip"></p><div id="q-ej" aria-live="polite"></div><button id="q-ot" class="lig" hidden>Ver otro ejemplo</button>
+ <p class="mu pq" id="q-es"></p><div class="fila"><button id="q-te">Examen de 10</button><button id="q-re" hidden></button><button id="q-ch" hidden>Chuleta de signos</button><button id="q-mi" hidden></button><button id="q-fa">Ponerlo en mis sesiones</button></div>
+ <div id="q-jt"><h2 class="gr">Juégalo contra Stockfish</h2></div><div id="q-ju"></div></div><div class="fijo"><button class="pri" id="q-go">Practicar</button></div></div></div>
 </main>
-<style>
-.sinco .cas{display:none}#n-pr{height:4px;background:var(--bien);margin-inline:-16px;width:0}#n-co{min-height:104px;padding:3px 0 2px}#n-co .gor{font-size:34px;font-weight:700;letter-spacing:0;min-height:40px}#n-co .lar{font-size:24px;line-height:1.3}#n-co .vac{font-size:24px;color:var(--mute)!important}
-#n-te{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:560px}#n-te button{padding:0;min-height:43px;font-size:18px}#n-te .d2{grid-column:span 2;font-size:16px}#n-te .pz_{background:var(--campo);color:#fff}
-.chu{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;margin:8px 0 0}.chu dt{font-weight:700}.chu dd{margin:0}
-</style>
+
 <main id="v-not" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="n-tit"></b><span class="pq mu" id="n-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div id="n-pr"></div><div class="tab" id="t-not"></div></div><div><div class="coach" id="n-co" aria-live="polite"></div><div id="n-te"></div><div class="chips fijo" id="n-ch"></div></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="n-tit"></b><span class="mu" id="n-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div id="n-pr"></div><div class="tab" id="t-not"></div></div><div class="der"><div class="cont"><div class="coach" id="n-co" aria-live="polite"></div><div id="n-te"></div></div><div class="chips fijo" id="n-ch"></div></div></div>
 </main>
 <main id="v-lin" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="pq mu" id="l-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div id="l-pr"></div><div class="tab" id="t-lin"></div></div><div><div class="coach" id="l-co" aria-live="polite"></div><div class="chips fijo" id="l-ch"></div></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="mu" id="l-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div id="l-pr"></div><div class="tab" id="t-lin"></div></div><div class="der"><div class="cont"><div class="coach" id="l-co" aria-live="polite"></div></div><div class="chips fijo" id="l-ch"></div></div></div>
 </main>
-
 <main id="v-sol" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="s-tit"></b><span class="pq mu" id="s-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div><div class="coach" id="s-co" aria-live="polite"></div><div class="chips fijo" id="s-ch"></div></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="s-tit"></b><span class="mu" id="s-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div class="der"><div class="cont"><div class="coach" id="s-co" aria-live="polite"></div></div><div class="chips fijo" id="s-ch"></div></div></div>
 </main>
-
 <main id="v-var" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="v-tit"></b><span class="pq mu" id="v-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-var"></div></div><div><div class="coach" id="v-co" aria-live="polite"></div><div class="chips fijo" id="v-ch"></div></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="v-tit"></b><span class="mu" id="v-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-var"></div></div><div class="der"><div class="cont"><div class="coach" id="v-co" aria-live="polite"></div></div><div class="chips fijo" id="v-ch"></div></div></div>
 </main>
 <main id="v-ame" class="full an" hidden>
- <div class="barra"><button data-atras aria-label="Salir"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="m-tit"></b><span class="pq mu" id="m-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-ame"></div></div><div><div class="coach" id="m-co" aria-live="polite"></div><div class="chips fijo" id="m-ch"></div></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="m-tit"></b><span class="mu" id="m-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-ame"></div></div><div class="der"><div class="cont"><div class="coach" id="m-co" aria-live="polite"></div></div><div class="chips fijo" id="m-ch"></div></div></div>
 </main>
-<style>
-.semana{background:var(--card);box-shadow:var(--som);border-radius:22px;padding:18px;margin-top:18px}.semana h2{font-size:22px}.semana .cif{margin:12px 0 6px}@media(max-width:400px){.semana .cif b{font-size:30px}}.semana .gran{margin-top:14px}
-#d-rel [aria-pressed=true]{background:var(--pri);color:var(--spri)}#d-rel small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:2px}#l-rep{margin-bottom:26px}#l-rep .sup_{display:flex;justify-content:space-between;align-items:center;gap:12px}#l-rep details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}#l-rep summary{cursor:pointer;font-weight:600;padding:6px 0}#l-rep details p{margin:8px 0}
-.pla{padding-left:20px;max-width:60ch}.pla li{margin:6px 0}#c-pa .semana .pri{background:var(--pri);color:var(--spri)}
-.sq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:11px 0}.sq b{font-weight:600}.sq.si b{color:var(--bien)}.sq span{grid-column:1;color:var(--mute);font-size:15px}.sq button{grid-column:2;grid-row:1/3}
 
-.hal{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;border-bottom:1px solid var(--line);padding:16px 0}.hal>b{font-size:30px;line-height:1.02;letter-spacing:-.04em;color:var(--pri)}.hal h3{font-size:19px;margin-bottom:3px}.hal button{margin-top:10px}
-.mas summary{color:var(--pri);font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}
-.tram{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;max-width:360px}.tram span{display:grid;grid-template-rows:64px auto;align-items:end;text-align:center;font-size:13px;color:var(--mute)}.tram i{display:block;background:var(--mute);opacity:.45;border-radius:5px 5px 0 0}.tram .max{color:var(--ink);font-weight:700}.tram .max i{background:var(--grave);opacity:1}
-@media(min-width:760px){#p-inl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}}
-</style>
-<style>
-#tabs{position:fixed;inset:auto 0 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:30;padding:4px max(8px,calc(50vw - 300px)) calc(4px + env(safe-area-inset-bottom,0px))}
-#tabs button{background:none;padding:4px 0;min-height:54px;display:grid;place-items:center;font-size:14px;color:var(--mute);position:relative}#tabs button[aria-current]{color:var(--pri)}#tabs button[aria-current] svg{fill:color-mix(in srgb,currentColor 22%,transparent)}
-#tabs em{position:absolute;top:2px;left:calc(50% + 8px);background:var(--sol);color:#0f2030;border-radius:9px;font-style:normal;font-size:12px;line-height:18px;min-width:18px;padding:0 5px}
-dialog{border:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:90%;border-radius:26px 20px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}dialog[open]{animation:entra .24s cubic-bezier(.2,.8,.3,1)}dialog::backdrop{background:rgba(4,14,22,.6)}
-@media(min-width:660px){dialog{margin:auto;border-radius:26px;padding:24px}}
-dialog{overflow-y:auto}dialog h2{font-size:26px;margin-bottom:8px}dialog label{display:block;font-weight:700;margin:16px 0 6px}#d-pgn{height:190px;resize:vertical;font:15px/1.45 ui-monospace,Menlo,monospace}
-#aviso{position:fixed;left:16px;right:16px;bottom:88px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;z-index:60}
-</style>
-<link rel="stylesheet" href="cajas.css">
-<nav id="tabs" aria-label="Secciones"><button data-v="partidas"><svg class="ic"><use href="#i-pa"/></svg>Hoy<em id="n-due" hidden></em></button><button data-v="jugar"><svg class="ic"><use href="#i-ju"/></svg>Jugar</button><button data-v="entrenar"><svg class="ic"><use href="#i-en"/></svg>Entrenar</button><button data-v="progreso"><svg class="ic"><use href="#i-pr"/></svg>Progreso</button></nav>
+<nav id="tabs" aria-label="Secciones"><button data-v="hoy"><svg class="ic"><use href="#i-hoy"/></svg>Hoy<em id="n-due" hidden></em></button><button data-v="partidas"><svg class="ic"><use href="#i-par"/></svg>Partidas</button><button data-v="aprender"><svg class="ic"><use href="#i-apr"/></svg>Aprender</button><button data-v="jugar"><svg class="ic"><use href="#i-ju"/></svg>Jugar</button><button data-v="progreso"><svg class="ic"><use href="#i-pr"/></svg>Progreso</button></nav>
 <div id="aviso" role="status" hidden></div>
-<dialog id="d-jug"><h2>Jugar una partida</h2><p class="mu">Si la juegas en chess.com, la app la trae y la tacha sola.</p><a id="j-cc" class="btn" href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a><button class="gran" id="j-aq" style="margin-top:10px">Jugar aquí contra Stockfish</button><button class="gran" id="j-ya" style="margin-top:10px">Ya la he jugado</button><button class="gran lig" id="j-no" style="margin-top:4px">Cerrar</button></dialog>
-<dialog id="d-rep"><h2>Elige tus aperturas</h2><p class="mu">Una con blancas y, con negras, una para cada primera jugada. Puedes cambiarlas cuando quieras sin perder lo hecho.</p><div id="d-rel" class="opq"></div><button class="pri gran" id="d-rek">Listo</button></dialog>
-<dialog id="d-chu"><h2>Chuleta de signos</h2><div id="d-chl"></div><button class="pri gran" id="d-chc">Cerrar</button></dialog>
-<dialog id="d-add"><h2>Añadir partida</h2><p class="mu">Pega el PGN de chess.com. Si pegas varias seguidas, las guardo todas.</p><p id="d-mes" class="pq" style="margin-top:8px" hidden><a target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">Descargar mis partidas de este mes</a> y luego toca Abrir archivo.</p><textarea id="d-pgn" spellcheck="false" aria-label="PGN" style="margin-top:12px" placeholder="1. e4 e5 2. Nf3 …"></textarea><p id="d-err" role="alert" style="color:var(--grave)"></p><div class="fila" style="margin-top:12px"><button class="pri" id="d-ok" style="flex:1">Revisar</button><button id="d-file">Abrir archivo</button><button id="d-no">Cerrar</button></div><input type="file" id="d-inp" accept=".pgn,.txt,text/plain" hidden></dialog>
-<dialog id="d-aj"><h2>Ajustes</h2><label for="a-usu">Tu usuario de chess.com</label><input id="a-usu" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pq mu" style="margin-top:6px">Sirve para saber qué color llevabas en cada partida<span data-solo> y para traerlas solas</span>.</p>
-<label>Aspecto</label><div class="seg" id="a-tem"><button data-k="">Automático</button><button data-k="light">Claro</button><button data-k="dark">Oscuro</button></div>
+<dialog id="d-ses"><h2 tabindex="-1" autofocus>Tu sesión de hoy</h2><h3>Cuánto tiempo tienes</h3><div class="seg" id="h-min"></div><h3>Qué lleva</h3><div id="h-q"></div><div class="fila" id="h-an"></div><h3>Tema que trabajas</h3><div id="h-fo"></div><p class="pq mu" id="h-fp"></p><div class="fila"><button id="h-fb">Elegir otro tema</button><button id="h-fa" hidden>Que lo elija la app</button></div><button class="pri gran" data-cierra>Listo</button></dialog>
+<dialog id="d-men"><h2 tabindex="-1" autofocus>Esta partida</h2><button class="gran" id="r-gir">Girar el tablero</button><button class="gran" data-n2="ini">Ir al principio</button><button class="gran" data-n2="fin">Ir al final</button><a class="btn cla" id="r-url" target="_blank" rel="noopener">Ver en chess.com</a><button class="gran mal" id="r-bor">Borrar la partida</button><button class="gran lig" data-cierra>Cerrar</button></dialog>
+<dialog id="d-jug"><h2 tabindex="-1" autofocus>Jugar una partida</h2><p class="mu">Si la juegas en chess.com, la app la trae y la tacha sola.</p><a id="j-cc" class="btn" href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a><button class="gran" id="j-aq">Jugar aquí contra Stockfish</button><button class="gran" id="j-ya">Ya la he jugado</button><button class="gran lig" id="j-no" style="margin-top:4px">Cerrar</button></dialog>
+<dialog id="d-rep"><h2 tabindex="-1" autofocus>Elige tus aperturas</h2><p class="mu">Una con blancas y, con negras, una para cada primera jugada. Puedes cambiarlas cuando quieras sin perder lo hecho.</p><div id="d-rel" class="opq"></div><button class="pri gran" id="d-rek">Listo</button></dialog>
+<dialog id="d-chu"><h2 tabindex="-1" autofocus>Chuleta de signos</h2><div id="d-chl"></div><button class="pri gran" id="d-chc">Cerrar</button></dialog>
+<dialog id="d-add"><h2 tabindex="-1" autofocus>Añadir partida</h2><p class="mu">Pega el PGN de chess.com. Si pegas varias seguidas, las guardo todas.</p><p id="d-mes" class="pq" style="margin-top:8px" hidden><a target="_blank" rel="noopener" >Descargar mis partidas de este mes</a> y luego toca Abrir archivo.</p><textarea id="d-pgn" spellcheck="false" aria-label="PGN" style="margin-top:12px" placeholder="1. e4 e5 2. Nf3 …"></textarea><p id="d-err" role="alert" style="color:var(--grave)"></p><div class="fila" style="margin-top:12px"><button class="pri" id="d-ok" style="flex:1">Revisar</button><button id="d-file">Abrir archivo</button><button id="d-no">Cerrar</button></div><input type="file" id="d-inp" accept=".pgn,.txt,text/plain" hidden></dialog>
+<dialog id="d-aj"><h2 tabindex="-1" autofocus>Ajustes</h2><label for="a-usu">Tu usuario de chess.com</label><input id="a-usu" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pq mu" style="margin-top:6px">Sirve para saber qué color llevabas en cada partida<span data-solo> y para traerlas solas</span>.</p>
+<label>Aspecto</label><div class="seg" id="a-tem"><button data-k="light">Claro</button><button data-k="dark">Oscuro</button><button data-k="auto">Automático</button></div>
 <label>Animaciones</label><div class="seg" id="a-ani"><button data-k="1">Sí</button><button data-k="0">No</button></div>
 <label>Sonido</label><div class="seg" id="a-son"><button data-k="0">No</button><button data-k="1">Bajo</button><button data-k="2">Medio</button><button data-k="3">Alto</button></div>
 <div id="a-vib_"><label>Vibración</label><div class="seg" id="a-vib"><button data-k="0">No</button><button data-k="1">Suave</button><button data-k="2">Media</button><button data-k="3">Fuerte</button></div></div>
 <div id="a-cua_"><label>Cuándo</label><div class="seg" id="a-cua"><button data-k="m">Al mover</button><button data-k="r">Al acertar o fallar</button></div></div>
 <div data-solo><label>Partidas que traigo</label><div class="seg" id="a-rit"><button data-k="bullet">Bala</button><button data-k="blitz">Blitz</button><button data-k="rapid">Rápidas</button><button data-k="daily">Diarias</button></div><button id="a-todo" style="width:100%">Traer todo mi historial</button>
 <div data-nat><label>Avisos</label><div class="seg" id="a-avi"><button data-k="nuevas">Partidas nuevas</button><button data-k="dia">Sesión diaria</button></div><p class="pq mu" id="a-bat"></p><button id="a-batb" style="margin-top:8px">Abrir los permisos de la app</button></div>
-<label for="a-nub">Compartir progreso entre móvil y PC</label><p class="pq" id="a-nue" role="status"></p><div id="a-nuc"><ol class="pq mu" style="margin:6px 0 10px;padding-left:20px"><li>Abre <a href="https://github.com/settings/personal-access-tokens/new?name=Ajedrez&amp;description=Progreso+del+entrenador+de+ajedrez&amp;contents=write" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">crear clave en GitHub</a>.</li><li>En Repository access elige Only select repositories y marca ajedrez-progreso.</li><li>En Permissions pon Contents en Read and write, crea la clave y pégala aquí.</li></ol><div class="fila" style="flex-wrap:nowrap"><input id="a-nub" type="password" autocomplete="off" placeholder="github_pat_…"><button id="a-nuok" style="flex:none">Conectar</button></div></div><div class="fila" id="a-nus" style="margin-top:8px" hidden><button id="a-nuya" style="flex:1">Sincronizar ahora</button><button id="a-nuno">Desconectar</button></div>
-<label for="a-cla">Clave de API de Claude (opcional)</label><input id="a-cla" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="pq mu" style="margin-top:6px">Sin clave, las preguntas se abren en la app de Claude. Con clave, las respuestas salen aquí. Se crea en platform.claude.com y cada consulta se cobra allí. Se queda en este dispositivo.</p></div><label>Notación</label><div class="seg" id="a-not"><button data-k="es">Española (Cf3)</button><button data-k="en">Inglesa (Nf3)</button></div><label>Copia de seguridad</label><div class="fila"><button id="a-sal" style="flex:1">Guardar copia</button><button id="a-ent" style="flex:1">Recuperar copia</button></div><div data-nat><button id="a-auto" style="width:100%;margin-top:8px"></button><p class="pq mu" style="margin-top:6px">Eliges un archivo una vez, en el móvil o en Google Drive, y se actualiza sola cada día que uses la app.</p></div><input type="file" id="a-inp" accept=".json,application/json" hidden><p class="pq mu" data-visor style="margin-top:6px">Con esta copia pasas tus partidas y ejercicios a la app del móvil.</p><p class="pq mu" id="a-est" style="margin-top:12px"></p><p class="pq mu" style="margin-top:8px">Motor: Stockfish 18 (GPLv3), de stockfish.js. Piezas de Colin M.L. Burnett (GPL). Reglas: chess.js (BSD). Libro de aperturas: lichess-org/chess-openings (CC0).</p><button class="gran" id="a-no">Cerrar</button></dialog>
+<label for="a-nub">Compartir progreso entre móvil y PC</label><p class="pq" id="a-nue" role="status"></p><div id="a-nuc"><ol class="pq mu" style="margin:6px 0 10px;padding-left:20px"><li>Abre <a href="https://github.com/settings/personal-access-tokens/new?name=Ajedrez&amp;description=Progreso+del+entrenador+de+ajedrez&amp;contents=write" target="_blank" rel="noopener" >crear clave en GitHub</a>.</li><li>En Repository access elige Only select repositories y marca ajedrez-progreso.</li><li>En Permissions pon Contents en Read and write, crea la clave y pégala aquí.</li></ol><div class="fila" style="flex-wrap:nowrap"><input id="a-nub" type="password" autocomplete="off" placeholder="github_pat_…"><button id="a-nuok" style="flex:none">Conectar</button></div></div><div class="fila" id="a-nus" style="margin-top:8px" hidden><button id="a-nuya" style="flex:1">Sincronizar ahora</button><button id="a-nuno">Desconectar</button></div>
+<label for="a-cla">Clave de API de Claude (opcional)</label><input id="a-cla" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="pq mu" style="margin-top:6px">Sin clave, las preguntas se abren en la app de Claude. Con clave, las respuestas salen aquí. Se crea en platform.claude.com y cada consulta se cobra allí. Se queda en este dispositivo.</p></div><label>Notación</label><div class="seg" id="a-not"><button data-k="es">Española (Cf3)</button><button data-k="en">Inglesa (Nf3)</button></div><label>Copia de seguridad</label><div class="fila"><button id="a-sal" style="flex:1">Guardar copia</button><button id="a-ent" style="flex:1">Recuperar copia</button></div><div data-nat><button id="a-auto" style="width:100%;margin-top:8px"></button><p class="pq mu" style="margin-top:6px">Eliges un archivo una vez, en el móvil o en Google Drive, y se actualiza sola cada día que uses la app.</p></div><input type="file" id="a-inp" accept=".json,application/json" hidden><p class="pq mu" data-visor style="margin-top:6px">Con esta copia pasas tus partidas y ejercicios a la app del móvil.</p><p class="pq mu" id="a-est" style="margin-top:12px"></p><p class="pq mu" style="margin-top:8px">Motor: Stockfish 18 (GPLv3), de stockfish.js. Piezas de Colin M.L. Burnett (GPL). Letra: Plus Jakarta Sans (OFL). Reglas: chess.js (BSD). Libro de aperturas: lichess-org/chess-openings (CC0).</p><button class="gran" id="a-no">Cerrar</button></dialog>
 
-<svg hidden><defs>
-<symbol id="i-aj" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
-<symbol id="i-at" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-gi" viewBox="0 0 24 24"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></symbol>
-<symbol id="i-bo" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
-<symbol id="i-in" viewBox="0 0 24 24"><path d="M6 5v14M18 5l-8 7 8 7"/></symbol><symbol id="i-iz" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-de" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-fi" viewBox="0 0 24 24"><path d="M18 5v14M6 5l8 7-8 7"/></symbol>
-<symbol id="i-pa" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M9 11h6M10 11c0 4-2 5-3 8h10c-1-3-3-4-3-8"/></symbol>
-<symbol id="i-en" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 4 3 5-7"/></symbol>
-</defs></svg>
+<svg hidden><defs><symbol id="i-hoy" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M13 4h7v7M4 13v7h7"/></symbol><symbol id="i-par" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></symbol><symbol id="i-apr" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M8.6 11.4h6.8M10.4 11.6c0 3-1 4.4-2.6 6.4h8.4c-1.6-2-2.6-3.4-2.6-6.4M6.5 20.5h11"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></symbol><symbol id="i-aj" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol><symbol id="i-at" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-iz" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-de" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pun" viewBox="0 0 24 24"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3.4"/></symbol></defs></svg>
 <script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="ideas.js"></script><script src="desvios.js"></script><script src="medio.js"></script><script src="maia.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="sonido.js"></script><script src="informe.js"></script><script src="fondo.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>

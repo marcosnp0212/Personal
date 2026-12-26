@@ -20,12 +20,15 @@ const Nube=(()=>{
   /* los id que empiezan por _ son de este dispositivo */
   const orden=o=>Object.values(o).filter(d=>d.id[0]!=='_').sort((a,b)=>a.id<b.id?-1:1);
   /* archivos que salen de los datos de aquí: ruta → texto */
-  function archivos(D){
-    const r=new Map(),m={};for(const d of orden(D.partidas))(m[mes(d)]=m[mes(d)]||[]).push(d);
-    for(const k in m)r.set(k,'{"partidas":[\n'+m[k].map(d=>JSON.stringify(d)).join(',\n')+'\n]}\n');
-    if(COL.some(c=>orden(D[c]).length))r.set('progreso.json','{'+COL.map(c=>`"${c}":[\n${orden(D[c]).map(d=>JSON.stringify(d)).join(',\n')}\n]`).join(',\n')+'}\n');
+  function grupos(D){
+    const r=new Map(),m={};for(const id in D.partidas){const d=D.partidas[id];if(id[0]!=='_')(m[mes(d)]=m[mes(d)]||{})[id]=d}
+    for(const k in m)r.set(k,{L:[m[k]],texto:()=>'{"partidas":[\n'+orden(m[k]).map(d=>JSON.stringify(d)).join(',\n')+'\n]}\n'});
+    if(COL.some(c=>orden(D[c]).length))r.set('progreso.json',{L:COL.map(c=>D[c]),texto:()=>'{'+COL.map(c=>`"${c}":[\n${orden(D[c]).map(d=>JSON.stringify(d)).join(',\n')}\n]`).join(',\n')+'}\n'});
     return r;
   }
+  const archivos=D=>new Map([...grupos(D)].map(([k,g])=>[k,g.texto()]));
+  /* huella barata de un archivo (qué documentos y de cuándo): si no cambia, no se vuelve a escribir ni a resumir. Con mil partidas, hacerlo todo cada vez paraba la pantalla */
+  function huella(L){let a=0,b=0,n=0;for(const o of L)for(const id in o){if(id[0]==='_')continue;n++;let h=2166136261;const s=id+'·'+(o[id].t||0);for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);a=(a+h)|0;b=(b+Math.imul(h,h>>>7|1))|0}return n+'.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)}
   const resumen=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');
   async function pide(clave,ruta,{metodo='GET',cuerpo,crudo}={}){
     let r;try{r=await fetch(API+ruta,{method:metodo,cache:'no-store',headers:{Authorization:'Bearer '+clave,Accept:crudo?'application/vnd.github.raw+json':'application/vnd.github+json'},...(cuerpo?{body:JSON.stringify(cuerpo)}:{})})}catch(e){throw fallo('sin conexión',{red:true})}
@@ -63,7 +66,7 @@ const Nube=(()=>{
         const hay=new Set(fu.map(x=>x.path));for(const k in e.ar)if(!hay.has(k))delete e.ar[k];
         e.cab=cab;
       }
-      const camb=[];for(const [path,t] of archivos(D)){const h=await resumen(t);if(e.ar[path]?.h!==h)camb.push({path,t,h})}
+      const camb=[];for(const [path,g] of grupos(D)){const s=huella(g.L);if(e.ar[path]?.s===s)continue;const t=g.texto(),h=await resumen(t);if(e.ar[path]?.h!==h)camb.push({path,t,h,s});else e.ar[path].s=s;await new Promise(r=>setTimeout(r))}
       if(!camb.length)return {llega,sube};
       try{
         await escribe(async()=>{
@@ -71,7 +74,7 @@ const Nube=(()=>{
           const ar=await q(`${R}/git/trees`,{metodo:'POST',cuerpo:{base_tree:cab,tree:camb.map(c=>({path:c.path,mode:'100644',type:'blob',sha:c.sha}))}});
           const co=await q(`${R}/git/commits`,{metodo:'POST',cuerpo:{message:'Progreso',tree:ar.sha,parents:[cab]}});
           await q(`${R}/git/refs/heads/${e.rama}`,{metodo:'PATCH',cuerpo:{sha:co.sha,force:false}});
-          for(const c of camb)e.ar[c.path]={sha:c.sha,h:c.h};e.cab=co.sha;sube=true});
+          for(const c of camb)e.ar[c.path]={sha:c.sha,h:c.h,s:c.s};e.cab=co.sha;sube=true});
         return {llega,sube};
       }catch(x){if((x.st===422||x.st===409)&&v<4){await new Promise(r=>setTimeout(r,300+Math.random()*900));continue}throw x} // el otro dispositivo ha guardado a la vez: juntar y repetir
     }
