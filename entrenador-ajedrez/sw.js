@@ -1,6 +1,6 @@
 /* Guarda la app para usarla sin conexión. Sube V al publicar cambios; el motor (7 MB) y los rivales (4 MB) solo se bajan una vez. */
-const V='app-36',MOTOR='motor-18';
-const APP=['./','index.html','app.js','chess.js','logica.js','explica.js','cursos.js','ideas.js','desvios.js','medio.js','maia.js','plan.js','notacion.js','etapas.txt','tablero.js','motor.js','sonido.js','informe.js','fondo.js','nube.js','claude.js','piezas.css','jakarta.woff2','estilo.css','libro.txt','manifest.webmanifest','icons/192.png'];
+const V='app-37',MOTOR='motor-18';
+const APP=['./','index.html','app.js','chess.js','logica.js','explica.js','cursos.js','ideas.js','desvios.js','medio.js','maia.js','plan.js','notacion.js','etapas.txt','tablero.js','motor.js','sonido.js','informe.js','detalle.js','fondo.js','nube.js','claude.js','piezas.css','jakarta.woff2','estilo.css','libro.txt','manifest.webmanifest','icons/192.png'];
 const PESADO=['sf18.js','sf18.txt','maia/1100.bin','maia/1500.bin','maia/1900.bin'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   await (await caches.open(V)).addAll(APP.map(u=>new Request(u,{cache:'reload'})));
