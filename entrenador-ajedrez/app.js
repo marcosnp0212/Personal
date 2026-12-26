@@ -562,9 +562,13 @@ function pintaHoy(){const d=dia(),con=vivas().some(d=>d.lista),r=Plan.racha(dias
   pon_($('h-l'),sig.map((z,i)=>`<button class="cosa" data-h="${z.k}">${mini(z.f,{g:z.g,a:z.a,n:4,c:KC[1+i%4]})}<span><b>${esc(z.t)}</b>${esc(z.p)}</span><svg class="ic"><use href="#i-de"/></svg></button>`).join('')+(hec.length?`${pen.length?'<h3 class="yah">Hecho hoy</h3>':''}<div class="hechos">${hec.map((t,i)=>`<button data-h="${t.k}"${t.k==='rev'?' disabled':''} aria-label="${HECHO[t.k]}, hecho">${marca_(KC[i%5])}${HECHO[t.k]}</button>`).join('')}</div>`:''));
   for(let i=6;i>=0;i--){const x=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i,12);L.push(`<span class="${D.ajustes['dia-'+Plan.iso(x)]?.fin?'si':''}${i?'':' hoy_'}"><i></i>${'DLMXJVS'[x.getDay()]}</span>`)}
   $('h-ra').hidden=$('h-re').hidden=!con;pon_($('h-ra'),`<div><b>${r.n===1?'1 día':r.n+' días'}</b><br><span class="mu">seguidos</span></div><div class="sem" aria-hidden="true">${L.join('')}</div>`);
-  $('h-re').textContent=!r.n&&r.mejor?`Tu récord es de ${r.mejor} ${r.mejor===1?'día':'días'} y sigue ahí.`:r.mejor?`Récord: ${r.mejor}. Este mes, ${r.mes} ${r.mes===1?'sesión':'sesiones'}.`:'Termina la sesión de hoy y empieza tu racha.';pintaSemH()}
+  $('h-re').textContent=!r.n&&r.mejor?`Tu récord es de ${r.mejor} ${r.mejor===1?'día':'días'} y sigue ahí.`:r.mejor?`Récord: ${r.mejor}. Este mes, ${r.mes} ${r.mes===1?'sesión':'sesiones'}.`:'Termina la sesión de hoy y empieza tu racha.';pintaSemH();clearTimeout(fotoT);fotoT=setTimeout(()=>window.requestIdleCallback?requestIdleCallback(foto_):foto_(),3000)}
 let primero_=null;$('h-por').onclick=e=>{const k=e.target.closest('[data-h]')?.dataset.h;if(!k)return;if(k==='ini')return primero_?.();k==='mas'?abreEt(focoHoy(),alHoy):haz(k)};
 $('h-l').onclick=e=>{const k=e.target.closest('[data-h]')?.dataset.h;if(k)haz(k)};
+/* foto de Hoy para la próxima vez: index.html la pone nada más abrir, mientras se leen los datos. Solo vale el mismo día */
+let fotoT=0,fotoK='';const FOTO=['h-por','h-l','h-ra','i-sem'];
+function foto_(){if(vista!=='hoy'||!lista_||document.hidden)return;const x={d:Plan.iso(new Date()),t:$('h-t').textContent,ed:$('h-ed').textContent,re:$('h-re').textContent,des:$('h-des').hidden,due:$('n-due').hidden?'':$('n-due').textContent,p:{}};
+  for(const id of FOTO)x.p[id]={h:$(id).html_||'',o:$(id).hidden};const k=JSON.stringify(x);if(k===fotoK)return;try{for(const id of FOTO)x.p[id].i=[...$(id).querySelectorAll('.mini')].map(m=>m.firstElementChild?.tagName==='CANVAS'?m.firstElementChild.toDataURL('image/webp',.92):m.firstElementChild?.src||'');localStorage.setItem('aj2-foto1',JSON.stringify(x));fotoK=k}catch(e){try{localStorage.removeItem('aj2-foto1')}catch(x){}}}
 /* cambiar la sesión: tiempo, partes y tema, todo en la misma ventana */
 const QUE={ape:'Tu apertura',lin:'Líneas de memoria',rep:'Ejercicios de tus errores',eta:'Tema',par:'Jugar una partida',rev:'Revisar una partida'};
 function pintaSes(){const d=dia(),e=focoHoy();$('h-min').innerHTML=[10,20,30,60].map(m=>`<button data-m="${m}" aria-pressed="${d.min===m}">${m===60?'1 hora':m+' min'}</button>`).join('');
@@ -1071,8 +1075,8 @@ async function ponRelojes(){const u=(aj().usuario||'').trim().toLowerCase();if(!
 
 /* ---------- la semana ---------- */
 let semId='';
-const joyas=new Map();
-function htmlSem(w,t,otra){const d=w.top&&D.partidas[w.top.id],k=d&&d.id+NOTA+d.vt,m=k&&joyas.get(k);if(d&&!joyas.has(k)){joyas.set(k,null);Fondo.haz('joya',{d,nota:NOTA}).then(x=>{if(x){joyas.set(k,x);otra()}}).catch(()=>{})}
+const joyas=new Map();try{for(const [k,x] of JSON.parse(localStorage.getItem('aj2-joya')||'[]'))joyas.set(k,x)}catch(e){}
+function htmlSem(w,t,otra){const d=w.top&&D.partidas[w.top.id],k=d&&d.id+NOTA+d.vt,m=k&&joyas.get(k);if(d&&!joyas.has(k)){joyas.set(k,null);Fondo.haz('joya',{d,nota:NOTA}).then(x=>{if(x){joyas.set(k,x);try{localStorage.setItem('aj2-joya',JSON.stringify([...joyas].filter(z=>z[1]).slice(-4)))}catch(e){}otra()}}).catch(()=>{})}
   const Q=[],caja=(t,n,a,bien)=>`<div class="${bien==null?'ne':bien?'':'no'}"><span>${t}</span><strong>${n}</strong>${a}</div>`,co=x=>x.toFixed(1).replace('.',',');
   if(w.pre){const n=Math.round(w.pre[0]),a=w.pre[1]==null?null:Math.round(w.pre[1]);Q.push(caja('Precisión',n+' %',a==null?'de media':a===n?'igual que antes':`antes, ${a} %`,a==null||Math.abs(n-a)<2?null:n>a))}
   if(w.gra){const [n,a]=w.gra;Q.push(caja('Errores graves',co(n),`por partida${a==null?'':`<br>antes, ${co(a)}`}`,a==null||Math.abs(n-a)<.4?null:n<a))}
@@ -1081,7 +1085,7 @@ function htmlSem(w,t,otra){const d=w.top&&D.partidas[w.top.id],k=d&&d.id+NOTA+d.
 /* cuadro de color con el visto */
 const marca_=c=>{const [l,d]=COLP[c];return `<i class="mini letra" data-ok="1" style="background:repeating-conic-gradient(${d} 0 25%,${l} 0 50%) 0 0/50% 50%"><svg class="ic"><use href="#i-ok"/></svg></i>`};
 const semana_=k=>Informe.semana(Informe.lunes(Date.now(),k),dias(),vivas());
-function pintaSemH(){const b=$('i-sem');if(!lista_){b.hidden=true;return}const w=semana_(-1);semId=w.id;b.hidden=!(w.ses||w.Q.length)||aj().semv===w.id;if(!b.hidden)pon_(b,htmlSem({...w,vale:1},'Tu semana pasada',pintaSemH))}
+function pintaSemH(){const b=$('i-sem');if(!lista_)return;const w=semana_(-1);semId=w.id;b.hidden=!(w.ses||w.Q.length)||aj().semv===w.id;if(!b.hidden)pon_(b,htmlSem({...w,vale:1},'Tu semana pasada',pintaSemH))}
 function pintaSemP(){let w=semana_(0),t='Esta semana';if(!w.hay){w=semana_(-1);t='La semana pasada'}$('p-sem').hidden=!w.hay;if(w.hay)pon_($('p-sem'),htmlSem(w,t,pintaSemP))}
 $('i-sem').onclick=$('p-sem').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=vista;if('vale' in b.dataset){ponAj({semv:semId});return pinta()}if(b.dataset.ver)return abre(b.dataset.ver,+b.dataset.ply);entrena(cartas().filter(c=>c.tema===b.dataset.tema).sort((a,b)=>a.prox-b.prox).slice(0,8),()=>ve(v))};
 
@@ -1181,7 +1185,8 @@ const estMotor=()=>Motor.estado==='listo'?(Motor.kind==='rapido'?`Stockfish 18 l
 Motor.onestado=()=>{$('mot').textContent=cap(estMotor().replace(/^cargando/,'Cargando el motor,'));$('mot').hidden=Motor.estado==='listo';if(R&&!G_(R.id).d.lista)pintaRev(true)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pgn:$('d-pgn').value,dlg:$('d-add').open,rev:R&&{id:R.id,ply:R.ply}}));
 const vuelve=d=>{if(d?.pgn){$('d-pgn').value=d.pgn;if(d.dlg)$('d-add').showModal()}if(d?.rev&&D.partidas[d.rev.id]&&!D.partidas[d.rev.id].borrada)abre(d.rev.id,d.rev.ply)};
-Motor.arranca();
-(async()=>{await cargaBD();aplicaAj();ve('hoy');hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;pinta();setTimeout(cargaMEJ,400);renueva();cuentaFondo();copiaDiaria();miraVersion();if(claveN())await Promise.race([nube(),new Promise(r=>setTimeout(r,9000))]);await guardadasCC();if(!recogeCompartido())esperaCC();setTimeout(ponRelojes,2500)})();
+(async()=>{await cargaBD();aplicaAj();ve('hoy');minis($('v-hoy'));window.listo_=1;if(window.toq_?.isConnected)toq_.click();setTimeout(()=>NATIVA?.listo?.(),40);
+  /* el motor arranca con la primera pantalla ya puesta: si no, se pelean */
+  setTimeout(()=>Motor.arranca(),500);hot?.ready?hot.ready(vuelve):vuelve(hot?.data);conecta();cargaClaude();await ponLibro();lista_=true;pinta();setTimeout(cargaMEJ,900);setTimeout(()=>{renueva();cuentaFondo();copiaDiaria();miraVersion()},2500);if(claveN())await Promise.race([nube(),new Promise(r=>setTimeout(r,4000))]);await guardadasCC();if(!recogeCompartido())esperaCC();setTimeout(ponRelojes,2500)})();
 if(SOLO&&!NATIVA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

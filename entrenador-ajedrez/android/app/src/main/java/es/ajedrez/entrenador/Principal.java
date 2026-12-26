@@ -34,6 +34,7 @@ public class Principal extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> elegido;
     private String porGuardar, compartido;
+    private volatile boolean puesta;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle b) {
@@ -60,12 +61,22 @@ public class Principal extends Activity {
             }
         });
         setContentView(web);
+        // La pantalla de entrada (el logo) se queda hasta que hay algo que enseñar, y como mucho un segundo: así no sale en blanco.
+        long hasta = android.os.SystemClock.uptimeMillis() + 1000;
+        web.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (!puesta && android.os.SystemClock.uptimeMillis() < hasta) { web.postInvalidateDelayed(30); return false; }
+                web.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
+            }
+        });
         web.loadUrl(INICIO);
     }
 
     /** Barras del sistema y fondo: "light", "dark" o "" para seguir al sistema. */
     private void pintaBarras(String tema) {
         boolean noche = tema.isEmpty() ? (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES : tema.equals("dark");
+        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setSplashScreenTheme(noche ? R.style.TemaNoche : R.style.Tema);
         int color = noche ? 0xff0f1626 : 0xffffffff, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         web.setBackgroundColor(color);
         getWindow().setBackgroundDrawable(new ColorDrawable(color));
@@ -127,6 +138,7 @@ public class Principal extends Activity {
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     private class Nativo {
+        @JavascriptInterface public void listo() { puesta = true; web.postInvalidate(); }
         @JavascriptInterface public void guarda(String nombre, String datos) {
             runOnUiThread(() -> {
                 porGuardar = datos;

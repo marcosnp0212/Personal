@@ -6,12 +6,11 @@ const Motor=(()=>{
   const errs=[];
   async function bytes(){
     const r=await fetch('sf18.txt');if(!r.ok)throw new Error('sf18.txt '+r.status);
-    const rd=r.body.getReader(),parts=[];let got=0;
-    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;set('cargando',{pct:Math.min(99,Math.round(got/7512048*100))})}
-    const txt=await new Blob(parts).text();
-    const bin=atob(txt),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    const out=new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')));
-    return out.arrayBuffer();
+    const ab=await r.arrayBuffer();set('cargando',{pct:50});
+    /* descomprimir 7 MB para la pantalla un buen rato: lo hace un hilo aparte */
+    const abre=async ab=>{const bin=atob(new TextDecoder('latin1').decode(ab)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
+    try{return await new Promise((ok,ko)=>{const w=new Worker(URL.createObjectURL(new Blob([`onmessage=async e=>{try{const b=await (${abre})(e.data);postMessage(b,[b])}catch(x){postMessage(String(x))}}`],{type:'text/javascript'})));
+      w.onmessage=e=>{w.terminate();typeof e.data==='string'?ko(new Error(e.data)):ok(e.data)};w.onerror=e=>{w.terminate();ko(new Error(e.message||'sin hilo'))};w.postMessage(ab)})}catch(e){return abre(ab)}
   }
   let src=null,buf=null;
   // El worker recibe primero el binario; su fetch() devuelve ese binario en vez de salir a la red.

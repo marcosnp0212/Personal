@@ -36,14 +36,14 @@ const Notacion=(()=>{
   /* qué clases de jugada van saliendo, para que haya de todo */
   const NOR=[/^[NBRQ][a-h][1-8]$/,/^[a-h]x/,/^[NBRQK]x/,/^[a-h][1-8]$/,/\+$/,/^[BRQ][a-h][1-8]/,/^N/,/^O-O/],RARO=[/^[NRQB][a-h]x?[a-h][1-8]/,/^O-O[+#]?$/,/=/,'paso',/^[NRQB][1-8]x?[a-h][1-8]/,/^O-O-O/,/#/];
   /* reserva comprobada para cuando las partidas no traen ese caso */
-  const RES=[['rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3','exf6'],['rnbqkbnr/pppp1ppp/8/8/3Pp3/5N2/PPP1PPPP/RNBQKB1R b KQkq d3 0 3','exd3'],['rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3','exd6'],['4k3/8/8/2pP4/8/8/8/4K3 w - c6 0 1','dxc6'],
+  let RES_=null;const RES=()=>RES_||(RES_=[['rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3','exf6'],['rnbqkbnr/pppp1ppp/8/8/3Pp3/5N2/PPP1PPPP/RNBQKB1R b KQkq d3 0 3','exd3'],['rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3','exd6'],['4k3/8/8/2pP4/8/8/8/4K3 w - c6 0 1','dxc6'],
     ['8/4P1k1/8/8/8/8/8/4K3 w - - 0 1','e8=Q'],['3r2k1/2P2ppp/8/8/8/8/5PPP/6K1 w - - 0 1','cxd8=Q#'],['8/8/8/8/8/2k5/6p1/K7 b - - 0 1','g1=Q+'],['8/5P1k/8/8/8/8/8/K7 w - - 0 1','f8=N+'],
     ['r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 6 5','O-O'],['r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/2N5/PPPQPPPP/R3KBNR b KQkq - 5 5','O-O-O'],
-    ['rnbqkb1r/ppp1pppp/5n2/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 3','Nbd2'],['3r1rk1/5ppp/8/8/8/8/5PPP/R4RK1 b - - 0 1','Rfe8'],['6k1/5ppp/8/R7/8/8/5PPP/R5K1 w - - 0 1','R1a3'],['6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1','Ra8#']].map(([f,s])=>{const c=new Chess(f),m=c.move(s);return {fb:f,m:{...m,fen:c.fen()}}});
+    ['rnbqkb1r/ppp1pppp/5n2/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 3','Nbd2'],['3r1rk1/5ppp/8/8/8/8/5PPP/R4RK1 b - - 0 1','Rfe8'],['6k1/5ppp/8/R7/8/8/5PPP/R5K1 w - - 0 1','R1a3'],['6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1','Ra8#']].map(([f,s])=>{const c=new Chess(f),m=c.move(s);return {fb:f,m:{...m,fen:c.fen()}}}));
   const hasta=(d,i)=>{const c=new Chess(d.fen0||undefined);for(let k=0;k<i;k++)if(!c.move(d.jug[k],{sloppy:true}))return null;return c};
   function saca(G,re){
     if(re!=='paso')for(let t=0;t<50&&G.length;t++){const d=azar(G),I=[];d.jug.forEach((s,i)=>{if(re.test(s))I.push(i)});if(!I.length)continue;const i=azar(I),c=hasta(d,i);if(!c)continue;const fb=c.fen(),m=c.move(d.jug[i],{sloppy:true});if(m&&re.test(m.san))return {fb,m:{...m,fen:c.fen()}}}
-    const L=RES.filter(x=>re==='paso'?x.m.flags.includes('e'):re.test(x.m.san));return azar(L.length?L:RES)}
+    const L=RES().filter(x=>re==='paso'?x.m.flags.includes('e'):re.test(x.m.san));return azar(L.length?L:RES())}
   const una=p=>!p?'Nada: está vacía':`${FEM[p.type]?'Una':'Un'} ${NOM[p.type]} ${p.color==='w'?'blanc':'negr'}${FEM[p.type]?'a':'o'}`;
   /* n medias jugadas de una partida y una pregunta sobre cómo queda una casilla */
   function cabeza(G,n){

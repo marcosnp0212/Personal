@@ -14,13 +14,15 @@ const TAREAS={
 };
 const Fondo=(()=>{
   let w=null,n=0;const esp=new Map();
-  const listo=(async()=>{
+  /* se crea la primera vez que hace falta, y nunca mientras la app está abriéndose */
+  let li=null;const listo=()=>li||(li=(async()=>{
+    if(performance.now()<3500)await new Promise(r=>setTimeout(r,1500));
     const T=await Promise.all(['chess.js','logica.js','explica.js','informe.js','fondo.js','libro.txt'].map(async f=>{const r=await fetch(f);if(!r.ok)throw new Error(f+' '+r.status);return r.text()}));
     const src=T.slice(0,4).join('\n;')+'\n;'+T[4].replace(/const Fondo=[\s\S]*/,'')+`\n;leeLibro(${JSON.stringify(T[5])});onmessage=e=>{const {n,k,x}=e.data;let r=null,er='';try{r=TAREAS[k](x)}catch(z){er=String(z&&z.message||z)}postMessage({n,r,er})};postMessage({n:0})`;
     const q=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
     await new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('sin respuesta')),15000);q.onerror=e=>{clearTimeout(t);ko(new Error(e.message))};
       q.onmessage=e=>{if(!e.data.n){clearTimeout(t);return ok()}const p=esp.get(e.data.n);esp.delete(e.data.n);if(p)e.data.er?p.ko(new Error(e.data.er)):p.ok(e.data.r)}});
     q.onerror=e=>{w=null;for(const p of esp.values())p.ko(new Error(e.message));esp.clear()};w=q;return true
-  })().catch(e=>{console.warn('Sin hilo de fondo:',e.message);return false});
-  return {listo,get hilo(){return !!w},async haz(k,x){await listo;if(!w)return TAREAS[k](x);return new Promise((ok,ko)=>{esp.set(++n,{ok,ko});w.postMessage({n,k,x})})}};
+  })().catch(e=>{console.warn('Sin hilo de fondo:',e.message);return false}));
+  return {get hilo(){return !!w},async haz(k,x){await listo();if(!w)return TAREAS[k](x);return new Promise((ok,ko)=>{esp.set(++n,{ok,ko});w.postMessage({n,k,x})})}};
 })();

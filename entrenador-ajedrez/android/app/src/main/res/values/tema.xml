@@ -7,5 +7,7 @@
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:windowLightNavigationBar" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">true</item>
     </style>
+    <style name="TemaNoche" parent="Tema"><item name="android:windowBackground">@color/fondoNoche</item></style>
+    <color name="fondoNoche">#0f1626</color>
     <color name="fondo">#ffffff</color>
 </resources>
