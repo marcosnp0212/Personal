@@ -12,7 +12,7 @@ if (f.exists()) f.withInputStream { firma.load(it) }
 android {
     namespace 'es.ajedrez.entrenador'
     compileSdk 34
-    defaultConfig { applicationId 'es.ajedrez.entrenador'; minSdk 26; targetSdk 34; versionCode 26; versionName '2.7.6' }
+    defaultConfig { applicationId 'es.ajedrez.entrenador'; minSdk 26; targetSdk 34; versionCode 27; versionName '2.7.7' }
     sourceSets { main { assets.srcDir layout.buildDirectory.dir('web') } }
     signingConfigs { propia { if (f.exists()) { storeFile rootProject.file('firma/ajedrez.p12'); storePassword firma.clave; keyAlias 'ajedrez'; keyPassword firma.clave } } }
     buildTypes { release { signingConfig f.exists() ? signingConfigs.propia : signingConfigs.debug } }
