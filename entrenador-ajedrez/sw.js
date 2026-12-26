@@ -1,5 +1,5 @@
 /* Guarda la app para usarla sin conexión. Sube V al publicar cambios; el motor (7 MB) y los rivales (4 MB) solo se bajan una vez. */
-const V='app-30',MOTOR='motor-18';
+const V='app-31',MOTOR='motor-18';
 const APP=['./','index.html','app.js','chess.js','logica.js','explica.js','cursos.js','ideas.js','desvios.js','medio.js','maia.js','plan.js','notacion.js','etapas.txt','tablero.js','motor.js','sonido.js','informe.js','fondo.js','nube.js','claude.js','piezas.css','onest.woff2','cajas.css','libro.txt','manifest.webmanifest','icons/192.png'];
 const PESADO=['sf18.js','sf18.txt','maia/1100.bin','maia/1500.bin','maia/1900.bin'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{

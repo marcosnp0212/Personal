@@ -1,1 +1,1 @@
-{"codigo": 25, "nombre": "2.7.5", "novedades": "Si chess.com da una lista de partidas antigua, la app lo detecta y vuelve a mirar en segundos."}
+{"codigo": 26, "nombre": "2.7.6", "novedades": "Al repasar aperturas pone siempre cuál toca, y en la sesión solo entran las tuyas."}

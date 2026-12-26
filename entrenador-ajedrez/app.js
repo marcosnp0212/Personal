@@ -45,7 +45,8 @@ let viv_=null;const vivas=()=>{if(!viv_){viv_=Object.values(D.partidas).filter(d
 const cartas=()=>Object.values(D.cartas).filter(c=>!c.borrada);
 const toca=()=>cartas().filter(c=>c.prox<=Date.now()).sort((a,b)=>a.prox-b.prox);
 const aj=()=>D.ajustes.yo||{id:'yo',...(window.USUARIO?{usuario:window.USUARIO}:{})};
-const tocaL=()=>LINEAS.filter(l=>D.lineas[l.id]&&D.lineas[l.id].prox<=Date.now()).sort((a,b)=>D.lineas[a.id].prox-D.lineas[b.id].prox);
+/* con aperturas elegidas solo se preguntan las suyas: las de otros cursos responden otra cosa a la misma jugada y se repasan en su curso */
+const tocaL=()=>LINEAS.filter(l=>D.lineas[l.id]&&D.lineas[l.id].prox<=Date.now()&&(!miRep().length||mia(l))).sort((a,b)=>D.lineas[a.id].prox-D.lineas[b.id].prox);
 const LINEAS=CURSOS.flatMap(c=>c.l);
 const ponAj=x=>{guarda('ajustes',{...aj(),...x});aplicaAj()};
 function aplicaAj(){NOTA=aj().nota||'es'}
@@ -712,16 +713,18 @@ const porques=l=>`<details class="pqs"><summary>Tus jugadas y su porqué</summar
 function linEmp(l,modo,cola=[],vuelve=null){N={l,modo,cola,vuelve,i:0,ms:[],fallos:0,av:0,k:0};ve('lin');paso()}
 const fenN=()=>N.ms.length?N.ms.at(-1).fen:INI;
 function pintaN(arr){const n=N,l=n.l,u=n.ms.at(-1),fin=n.i>=l.j.length,mio=!fin&&turno(fenN())===l.c;
-  $('l-tit').textContent=n.modo==='ver'||fin?l.n:l.cu;$('l-sub').textContent=n.modo==='ver'?`${l.cu}, aprendiendo`:n.modo==='guia'?`Con pistas${n.cola.length?`. ${n.cola.length===1?'Queda 1 línea':`Quedan ${n.cola.length} líneas`} más`:''}`:'De memoria: fíjate en lo que juega';$('l-pr').style.width=n.i/l.j.length*100+'%';
+  $('l-tit').textContent=l.n;$('l-sub').textContent=`${l.cu}${n.modo==='ver'?', aprendiendo':''}${n.cola.length?`. ${n.cola.length===1?'Queda 1':`Quedan ${n.cola.length}`} más`:''}`;$('l-pr').style.width=n.i/l.j.length*100+'%';
   const sig=mio?juega_(fenN(),l.j[n.i]):null;
-  tLin.pon({fen:n.mal?n.mal.fen:fenN(),gir:l.c==='b',ult:n.mal?[n.mal.from,n.mal.to]:u?[u.from,u.to]:null,fle:sig&&!n.mal&&(n.modo==='ver'||n.av)?[{u:sig.from+sig.to,c:FL.m}]:[],ins:n.mal?{sq:n.mal.to,cls:'grave'}:null,marca:sig&&!n.mal&&!n.av&&n.modo==='guia'&&(n.pz===n.i||!porqL(l,n.i))?[sig.from]:[],mover:mio&&!n.mal?l.c:'',quieto:arr});
+  tLin.pon({fen:n.mal?n.mal.fen:fenN(),gir:l.c==='b',ult:n.mal?[n.mal.from,n.mal.to]:u?[u.from,u.to]:null,fle:sig&&!n.mal&&(n.modo==='ver'||n.av)?[{u:sig.from+sig.to,c:FL.m}]:[],ins:n.mal&&!n.otraL?{sq:n.mal.to,cls:'grave'}:null,marca:sig&&!n.mal&&!n.av&&n.modo==='guia'&&(n.pz===n.i||!porqL(l,n.i))?[sig.from]:[],mover:mio&&!n.mal?l.c:'',quieto:arr});
   let t,p='',q='',ch='',c='';const com=l.k[n.i-1];
-  if(n.mal){t=`${san(n.mal.san)} no es la de esta línea`;c='var(--grave)';p=n.otraL?'También es buena, así que no cuenta como fallo. Aquí practicas otra.':''}
+  if(n.mal){t=`${san(n.mal.san)} no es la de esta línea`;c=n.otraL?'':'var(--grave)';const o=n.otraC;p=o?`Es de ${o}. Aquí toca «${l.n}», de ${l.cu}. No cuenta como fallo.`:n.otraL?`También es buena, así que no cuenta como fallo. Aquí toca «${l.n}», de ${l.cu}.`:''}
   else if(fin){if(n.modo==='ver'){t='Línea vista';p=com||'';q='Ahora hazla tú. Con pistas te digo la idea de cada jugada; de memoria, nada.';ch=chip('gui','Hacerla con pistas',1)+chip('exa','De memoria')+chip('rep','Verla otra vez')}
     else if(n.modo==='guia'){t=n.fallos?`Hecha, con ${n.fallos} ${n.fallos===1?'ayuda':'ayudas'}`:'Hecha sin ayuda';c=n.fallos?'':'var(--bien)';p=com||'';q=n.fallos?'':'Pruébala de memoria: es lo que sube de nivel.';ch=!D.lineas[l.id]?chip('exa','Ahora, de memoria',1)+chip('rep','Repetir'):(n.cola.length?chip('sig','Siguiente línea',1):chip('otra',n.vuelve?'Terminar':'Seguir',1))+chip('exa','De memoria')+chip('rep','Repetir')}
     else{t=n.fallos?`Terminada con ${n.fallos} ${n.fallos===1?'fallo':'fallos'}`:'Perfecta';c=n.fallos?'':'var(--bien)';p=com||'';q=n.info||'';ch=(n.cola.length?chip('sig','Siguiente línea',1):chip('otra',n.vuelve?'Terminar':'Seguir',1))+chip('jug','Jugar desde aquí')+chip('rep','Repetir')}}
   else if(mio){const L=sig;if(n.modo==='ver'){t=`Juega ${san(L.san)}`;p=l.k[n.i]||'';q=com?`Su ${san(u.san)}: ${com}`:''}else if(n.modo==='guia'){const w=porqL(l,n.i);t=n.av?`Es ${san(L.san)}`:'¿Qué juegas?';p=w||(n.av?'':'Mueve la pieza marcada.');q=u?`El rival ha jugado ${san(u.san)}.`:''}else{t=n.av?`Era ${san(L.san)}`:'¿Qué juegas?';p=n.av?(l.k[n.i]||''):u?`El rival ha jugado ${san(u.san)}.`:'Empiezas tú.'}ch=n.modo==='examen'?chip('ayu','No me acuerdo')+chip('gui','Con pistas'):n.modo==='guia'?(n.av?'':chip('ayu',n.pz===n.i||!porqL(l,n.i)?'Ver la jugada':'¿Qué pieza es?'))+chip('exa','De memoria'):chip('gui','Con pistas')+chip('exa','De memoria')}
   else{t=u?san(u.san):'Empieza el rival';p=n.modo==='ver'?(com||''):'';ch=''}
+  /* al empezar se dice qué línea toca; luego sigue escrito arriba */
+  if(!fin&&!n.mal&&!n.av&&n.i<2&&n.modo!=='ver'){q=mio?[p,q].filter(Boolean).join(' '):'';p=`${l.cu}, con ${COLN(l.c)}. ${mio?'¿Qué juegas?':'Empieza el rival.'}`;t=l.n}
   $('l-co').innerHTML=`<h3 style="color:${c||'inherit'}">${esc(t)}</h3>${p?`<p>${esc(p)}</p>`:''}${q?`<p class="mu">${esc(q)}</p>`:''}`;$('l-ch').innerHTML=ch}
 const juega_=(f,s)=>{const c=new Chess(f),m=c.move(s);return {...m,fen:c.fen()}};
 function paso(arr){const n=N,k=++n.k,l=n.l;if(n.i>=l.j.length&&n.modo==='examen'&&!n.hecho){n.hecho=true;const x={id:l.id,caja:0,ok:0,mal:0,...(D.lineas[l.id]||{})},ya=x.caja>0&&x.prox>Date.now();
@@ -733,7 +736,7 @@ function paso(arr){const n=N,k=++n.k,l=n.l;if(n.i>=l.j.length&&n.modo==='examen'
   if(turno(fenN())!==l.c)setTimeout(()=>{if(N!==n||n.k!==k)return;n.ms.push(juega_(fenN(),l.j[n.i]));n.i++;n.av=0;paso()},n.i?(n.modo==='ver'&&l.k[n.i-1]?1500:650):500)}
 function jugLin(u,arr){const n=N,s=juega_(fenN(),n.l.j[n.i]),m=juega(fenN(),[u])[0];if(!m)return;
   if(m.san===s.san){n.ms.push(m);n.i++;n.av=0;return paso(arr)}
-  n.otraL=!!enLibro(m.fen);if(!n.otraL)Sonido.da('mal');n.fallos+=n.modo!=='ver'&&!n.av&&!n.otraL?1:0;n.mal=m;pintaN(arr);const k=++n.k;setTimeout(()=>{if(N!==n||n.k!==k)return;n.mal=null;n.t=(n.t===n.i)?(n.av=1,n.i):n.i;pintaN()},1300)}
+  n.otraC=[...LINEAS].sort((a,b)=>mia(b)-mia(a)).find(x=>x.c===n.l.c&&x.cu!==n.l.cu&&x.j[n.i]===m.san&&n.ms.every((y,i)=>x.j[i]===y.san))?.cu;n.otraL=!!n.otraC||!!enLibro(m.fen);if(!n.otraL)Sonido.da('mal');n.fallos+=n.modo!=='ver'&&!n.av&&!n.otraL?1:0;n.mal=m;pintaN(arr);const k=++n.k;setTimeout(()=>{if(N!==n||n.k!==k)return;n.mal=null;n.t=(n.t===n.i)?(n.av=1,n.i):n.i;pintaN()},1300)}
 $('l-ch').onclick=e=>{const b=e.target.closest('button')?.dataset.c;if(!b||!N)return;const n=N;
   if(b==='exa')linEmp(n.l,'examen',n.cola,n.vuelve);if(b==='rep')linEmp(n.l,n.modo,n.cola,n.vuelve);if(b==='gui')return linEmp(n.l,'guia',n.cola,n.vuelve);if(b==='sig')linEmp(n.cola[0],n.modo==='guia'?'guia':'examen',n.cola.slice(1),n.vuelve);
   if(b==='otra'){if(n.vuelve){N=null;return n.vuelve()}const c=CURSOS.find(x=>x.l.includes(n.l));N=null;abreCurso(c,curV)}
@@ -769,9 +772,9 @@ async function misFallos(c,vuelve){const L=fallosC(c),X=[];if(Motor.estado!=='li
 function ideas(c,vuelve){const o=apD(c),h=Plan.iso(new Date()),L=desv(c).map(x=>({x,p:nDes(o,x)+(o['xd'+x.k]===h?5:0)+Math.random()*.9})).sort((a,b)=>a.p-b.p).slice(0,6).sort(()=>Math.random()-.5);
   if(!L.length)return aviso('Aquí todavía no hay jugadas raras preparadas.');V_={c,vuelve,q:L.map(z=>z.x),n:L.length,i:0,bien:0,h,k:0};ve('var');pregV()}
 function pregV(){const v=V_,x=v.q[v.i];if(!x){const o={...apD(v.c),xh:v.h};guarda('ajustes',o);V_=null;cuenta_('ape');v.vuelve();return aviso(`${v.bien} de ${v.n} a la primera.${v.bien<v.n?' Las otras volverán.':''}`)}
-  let f=INI,m=null;for(const s of x[0].split(' ')){m=juega_(f,s);f=m.fen}const r=juega_(f,x[1]),k=++v.k;Object.assign(v,{x,ya:null,ant:{fen:f,m},r,f:r.fen,fa:0,mal:null,ins:null,fle:[],fase:'rival',msg:{t:'Mueve el rival…'}});pintaX(true);
+  let f=INI,m=null;const H=[];for(const s of x[0].split(' ')){m=juega_(f,s);f=m.fen;H.push(m)}v.has=numera(INI,H);const r=juega_(f,x[1]),k=++v.k;Object.assign(v,{x,ya:null,ant:{fen:f,m},r,f:r.fen,fa:0,mal:null,ins:null,fle:[],fase:'rival',msg:{t:'Mueve el rival…',p:`${v.c.n}, con ${COLN(v.c.c)}.`,q:`Hasta aquí: ${v.has}.`}});pintaX(true);
   v.pev=Motor.estado==='listo'?Motor.busca(r.fen,{depth:16,ms:900,ya:true}):Promise.resolve(null);
-  setTimeout(()=>{if(V_!==v||v.k!==k)return;v.fase='yo';v.msg={t:`Juega ${san(r.san)}`,p:'No está en tus líneas. ¿Qué haces?'};pintaX()},900)}
+  setTimeout(()=>{if(V_!==v||v.k!==k)return;v.fase='yo';v.msg={t:`Juega ${san(r.san)}`,p:`Vas con ${v.c.n} y esto no está en tus líneas. ¿Qué haces?`,q:`Hasta aquí: ${v.has}.`};pintaX()},900)}
 function pintaX(arr){const v=V_,u=v.mal||v.ya||(v.fase==='rival'?v.ant.m:v.r),m=v.msg;$('v-tit').textContent=v.c.n;$('v-sub').textContent=`Se sale de la línea, ${Math.min(v.i+1,v.q.length)} de ${v.q.length}`;
   tVar.pon({fen:v.mal||v.ya?u.fen:v.fase==='rival'?v.ant.fen:v.f,gir:v.c.c==='b',ult:u?[u.from,u.to]:null,ins:v.ins,fle:v.fle,mover:v.fase==='yo'&&!v.mal?v.c.c:'',quieto:arr});
   $('v-co').innerHTML=`<h3 style="color:${m.c||'inherit'}">${esc(m.t)}</h3>${m.p?`<p>${esc(m.p)}</p>`:''}${m.q?`<p class="mu">${esc(m.q)}</p>`:''}`;
@@ -788,7 +791,7 @@ async function juegaX(u,arr){const v=V_,x=v.x,k=++v.k,f=v.f,m=juega(f,[u])[0];if
     if(x[4]&&x[4]!==m.san&&a&&Motor.estado==='listo'){const t=juega_(f,x[4]);Motor.busca(t.fen,{depth:14,ms:500,ya:true}).then(e=>{if(V_!==v||v.k!==k||!e)return;v.msg.q=`${v.msg.q?v.msg.q+' ':''}${san(t.san)} tentaba, pero falla. ${motivo({fen:f,mv:t,a,b:e,prev:v.r}).que}`;pintaX()})}
     return pintaX(arr)}
   apuntaX(false);v.no=(v.no||0)+1;v.mal=m;v.ins={sq:m.to,cls:q?.cls&&MAL.includes(q.cls)?q.cls:'error'};Sonido.da('mal');v.msg={t:`${san(m.san)} no`,c:'var(--grave)',p:a&&b?motivo({fen:f,mv:m,a,b,prev:v.r}).que:'Hay algo mejor.'};pintaX(arr);
-  setTimeout(()=>{if(V_!==v||v.k!==k)return;v.mal=null;v.ins=null;v.fase='yo';v.msg={t:'Prueba otra',p:v.msg.p};pintaX()},3400)}
+  setTimeout(()=>{if(V_!==v||v.k!==k)return;v.mal=null;v.ins=null;v.fase='yo';v.msg={t:'Prueba otra',p:v.msg.p,q:`Hasta aquí: ${v.has}. Ha jugado ${san(v.r.san)}.`};pintaX()},3400)}
 function noseX(){const v=V_,x=v.x,k=++v.k;apuntaX(false);const m=juega(v.f,[x[3][0]])[0];v.fase='fin';v.ya=m;v.ins={sq:m.to,cls:'best'};v.msg={t:`Era ${san(m.san)}`,p:x[2]==='c'?'Había castigo.':'No había castigo: bastaba una jugada sana.'};pintaX();
   v.pev.then(a=>{if(V_!==v||v.k!==k||!a)return;if(a.best===x[3][0]){const z=razonX(v.f,a,v.r);v.msg.p+=' '+z.p;v.msg.q=z.q}pintaX()})}
 /* partida de apertura: diez jugadas tuyas. El rival elige entre las líneas del curso, lo que te han jugado de verdad y el libro */
@@ -810,7 +813,7 @@ async function turnoV(arr){const v=V_,k=++v.k,f=fenV(v),g=new Chess(f);v.ins=nul
   v.fase='yo';v.no=0;v.av=0;v.pev=Motor.estado==='listo'?Motor.busca(f,{depth:14,ms:500,ya:true}):Promise.resolve(null);pintaV(arr)}
 function pintaV(arr){const v=V_,u=v.mal||v.ms.at(-1),yo=v.fase==='yo'&&!v.mal;$('v-tit').textContent=v.c.n;$('v-sub').textContent=v.fase==='fin'?'Terminada':`Jugada ${Math.min(TOPE_V,v.mias+1)} de ${TOPE_V}${v.fallos?`, ${v.fallos} ${v.fallos===1?'fallo':'fallos'}`:''}`;
   tVar.pon({fen:u?u.fen:INI,gir:v.c.c==='b',ult:u?[u.from,u.to]:null,ins:v.ins,fle:v.fle,mover:yo?v.c.c:'',quieto:arr});
-  const m=v.msg||{t:yo?'¿Qué juegas?':'Mueve el rival…',p:yo&&!v.ms.length?'Empiezas tú.':''};$('v-co').innerHTML=`<h3 style="color:${m.c||'inherit'}">${esc(m.t)}</h3>${m.p?`<p>${esc(m.p)}</p>`:''}${m.q?`<p class="mu">${esc(m.q)}</p>`:''}${yo&&v.ms.length&&v.org&&!v.mal?`<p class="mu">${esc(v.org)}</p>`:''}`;
+  const m=v.msg||{t:yo?'¿Qué juegas?':'Mueve el rival…',p:v.ms.length<2?`Vas con ${v.c.n}, con ${COLN(v.c.c)}.${yo&&!v.ms.length?' Empiezas tú.':''}`:''};$('v-co').innerHTML=`<h3 style="color:${m.c||'inherit'}">${esc(m.t)}</h3>${m.p?`<p>${esc(m.p)}</p>`:''}${m.q?`<p class="mu">${esc(m.q)}</p>`:''}${yo&&v.ms.length&&v.org&&!v.mal?`<p class="mu">${esc(v.org)}</p>`:''}`;
   $('v-ch').innerHTML=v.fase==='fin'?chip('otrav','Jugar otra vez',1)+chip('segv','Seguir la partida')+chip('finv','Terminar'):yo?chip('nov','No me acuerdo'):''}
 async function juegaV(u,arr){const v=V_;if(!v||v.fase!=='yo')return;if(v.q)return juegaX(u,arr);const k=++v.k,f=fenV(v),m=juega(f,[u])[0];if(!m)return;const S_=sigC(v),n=v.ms.length,E=[...new Set(S_.map(l=>l.j[n]))],vuelta=(t,p,q,c,ms=2600)=>{v.mal=m;v.msg={t,p,q,c};pintaV(arr);setTimeout(()=>{if(V_!==v||v.k!==k)return;v.mal=null;v.ins=null;v.msg={t:'Prueba otra vez',p,q};pintaV()},ms)};
   const vale=(t,p,q)=>{v.ms.push(m);v.mias++;v.mal=null;v.msg={t,p,q,c:'var(--bien)'};turnoV(arr)};
