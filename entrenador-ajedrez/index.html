@@ -30,10 +30,10 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
 
 <main id="v-aprender" class="vista an" hidden>
  <header class="cab"><h1>Aprender</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
- <div class="h2"><h2>Tus aperturas</h2><button class="lig" data-mas="aperturas">Todas</button></div><div class="tira" id="a-ape"></div>
- <button class="tus" id="a-lin" hidden></button>
- <div class="h2"><h2>Temas</h2><button class="lig" data-mas="temas">Todos</button></div><div class="tira peq" id="a-tem_"></div>
- <button class="tus" id="a-err" data-mas="errores"></button>
+ <div class="ados"><div><section class="sigue" id="a-sig"></section>
+ <div class="h2" id="a-apt"><h2>Tus aperturas</h2><button class="lig" data-r="cam">Cambiar</button></div><div id="a-ape"></div></div>
+ <div><div class="h2"><h2>Lo que más te conviene</h2></div><button class="tus" id="a-foc"></button><button class="tus" id="a-err" data-mas="errores"></button>
+ <div class="fila"><button data-mas="aperturas">Todas las aperturas</button><button data-mas="temas">Todos los temas</button></div></div></div>
 </main>
 
 <main id="v-jugar" class="vista an" hidden>
@@ -76,8 +76,8 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
 </main>
 
 <main id="v-cur" class="full an" hidden>
- <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="c-tit"></b><span class="mu" id="c-sub"></span></div></div>
- <div class="cdos"><div><div id="c-pa"></div></div><div><h2 class="gr">Líneas</h2><div id="c-l" class="m"></div></div></div><div class="fijo" id="c-go"></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="c-tit"></b><span class="mu" id="c-sub"></span></div><button id="c-ch">Chuleta</button></div><i class="prg"><i id="c-ba"></i></i>
+ <div class="cdos"><ol id="c-l"></ol><div id="c-pa"></div></div><div class="fijo" id="c-go"></div>
 </main>
 
 <main id="v-eta" class="full an" hidden>
@@ -92,7 +92,7 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
  <div class="ptab"><div class="izq"><div id="n-pr"></div><div class="tab" id="t-not"></div></div><div class="der"><div class="cont"><div class="coach" id="n-co" aria-live="polite"></div><div id="n-te"></div></div><div class="chips fijo" id="n-ch"></div></div></div>
 </main>
 <main id="v-lin" class="full an" hidden>
- <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="mu" id="l-sub"></span></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="mu" id="l-sub"></span></div></div><div class="fas" id="l-fa" hidden></div>
  <div class="ptab"><div class="izq"><div id="l-pr"></div><div class="tab" id="t-lin"></div></div><div class="der"><div class="cont"><div class="coach" id="l-co" aria-live="polite"></div></div><div class="chips fijo" id="l-ch"></div></div></div>
 </main>
 <main id="v-sol" class="full an" hidden>
@@ -100,7 +100,7 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
  <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div class="der"><div class="cont"><div class="coach" id="s-co" aria-live="polite"></div></div><div class="chips fijo" id="s-ch"></div></div></div>
 </main>
 <main id="v-var" class="full an" hidden>
- <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="v-tit"></b><span class="mu" id="v-sub"></span></div></div>
+ <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="v-tit"></b><span class="mu" id="v-sub"></span></div></div><div class="fas" id="v-fa" hidden></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-var"></div></div><div class="der"><div class="cont"><div class="coach" id="v-co" aria-live="polite"></div></div><div class="chips fijo" id="v-ch"></div></div></div>
 </main>
 <main id="v-ame" class="full an" hidden>
@@ -115,6 +115,7 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
 <dialog id="d-jug"><h2 tabindex="-1" autofocus>Jugar una partida</h2><p class="mu">Si la juegas en chess.com, la app la trae y la tacha sola.</p><a id="j-cc" class="btn" href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a><button class="gran" id="j-aq">Jugar aquí contra Stockfish</button><button class="gran" id="j-ya">Ya la he jugado</button><button class="gran lig" id="j-no" style="margin-top:4px">Cerrar</button></dialog>
 <dialog id="d-rep"><h2 tabindex="-1" autofocus>Elige tus aperturas</h2><p class="mu">Una con blancas y, con negras, una para cada primera jugada. Puedes cambiarlas cuando quieras sin perder lo hecho.</p><div id="d-rel" class="opq"></div><button class="pri gran" id="d-rek">Listo</button></dialog>
 <dialog id="d-por"><h2 tabindex="-1" autofocus id="d-pot"></h2><div id="d-poc" aria-live="polite"></div><button class="pri gran" id="d-pok">Entendido</button></dialog>
+<dialog id="d-cta"><h2 tabindex="-1" autofocus id="d-cht"></h2><div id="d-chb"></div><button class="pri gran" id="d-chk">Cerrar</button></dialog>
 <dialog id="d-chu"><h2 tabindex="-1" autofocus>Chuleta de signos</h2><div id="d-chl"></div><button class="pri gran" id="d-chc">Cerrar</button></dialog>
 <dialog id="d-add"><h2 tabindex="-1" autofocus>Añadir partida</h2><p class="mu">Pega el PGN de chess.com. Si pegas varias seguidas, las guardo todas.</p><p id="d-mes" class="pq" style="margin-top:8px" hidden><a target="_blank" rel="noopener" >Descargar mis partidas de este mes</a> y luego toca Abrir archivo.</p><textarea id="d-pgn" spellcheck="false" aria-label="PGN" style="margin-top:12px" placeholder="1. e4 e5 2. Nf3 …"></textarea><p id="d-err" role="alert" style="color:var(--grave)"></p><div class="fila" style="margin-top:12px"><button class="pri" id="d-ok" style="flex:1">Revisar</button><button id="d-file">Abrir archivo</button><button id="d-no">Cerrar</button></div><input type="file" id="d-inp" accept=".pgn,.txt,text/plain" hidden></dialog>
 <dialog id="d-aj"><h2 tabindex="-1" autofocus>Ajustes</h2><label for="a-usu">Tu usuario de chess.com</label><input id="a-usu" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pq mu" style="margin-top:6px">Sirve para saber qué color llevabas en cada partida<span data-solo> y para traerlas solas</span>.</p>

@@ -95,6 +95,12 @@ const Detalle=(()=>{
       if(j===0&&dicho.includes(m.to)&&/captura/.test(dicho))continue;
       r.push(pun(`${tu?'Pierdes':'El rival pierde'} ${el_(q)} con ${fi}: ${de_(m.piece,m.from)} captura ${de_(q,m.to)}${D_?'':`, y ${tu?'no puedes':'no puede'} recapturar`}`)+(jq?` ${may(FEM[q]?'la':'lo')} tenía atacad${FEM[q]?'a':'o'} ya, pero antes viene ${san(jq.san)}: es jaque, hay que responderlo y no da tiempo a salvarl${FEM[q]?'a':'o'}.`:''))}
     return r}
+  /* la respuesta del rival deja dos piezas atacadas: se dice por qué no basta con apartar la que acaba de atacar */
+  function doble(mv,b,c,S){if(b.mate!=null||!b.pv?.length)return '';const R=juega(mv.fen,b.pv,1)[0],tu=c===S,at=otro(c);if(!R||R.captured||/[+#]/.test(R.san))return '';const X=colgadas(R.fen,at).filter(x=>VAL[x.t]>=3&&x.v>=2);if(X.length!==2)return '';
+    const an=colgadas(mv.fen,at),B=X.find(x=>an.some(y=>y.sq===x.sq&&y.v>=2)),A=X.find(x=>x!==B);if(!A||!B)return '';const M=legales(R.fen).filter(m=>m.from===A.sq);let si=0;
+    if(!M.length||!M.every(m=>{const f=new Chess(R.fen);f.move({from:m.from,to:m.to,promotion:m.promotion});const g=colgadas(f.fen(),at).filter(y=>y.v>=2),b_=g.some(y=>y.sq===B.sq);si+=b_&&!m.captured;return (b_||g.some(y=>y.sq===m.to))&&(VAL[m.captured]||0)<VAL[B.t]-1})||!si)return '';
+    const cp=legales(mv.fen).filter(m=>m.to===B.sq).sort((x,y)=>VAL[x.piece]-VAL[y.piece])[0];
+    return `Tras ${san(R.san)} ${tu?'tienes':'el rival tiene'} dos piezas atacadas a la vez: ${de_(A.t,A.sq)} y ${de_(B.t,B.sq)}. Si ${tu?'apartas':'aparta'} ${de_(A.t,A.sq)}, cae ${de_(B.t,B.sq)}${cp?` con ${san(cp.san)}`:''}.`}
   /* material que le falta a c, si es claro */
   const menos=(fen,c)=>{const T=tabl(fen),n=(o,t)=>Object.values(T).filter(x=>x.c===o&&x.t===t).length,g=[],p=[];for(const t of 'qrbnp'){const d=n(otro(c),t)-n(c,t);for(let i=0;i<Math.abs(d);i++)(d>0?g:p).push(t)}const N=neto(g,p);
     return N.ga.reduce((a,t)=>a+VAL[t],0)-N.pe.reduce((a,t)=>a+VAL[t],0)>=2&&!N.pe.length?cuenta(N.ga):''};
@@ -118,7 +124,7 @@ const Detalle=(()=>{
     if(!a?.pv?.length)return {S:[],idea:''};const c=turno(fen),me=mia?c:otro(c),tu=mia,ls=juega(fen,a.pv,8),B=ls[0];if(!B)return {S:[],idea:''};
     const L=logro(fen,a,{prev,am:a.am}),nB=san(B.san),sec=[],pon=(h,X)=>{X=X.filter(Boolean);if(X.length)sec.push({h,L:X})};
     const es=mv&&u_(mv)===u_(B),mal=mv&&!es&&b,cl=mal?clasUna(Wde(a,c),Wde(b,c),false):null,M=mal&&cl.drop>=5?motivo({fen,mv,a,b,mia,prev}):null,fin=L.n==='mate'&&B.san.includes('#');
-    if(M)pon(tu?`Qué falla con ${san(mv.san)}`:`Qué falla con ${san(mv.san)}`,[M.que,...donde(mv,b,c,me,M.que),...cambios(fen,juega(mv.fen,b.pv,6).length?asentada(mv,b):mv.fen,c,me).con.filter(x=>x.k==='par'||x.k==='dob'&&!/columna/.test(M.que)).slice(0,1).map(x=>pun(x.t))]);
+    if(M)pon(tu?`Qué falla con ${san(mv.san)}`:`Qué falla con ${san(mv.san)}`,[M.que,doble(mv,b,c,me),...donde(mv,b,c,me,M.que),...cambios(fen,juega(mv.fen,b.pv,6).length?asentada(mv,b):mv.fen,c,me).con.filter(x=>x.k==='par'||x.k==='dob'&&!/columna/.test(M.que)).slice(0,1).map(x=>pun(x.t))]);
     const Q=quiere(fen,a,c,me,L);
     if(Q)pon(tu?'Qué quiere el rival':'Qué quieres tú',[Q.t]);
     else if(ame&&a.am&&!jaque(fen)&&Wde(a.am,otro(c))-Wde(a,otro(c))<4)pon('Qué quiere el rival',['Nada serio por ahora: aunque pasaras el turno, la partida casi no cambiaría.']);
