@@ -43,7 +43,7 @@ Stockfish 18 (GPLv3, de [stockfish.js](https://github.com/nmrugg/stockfish.js)),
 
 ## Aperturas
 
-Las líneas de `cursos.js` son teoría de aperturas, no lo que se juega en un nivel concreto. Los cursos `zuk`, `sic`, `acel` y `d4` se han comparado con 112.000 partidas de maestros (los dos con 2350 o más, 2023-2026) sacadas de las [retransmisiones de Lichess](https://database.lichess.org/#broadcasts) (CC BY-SA 4.0), y todas las jugadas se han comprobado con Stockfish. Los porcentajes que aparecen en los textos salen de ahí.
+Las líneas de `cursos.js` son teoría de aperturas, no lo que se juega en un nivel concreto. Los cursos `zuk`, `sic`, `acel` y `d4` se han comparado con 112.000 partidas de maestros (los dos con 2350 o más, 2023-2026) sacadas de las [retransmisiones de Lichess](https://database.lichess.org/#broadcasts) (CC BY-SA 4.0), y todas las jugadas se han comprobado con Stockfish.
 
 Cada línea puede llevar un id fijo como tercer dato: es la clave del progreso, así que se puede cambiar el orden pero no el id.
 

@@ -95,12 +95,9 @@ function destaca(G,i){const m=G.mv[i],s=G.pos[i].ev.s2;if(!s||!mira2(G,i))return
   return s.dif>=15&&o<=80&&!(m.captured&&rinde(m.fb,m)>=VAL[m.captured]&&VAL[m.captured]>=3)?'genial':''}
 /* precisión al estilo Lichess: media ponderada por volatilidad + media armónica */
 function precision(G){
-  const w=G.pos.map(p=>W(p.ev)),n=G.mv.length,r={w:null,b:null};if(!n||G.pos.some(p=>!p.ev))return r;w[0]=W({cp:15});
-  const k=Math.max(2,Math.min(8,Math.floor(n/10))),win=[];for(let i=0;i<k-2;i++)win.push(w.slice(0,k));for(let i=0;i+k<=w.length;i++)win.push(w.slice(i,i+k));
-  const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
-  const pes=win.map(a=>Math.max(.5,Math.min(12,sd(a))));
-  for(const c of ['w','b']){const L=G.mv.map((m,i)=>({m,p:pes[i]??.5})).filter(x=>x.m.color===c).map(x=>({p:x.p,a:Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*x.m.drop)-3.1669+1))}));
-    if(!L.length)continue;const P=L.reduce((s,x)=>s+x.p,0);r[c]=Math.round((L.reduce((s,x)=>s+x.p*x.a,0)/P+L.length/L.reduce((s,x)=>s+1/Math.max(1,x.a),0))/2)}
+  /* media de las jugadas de cada bando. Un fallo cuenta como mucho 30 puntos: los graves se dicen aparte. El 2,3 ajusta la escala a la de chess.com (25 partidas de 2021 a 2027: 5 puntos de error medio) */
+  const r={w:null,b:null};if(!G.mv.length||G.pos.some(p=>!p.ev))return r;
+  for(const c of ['w','b']){const L=G.mv.filter(m=>m.color===c);if(L.length)r[c]=Math.max(0,Math.round(100-230*L.reduce((s,m)=>s+1-Math.exp(-.04354*Math.min(30,m.drop)),0)/L.length))}
   return r;
 }
 function fase(G,i){const f=G.pos[i].fen.split(' ')[0];const pz=(f.match(/[nbrqNBRQ]/g)||[]).length;return pz<=6?'final':i<20?'apertura':'medio'}

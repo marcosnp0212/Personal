@@ -163,3 +163,4 @@ dialog h2{font-size:26px;font-weight:800;margin-bottom:8px}dialog label,dialog h
 /* tableta de pie */
 @media(min-width:700px) and (max-aspect-ratio:1/1){.izq{width:min(100%,100dvh - 440px)}.fijo button{font-size:18px}#h-por .port{aspect-ratio:1/.72}}
 @media(max-width:350px){.cab .pil{padding:0 11px}.duo strong{font-size:22px}}
+.duo .grv{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--grave);margin:2px 0 4px}

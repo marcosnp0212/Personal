@@ -1,6 +1,6 @@
 /* Cuentas sobre todas las partidas: relojes, repaso rápido de las antiguas, informe y resumen de la semana. Las pantallas están en app.js. */
 const Informe=(()=>{
-  const V=1,media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,mediana=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+  const V=2,media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,mediana=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
   const mia=(d,i)=>(i%2===0)===((d.fen0?turno(d.fen0):'w')===d.yo);
   /* décimas de segundo que quedaban tras cada jugada → {base, inc, t: gastadas en cada una, q: las que tenía al empezar a pensar} */
   const memo=new WeakMap();

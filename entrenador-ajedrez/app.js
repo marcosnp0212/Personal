@@ -65,7 +65,7 @@ function nueva(p,extra={}){
   return {id};
 }
 /* versión de las explicaciones: las partidas revisadas con otra anterior se vuelven a explicar al abrirlas */
-const VEX=4;
+const VEX=5;
 const analizando=new Map();
 function analiza(id){
   if(analizando.has(id))return analizando.get(id);
@@ -153,7 +153,7 @@ function pintaPar(){const L=vivas(),F=filtra(L),pe=L.filter(d=>!d.lista).length;
   $('buscar').hidden=L.length<8;$('b-mas').hidden=F.length<=tope;if(!F.length)return pon_($('lista'),`<p class="mu">${L.length?'Ninguna partida coincide.':'Aquí se guardan tus partidas: las de chess.com, las que pegues y las que juegues aquí.'}</p>`);
   const Q=[];for(const d of F){const h=new Date(d.alta),k=h.getFullYear()*400+h.getMonth()*32+h.getDate();if(Q.at(-1)?.k!==k)Q.push({k,L:[]});Q.at(-1).L.push(d)}
   let n=0,h='';for(const q of Q){if(n>=tope)break;const g=q.L.filter(d=>gano(d)==='g').length,c=q.L.filter(d=>gano(d)).length;h+=`<section class="dgr"><div class="dia_"><b>${diaT(q.L[0].alta)}</b><span>${c?`${g} de ${c} ${c===1?'ganada':'ganadas'}`:''}</span></div>${q.L.slice(0,tope-n).map(d=>{const r=RESU[gano(d)],mi=d.yo==='w'?d.pw:d.yo==='b'?d.pb:null;
-    return `<button class="par" data-id="${esc(d.id)}">${mini(finD(d),{g:d.yo==='b'})}<span><b>${esc(rival_(d))}</b><i>${esc([corta_(d.ape),d.lista?mi!=null?mi+' %':'':'sin revisar'].filter(Boolean).join(', '))}</i></span><em class="${r?.[1]||''}">${r?r[0]:esc(d.res==='*'?'Sin acabar':d.res)}</em></button>`}).join('')}</section>`;n+=q.L.length}
+    return `<button class="par" data-id="${esc(d.id)}">${mini(finD(d),{g:d.yo==='b'})}<span><b>${esc(rival_(d))}</b><i>${esc((d.lista&&mi!=null?[mi+' %',graD(d)?grT(graD(d)):'',corta_(d.ape)]:[corta_(d.ape),d.lista?'':'sin revisar']).filter(Boolean).join(', '))}</i></span><em class="${r?.[1]||''}">${r?r[0]:esc(d.res==='*'?'Sin acabar':d.res)}</em></button>`}).join('')}</section>`;n+=q.L.length}
   pon_($('lista'),h)}
 $('lista').onclick=e=>{const b=e.target.closest('.par');if(b)abre(b.dataset.id)};
 /* mientras no hay ninguna partida revisada, la portada dice cuál es el primer paso */
@@ -306,10 +306,11 @@ function grafR(){
 const obsGraf=new ResizeObserver(()=>R&&grafR());obsGraf.observe($('graf'));
 function pintaJug(g){let h='';g.mv.forEach((m,i)=>{if(m.color==='w'||!i)h+=`<span>${m.num}</span>`;if(!i&&m.color==='b')h+='<span></span>';const c=MAL.includes(m.cls)||BUENAS.includes(m.cls);h+=`<button data-p="${i+1}" class="${c?'x ':''}${R.ply===i+1?'on':''}"${c?` style="--c:${CLS[m.cls].c}"`:''}>${esc(san(m.san))}${c?CLS[m.cls].s:''}</button>`});$('r-jug').innerHTML=h}
 $('r-jug').onclick=e=>{const b=e.target.closest('button');if(b){ir(+b.dataset.p);arriba_()}};
+const grT=n=>n===1?'1 error grave':n+' errores graves',graD=d=>(d.fallos||[]).filter(f=>f[1]==='grave'&&(f[0]%2===0)===((d.fen0?d.fen0.split(' ')[1]:'w')===d.yo)).length,graT=n=>n?`<em class="grv">con ${grT(n)}</em>`:'';
 function pintaRes(g){
   const d=g.d,n=(c,k)=>g.mv.filter(m=>m.color===c&&m.cls===k).length,pr=g.pos.every(p=>p.ev)?precision(g):{};
   const T=Informe.tiempos(d),me=c=>{const L=T.t.filter((_,i)=>g.mv[i]?.color===c);return L.length?Informe.seg(L.reduce((a,b)=>a+b,0)/L.length)+' por jugada':''},qu=c=>{for(let i=d.ck.length-1;i>=0;i--)if(g.mv[i]?.color===c)return 'Al acabar, '+Informe.seg(d.ck[i]);return ''},
-    lado=c=>`<div class="${d.yo===c?'tu':'ne'}"><span>${d.yo===c?'Tú, ':d.yo?'Rival, ':''}${COLN(c)}</span><strong>${pr[c]!=null?pr[c]+' %':'…'}</strong>${T?[me(c),qu(c)].filter(Boolean).join('<br>'):'de precisión'}</div>`;
+    lado=c=>`<div class="${d.yo===c?'tu':'ne'}"><span>${d.yo===c?'Tú, ':d.yo?'Rival, ':''}${COLN(c)}</span><strong>${pr[c]!=null?pr[c]+' %':'…'}</strong>${graT(n(c,'grave'))}${T?[me(c),qu(c)].filter(Boolean).join('<br>'):'de precisión'}</div>`;
   let h=`<div class="duo">${lado('w')}${lado('b')}</div><div class="esp">`;const K=[['brillante','Brillantes'],['genial','Geniales'],['best','Las mejores'],['libro','De libro'],['imp','Imprecisiones'],['error','Errores'],['grave','Errores graves']].map(([k,t])=>[k,t,n('w',k),n('b',k)]).filter(x=>x[2]||x[3]),M=Math.max(1,...K.flatMap(x=>[x[2],x[3]]));
   for(const [k,t,a,b] of K)h+=`<b>${a}</b><i style="--w:${a/M*100}%;--c:${CLS[k].c}"></i><span>${t}</span><i style="--w:${b/M*100}%;--c:${CLS[k].c}"></i><b>${b}</b>`;
   h+=`</div><h3 style="margin:20px 0 8px">Jugué con</h3><div class="seg"><button data-y="w" aria-pressed="${d.yo==='w'}">Blancas</button><button data-y="b" aria-pressed="${d.yo==='b'}">Negras</button></div>`;
@@ -771,9 +772,8 @@ function finCam(cam,vu){marcaF(cam,'');const x=D.lineas[cam.l.id];vu();aviso(x?.
 /* por dónde empezar a enseñar: si la línea arranca igual que otra que ya has visto, justo antes de separarse */
 function corteL(c,l){let k=0,de=null;for(const o of c.l){if(o===l||!D.lineas[o.id])continue;let i=0;while(i<l.j.length&&l.j[i]===o.j[i])i++;if(i>k&&i<l.j.length){k=i;de=o}}return k>=6?{i:k-2,k,de}:{i:0,k:0,de:null}}
 /* chuleta: el montaje, lo que buscas y las jugadas del rival que te cambian el plan */
-const DE_MAE=['zuk','sic','acel','d4'];
 function chuletaA(c){const l=c.l[0],mio=i=>(i%2===0)===(c.c==='w'),M=l.j.filter((_,i)=>mio(i)),V=new Set(),O=[];for(const o of c.l.slice(1)){let k=0;while(k<o.j.length&&o.j[k]===l.j[k])k++;const a=o.j[k],b=o.j[k+1];if(mio(k)||!b||M.includes(b)||V.has(a+b))continue;V.add(a+b);O.push([(c.c==='w'?'…':'')+san(a),san(b),porqL(o,k+1)])}
-  $('d-cht').textContent=c.n;$('d-chb').innerHTML=`<div class="cht">${miniL(l,0,{c:'azul'})}</div>${IDEAS[c.id]?.f?`<h3>Las familias</h3><ul class="pla">${IDEAS[c.id].f.map(([a,b])=>`<li><b>${esc(a)}</b>: ${esc(b)}</li>`).join('')}</ul>`:`<h3>Tu orden</h3><p><b>${esc(M.map(san).join(', '))}</b></p>`}<h3>Qué buscas</h3><ul class="pla">${(IDEAS[c.id]?.p||[c.idea]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${O.length?`<h3>Ojo, aquí cambias</h3><ul class="pla">${O.slice(0,6).map(([a,b,p])=>`<li>Si juega <b>${esc(a)}</b>, tú <b>${esc(b)}</b>. ${esc(p)}</li>`).join('')}</ul>`:''}${DE_MAE.includes(c.id)?'<p class="pq mu">De dónde sale: teoría clásica de aperturas, comparada con 112.000 partidas de maestros de torneos retransmitidos en Lichess (CC BY-SA 4.0) y comprobada con Stockfish.</p>':''}`;$('d-cta').showModal();minis($('d-chb'))}
+  $('d-cht').textContent=c.n;$('d-chb').innerHTML=`<div class="cht">${miniL(l,0,{c:'azul'})}</div>${IDEAS[c.id]?.f?`<h3>Las familias</h3><ul class="pla">${IDEAS[c.id].f.map(([a,b])=>`<li><b>${esc(a)}</b>: ${esc(b)}</li>`).join('')}</ul>`:`<h3>Tu orden</h3><p><b>${esc(M.map(san).join(', '))}</b></p>`}<h3>Qué buscas</h3><ul class="pla">${(IDEAS[c.id]?.p||[c.idea]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${O.length?`<h3>Ojo, aquí cambias</h3><ul class="pla">${O.slice(0,6).map(([a,b,p])=>`<li>Si juega <b>${esc(a)}</b>, tú <b>${esc(b)}</b>. ${esc(p)}</li>`).join('')}</ul>`:''}`;$('d-cta').showModal();minis($('d-chb'))}
 /* cada día toca una */
 function apeHoy(){const R=miRep().filter(c=>avCurso(c).t<.999);if(!R.length)return null;const c=R[Math.floor((inicioHoy()+DIA/2)/DIA)%R.length];return {c,p:pasoCurso(c,true)}}
 function eligeRep(){const R=Object.values(aj().rep||{});$('d-rel').innerHTML=[['w',['gdd','colle','zuk','ita','lon','vie'],'Con blancas'],['b',['acel','sic','e5','car'],'Con negras, contra 1.e4'],['d',['d4','indr'],'Con negras, contra 1.d4']].map(([c,L,t])=>`<h3>${t}</h3>`+L.map((i,j)=>`<button data-rc="${c}" data-ri="${i}" aria-pressed="${R.includes(i)}">${mini(finL(curso(i).l[0]),{g:c!=='w',c:KC[j%5]})}<span><b>${esc(curso(i).n)}</b><small>${esc(curso(i).idea)}</small></span></button>`).join('')).join('');$('d-rep').showModal();minis($('d-rel'))}
@@ -1126,7 +1126,7 @@ $('p-inl').onclick=e=>{const k=e.target.closest('button')?.dataset.ir;if(!k)retu
 $('p-inb').onclick=async()=>{if(repYa)return paraRep();if(Motor.estado!=='listo'||Motor.kind!=='rapido')return aviso('El motor aún no está listo.');repYa=true;NATIVA?.despierta(true);try{luzR=await navigator.wakeLock?.request('screen')}catch(e){}pintaInf();const t=setInterval(()=>{if(!repYa)return clearInterval(t);repasa()},500)};
 $('p-inp').onclick=()=>{ponAj({parado:!paradoR(),...(typeof aj().rep==='boolean'?{rep:{}}:{})});pintaInf();repasa()};
 /* las explicaciones cambian de versión sin volver a analizar: los temas y ejercicios guardados se ponen al día */
-async function renueva(){let n=0;for(const d of vivas())if(d.lista&&d.vt!==VEX&&d.ev&&!analizando.has(d.id)){try{const x=await Fondo.haz('explica',{d,nota:NOTA});await calma();if(!x||D.partidas[d.id]!==d||analizando.has(d.id))continue;Object.assign(d,x.r);if(d.vx===3)d.vx=VEX;d.vt=VEX;guarda('partidas',d);fichas({d},x.f);n++}catch(e){console.error(e)}await new Promise(r=>setTimeout(r))}if(n){if(R)pintaRev();pinta()}}
+async function renueva(){let n=0;for(const d of vivas())if(d.lista&&d.vt!==VEX&&d.ev&&!analizando.has(d.id)){try{const x=await Fondo.haz('explica',{d,nota:NOTA});await calma();if(!x||D.partidas[d.id]!==d||analizando.has(d.id))continue;Object.assign(d,x.r);if(d.vx>=3)d.vx=VEX;d.vt=VEX;guarda('partidas',d);fichas({d},x.f);n++}catch(e){console.error(e)}await new Promise(r=>setTimeout(r))}if(n){if(R)pintaRev();pinta()}}
 /* los relojes de las partidas que se trajeron antes de guardarlos: una consulta por mes, una sola vez */
 let relOn=false;
 async function ponRelojes(){const u=(aj().usuario||'').trim().toLowerCase();if(!SOLO||!u||relOn)return;relOn=true;
