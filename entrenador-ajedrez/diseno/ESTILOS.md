@@ -33,7 +33,7 @@ Newsreader 500 en títulos y jugada destacada. Literata en texto, botones y nota
 
 ## Reglas
 - El tablero solo enseña lo que dice la frase que se toca, una idea cada vez.
-- Jugando, solo última jugada y jaque. En ejercicios, nada hasta responder.
+- Jugando, ninguna casilla de color mientras se piensa: la última jugada va escrita junto al nombre (tocarla la marca un momento). Color solo con jaque, aviso, pista o mate. En ejercicios, nada hasta responder.
 - «Interesante» (!?) solo si lo dice un libro o lo marca el usuario. No se inventa.
 - Los botones no se mueven al responder ni al pasar de jugada.
 - Un solo botón verde por pantalla. Zona táctil mínima de 44 px.
@@ -42,3 +42,14 @@ Newsreader 500 en títulos y jugada destacada. Literata en texto, botones y nota
 
 ## Repaso de partida, de arriba abajo
 Tira de jugadas, barra de ventaja pegada al tablero, tablero, explicación, gráfica, óvalo. Tocar la jugada activa abre la lista completa.
+
+## Pantallas del móvil (aprobadas)
+- **Hoy**: fecha, tablero grande con lo que toca, botón «Empezar» con los minutos, y debajo el resto del día en líneas. Al terminar, la portada cambia a un reto de sus partidas («Aquí ibas ganando») y cosas opcionales. Solo aquí van las cinco secciones abajo: Libros, Ejercicios, Partidas, Jugar, Progreso.
+- **Partidas**: «La última» con tablero y «Repasar»; debajo, lista por días. Cada fila: peón del color jugado, rival, apertura, curva (verde por encima, gris por debajo) y 1, ½ o 0. Sin rojo y sin contar errores.
+- **Libros**: «Leyendo» con portada y «Seguir»; debajo, «Mis cursos» y «Mi biblioteca», que se deslizan de lado. Portada de tela lisa con la posición que define el libro abajo; si no tiene, solo el título.
+- **Jugar**: los seis rivales como piezas en una fila del tablero, color, ayuda, «En chess.com» y «Empezar»; debajo, «Desde tus partidas». Una partida a medias sale arriba del todo.
+- **Jugando**: rival con su jugada, tablero, «Tú» con la tuya; solo se enseña la ventaja de material. El texto aparece debajo cuando hay algo que decir. Pista, Amenaza, Deshacer, Rendirse. El aviso salta antes de que conteste el rival y no dice la buena: «Jugarla igual» o «Pensar otra». El óvalo abre la lista de jugadas.
+- **Progreso**: pestañas Resumen, Partidas, Errores y Aperturas; arriba, mes, año o todo. Resumen en frases sacadas de los datos, con barra de ganadas. Junto a cada porcentaje, cuántas partidas son. Nunca resultados como «1 1 0 1».
+
+## Pendiente de arreglar al programar
+- Una partida añadida a mano y luego traída de chess.com se guarda dos veces. Reconocerla por jugadas y nombres también al importar, y quitar las repetidas.
