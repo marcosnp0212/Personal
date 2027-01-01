@@ -18,7 +18,7 @@ acel:[
 ['Contra 7.Ac4','Columna c y …b5','Tu ataque va por la columna c. Pon ahí una torre y echa al caballo de c3 con …b5.',[['Torre a c8','Rc'],['Avanza …b5','Pb5|Pb4'],['Cambia el caballo de d4 o lleva el tuyo a e5 o a5','Ne5|Na5|Nd4|Bc6']]],
 ['Contra la Alapin','Contra su centro','Su peón de e5 llega lejos pero necesita ayuda. Cámbialo o rodéalo y termina de sacar piezas.',[['Que no quede peón blanco en e5','*e5'],['Saca el alfil de c8','Bg4|Bf5|Be6|Bd7|Ba6|Bb7'],['Enroca','O']]],
 ['Contra 3.Ab5','Ataca la base del centro','Su cadena de peones se apoya en d4. Presiónala con dama, alfil y torre.',[['Dama a b6, a5 o c7','Qb6|Qa5|Qc7'],['Saca el alfil de c8','Bg4|Bf5|Be6|Bd7|Ba6'],['Una torre a c8, b8 o d8','Rc8|Rb8|Rd8']]],
-['La más pesada: 5.c4','La ruptura …b5','Tiene más espacio, así que no esperes. Prepara …b5 con …a6 y una torre en c8: es la jugada que te libera.',[['Torre a c8','Rc8'],['Juega …a6','Pa6'],['Rompe con …b5','Pb5|Pb4']]]],
+['Maróczy: 5.c4, lo principal','Casillas oscuras','Él tiene más espacio, pero sus peones de c4 y e4 han dejado flojas c5, d4 y b4. Lleva ahí tus piezas: caballo a c5 y dama o torre a a5.',[['Caballo a c5','Nc5'],['Saca el alfil de c8','Be6|Bd7|Bg4'],['Dama o torre al lado de la dama','Qa5|Ra5|Rc8|Qc7']]]],
 indr:[
 ['Contra el Londres','Rompe con …e5','El Londres es sólido pero lento. Saca el caballo a c6 y prepara …e5, que además molesta a su alfil.',[['Caballo a c6','Nc6'],['Saca el alfil de c8','Bf5|Be6|Bd7|Bg4'],['Avanza …e5','Pe5|Pe4']]],
 ['Clásica: ataque al rey','Todos los peones al rey','La posición más famosa de tu apertura. Él ataca por el lado de la dama y tú por el del rey, y tu ataque acaba en mate.',[['Avanza …f4','Pf4|Pf3'],['Sigue con …g5 o …h5','Pg5|Ph5|Pg4'],['Lleva una pieza al ataque','Nf6|Ng6|Rf6|Nf5|Rf7']]],
@@ -38,7 +38,15 @@ zuk:[
 ['Tu montaje y el plan','La torre al ataque','Tu caballo de e5 y el peón de f4 ya están. Falta llevar piezas pesadas contra su rey, por la tercera fila.',[['Torre o dama a f3','Rf3|Qf3|Qg4|Qe2'],['Una pieza pesada a h3, h5 o g3','Rh3|Qh3|Qh5|Rg3|Qg3'],['Guarda tu alfil de …Cb4 con a3 o c3','Pa3|Pc3|Be2']]],
 ['Si cambia en d4 y da jaque','Caballo a e5','La columna e es tuya. Mete el caballo en e5 y apóyalo.',[['Caballo a e5 o g5','Ne5|Ng5'],['Saca el caballo de b1','Nd2|Na3'],['Saca el alfil de c1','Bg5|Bf4|Ba3|Bd2|Bb2|Be3']]],
 ['Si va a por tu alfil: …Cb4','Centro con c4','Le has echado el caballo y ha perdido tiempo. Úsalo para jugar c4 y ganar centro.',[['Avanza c4','Pc4|Pc5'],['Saca el caballo de b1','Nc3|Nd2'],['Una torre a c1 o d1','Rc1|Rd1|Re1']]],
-['Si cambia en d4 más tarde','Fortaleza en e5','La posición es tranquila y tú tienes un plan claro: caballo a e5, apoyo con f4 y a por el rey.',[['Saca el caballo de b1','Nd2|Nc3'],['Caballo a e5','Ne5'],['Apoya con f4 o torre a e1','Pf4|Re1']]]]
+['Si cambia en d4 más tarde','Fortaleza en e5','La posición es tranquila y tú tienes un plan claro: caballo a e5, apoyo con f4 y a por el rey.',[['Saca el caballo de b1','Nd2|Nc3'],['Caballo a e5','Ne5'],['Apoya con f4 o torre a e1','Pf4|Re1']]]],
+sic:[
+['Najdorf: el ataque inglés','Llega tú antes','Los dos reyes están en lados opuestos: no defiendas, ataca. Cada peón que avances abre una línea contra el suyo.',[['Avanza …b4','Pb4'],['Caballo a b6, c5 o c4','Nb6|Nc5|Nc4'],['Una torre a c8 o b8','Rc8|Rb8']]],
+['Dragón: el ataque yugoslavo','La columna b y la gran diagonal','Tu torre en b8 y tu alfil de g7 apuntan los dos a b2, justo delante de su rey.',[['Torre a b8','Rb8'],['Saca el alfil de c8','Be6|Bf5|Bd7|Bb7|Ba6'],['Gana centro con …e5','Pe5']]],
+['Cerrada: 2.Cc3 y g3','Avanza por el lado de la dama','Él prepara f5 contra tu rey. Tú vas por el otro lado: …Tb8, …b5 y …b4.',[['Torre a b8','Rb8'],['Avanza …b5','Pb5|Pb4'],['Caballo a d4','Nd4']]]],
+d4:[
+['Tartakower: la línea principal','Peones colgantes','Tus peones de c5 y d5 están solos, pero controlan todo el centro. Apóyalos con piezas y avanza uno cuando gane algo.',[['Saca el caballo de b8','Nd7|Nc6|Na6'],['Avanza …a5 o …c4','Pa5|Pc4'],['Dama a una casilla activa','Qb7|Qf6|Qd6|Qf8|Qe8|Qd7']]],
+['Variante del cambio: 4.cxd5','Estructura Carlsbad','Él va a por tu peón de c6 con b4 y b5. Tú pones un caballo en e4 y atacas a su rey.',[['Caballo a e4','Ne4'],['El caballo de f8 a g6 o e6','Ng6|Ne6'],['Saca el alfil de c8','Bg4|Be6|Bd7|Bf5']]],
+['Londres: si cambia en d6','Gana espacio con …e4','Has conseguido …e5. Si avanzas a e4, echas a sus piezas del lado de su rey.',[['Avanza …e4','Pe4'],['Torre a e8 o d8','Re8|Rd8'],['Saca el alfil de c8','Bb7|Bg4|Be6|Bf5|Bd7']]]]
 };
 /* objetivo cumplido: basta con que se haya dado en alguna posición (F) desde el principio */
 function metaOk(cod,F,c){const m0=mater(F[0])*(c==='w'?1:-1);return cod.split('|').some(alt=>F.some((f,i)=>i&&alt.split('+').every(k=>{const T=tabl(f),mio=(q,t)=>T[q]?.c===c&&T[q].t===t;

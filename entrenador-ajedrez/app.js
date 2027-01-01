@@ -49,7 +49,9 @@ const aj=()=>D.ajustes.yo||{id:'yo',...(window.USUARIO?{usuario:window.USUARIO}:
 const tocaL=()=>LINEAS.filter(l=>D.lineas[l.id]&&D.lineas[l.id].prox<=Date.now()&&(!miRep().length||mia(l))).sort((a,b)=>D.lineas[a.id].prox-D.lineas[b.id].prox);
 const LINEAS=CURSOS.flatMap(c=>c.l);
 const ponAj=x=>{guarda('ajustes',{...aj(),...x});aplicaAj()};
-function aplicaAj(){NOTA=aj().nota||'es'}
+function aplicaAj(){NOTA=aj().nota||'es';
+  /* una sola vez: contra 1.d4 deja la India de rey por la Zukertort con negras */
+  if(aj().rep?.d==='indr'&&!aj().zn)guarda('ajustes',{...aj(),rep:{...aj().rep,d:'d4'},zn:1})}
 
 /* ---------- partidas ---------- */
 const cache=new Map();
@@ -751,7 +753,8 @@ const deLin=(c,x)=>{const p=x[0].split(' ');return c.l.find(l=>D.lineas[l.id]&&p
 function avCurso(c){const o=apD(c),q=desv(c),l=c.l.reduce((s,x)=>s+nivL(x),0)/c.l.length/NIV_L,i=q.length?q.reduce((s,x)=>s+nDes(o,x),0)/q.length/2:1,v=Math.min(1,(o.v?.length||0)/NEC_V),r=Math.min(1,partC(c).filter(d=>!salida(c,d)).length/NEC_R),P=MEDIO[c.id],m=P?P.reduce((s,x)=>s+nMed(o,x),0)/P.length/2:1;return {l,i,v,r,m,t:P?.35*l+.1*i+.2*v+.15*m+.2*r:.4*l+.15*i+.25*v+.2*r}}
 const pc_=x=>Math.floor(x*100+1e-6)+' %';
 /* ---------- tus dos aperturas ---------- */
-const curso=i=>CURSOS.find(c=>c.id===i),miRep=()=>{const r=aj().rep||{};return [curso(r.w),curso(r.b),curso(r.d)].filter(Boolean)};
+const curso=i=>CURSOS.find(c=>c.id===i),/* con el Dragón acelerado va la siciliana básica: es la misma defensa, vista entera */
+  miRep=()=>{const r=aj().rep||{};return [curso(r.w),curso(r.b),r.b==='acel'&&curso('sic'),curso(r.d)].filter(Boolean)};
 /* ---------- el camino: cada línea del curso es un paso, y cada paso tiene las mismas partes ---------- */
 const nPaso=(c,l)=>c.l.indexOf(l)+1,prC=c=>c.l.reduce((s,l)=>s+nivL(l),0)/c.l.length/NIV_L,domC=c=>c.l.filter(sabe).length;
 /* el paso a medias o, si no hay, el primero que no has visto */
@@ -768,11 +771,12 @@ function finCam(cam,vu){marcaF(cam,'');const x=D.lineas[cam.l.id];vu();aviso(x?.
 /* por dónde empezar a enseñar: si la línea arranca igual que otra que ya has visto, justo antes de separarse */
 function corteL(c,l){let k=0,de=null;for(const o of c.l){if(o===l||!D.lineas[o.id])continue;let i=0;while(i<l.j.length&&l.j[i]===o.j[i])i++;if(i>k&&i<l.j.length){k=i;de=o}}return k>=6?{i:k-2,k,de}:{i:0,k:0,de:null}}
 /* chuleta: el montaje, lo que buscas y las jugadas del rival que te cambian el plan */
+const DE_MAE=['zuk','sic','acel','d4'];
 function chuletaA(c){const l=c.l[0],mio=i=>(i%2===0)===(c.c==='w'),M=l.j.filter((_,i)=>mio(i)),V=new Set(),O=[];for(const o of c.l.slice(1)){let k=0;while(k<o.j.length&&o.j[k]===l.j[k])k++;const a=o.j[k],b=o.j[k+1];if(mio(k)||!b||M.includes(b)||V.has(a+b))continue;V.add(a+b);O.push([(c.c==='w'?'…':'')+san(a),san(b),porqL(o,k+1)])}
-  $('d-cht').textContent=c.n;$('d-chb').innerHTML=`<div class="cht">${miniL(l,0,{c:'azul'})}</div><h3>Tu orden</h3><p><b>${esc(M.map(san).join(', '))}</b></p><h3>Qué buscas</h3><ul class="pla">${(IDEAS[c.id]?.p||[c.idea]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${O.length?`<h3>Ojo, aquí cambias</h3><ul class="pla">${O.slice(0,6).map(([a,b,p])=>`<li>Si juega <b>${esc(a)}</b>, tú <b>${esc(b)}</b>. ${esc(p)}</li>`).join('')}</ul>`:''}`;$('d-cta').showModal();minis($('d-chb'))}
+  $('d-cht').textContent=c.n;$('d-chb').innerHTML=`<div class="cht">${miniL(l,0,{c:'azul'})}</div>${IDEAS[c.id]?.f?`<h3>Las familias</h3><ul class="pla">${IDEAS[c.id].f.map(([a,b])=>`<li><b>${esc(a)}</b>: ${esc(b)}</li>`).join('')}</ul>`:`<h3>Tu orden</h3><p><b>${esc(M.map(san).join(', '))}</b></p>`}<h3>Qué buscas</h3><ul class="pla">${(IDEAS[c.id]?.p||[c.idea]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${O.length?`<h3>Ojo, aquí cambias</h3><ul class="pla">${O.slice(0,6).map(([a,b,p])=>`<li>Si juega <b>${esc(a)}</b>, tú <b>${esc(b)}</b>. ${esc(p)}</li>`).join('')}</ul>`:''}${DE_MAE.includes(c.id)?'<p class="pq mu">De dónde sale: teoría clásica de aperturas, comparada con 112.000 partidas de maestros de torneos retransmitidos en Lichess (CC BY-SA 4.0) y comprobada con Stockfish.</p>':''}`;$('d-cta').showModal();minis($('d-chb'))}
 /* cada día toca una */
 function apeHoy(){const R=miRep().filter(c=>avCurso(c).t<.999);if(!R.length)return null;const c=R[Math.floor((inicioHoy()+DIA/2)/DIA)%R.length];return {c,p:pasoCurso(c,true)}}
-function eligeRep(){const R=miRep().map(c=>c.id);$('d-rel').innerHTML=[['w',['gdd','colle','zuk','ita','lon','vie'],'Con blancas'],['b',['acel','sic','e5','car'],'Con negras, contra 1.e4'],['d',['indr','d4'],'Con negras, contra 1.d4']].map(([c,L,t])=>`<h3>${t}</h3>`+L.map((i,j)=>`<button data-rc="${c}" data-ri="${i}" aria-pressed="${R.includes(i)}">${mini(finL(curso(i).l[0]),{g:c!=='w',c:KC[j%5]})}<span><b>${esc(curso(i).n)}</b><small>${esc(curso(i).idea)}</small></span></button>`).join('')).join('');$('d-rep').showModal();minis($('d-rel'))}
+function eligeRep(){const R=Object.values(aj().rep||{});$('d-rel').innerHTML=[['w',['gdd','colle','zuk','ita','lon','vie'],'Con blancas'],['b',['acel','sic','e5','car'],'Con negras, contra 1.e4'],['d',['d4','indr'],'Con negras, contra 1.d4']].map(([c,L,t])=>`<h3>${t}</h3>`+L.map((i,j)=>`<button data-rc="${c}" data-ri="${i}" aria-pressed="${R.includes(i)}">${mini(finL(curso(i).l[0]),{g:c!=='w',c:KC[j%5]})}<span><b>${esc(curso(i).n)}</b><small>${esc(curso(i).idea)}</small></span></button>`).join('')).join('');$('d-rep').showModal();minis($('d-rel'))}
 $('d-rel').onclick=e=>{const b=e.target.closest('[data-ri]');if(!b)return;ponAj({rep:{...(aj().rep||{}),[b.dataset.rc]:b.dataset.ri}});$('d-rel').querySelectorAll(`[data-rc="${b.dataset.rc}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('d-rek').onclick=()=>{$('d-rep').close();pinta()};
 function hazAp(c,k,vu){if(k==='rep'){const L=tocanL(c);if(L.length)return linEmp(L[0],'examen',L.slice(1),vu)}if(k==='ver')return camino(c,nuevaL(c),vu);if(k==='ide')return ideas(c,vu);if(k==='med'){const x=planM(c)||(MEDIO[c.id]||[]).find(x=>D.lineas[medL(c,x).id]);return x?empiezaM(c,x,vu):aviso('Antes, aprende el primer paso.')}if(k==='jug')return $('d-jug').showModal();if(k==='mis')return misFallos(c,vu);return varia(c,vu)}
@@ -805,7 +809,7 @@ function pintaN(arr){const n=N,l=n.l,u=n.ms.at(-1),fin=n.i>=l.j.length,mira=n.mo
   let t,p='',q='',ch='',c='';const com=l.k[n.i-1];
   if(n.mal){t=`${san(n.mal.san)} no es la de esta línea`;c=n.otraL?'':'var(--grave)';const o=n.otraC;p=o?`Es de ${o}. Aquí toca «${l.n}», de ${l.cu}. No cuenta como fallo.`:n.otraL?`También es buena, así que no cuenta como fallo. Aquí toca «${l.n}», de ${l.cu}.`:''}
   else if(mira){const co=n.co;if(n.i===n.i0&&!fin){t=l.n;p=co?.de?`Hasta aquí es igual que «${co.de.n}». Mira qué cambia ahora.`:`${l.cu}, con ${COLN(l.c)}. Mira el orden y por qué va cada pieza ahí.`;ch=chip('ava','Empezar',1)+chip('gui','Saltar')}
-    else{const suya=u.color!==l.c;t=suya?`El rival juega ${san(u.san)}`:`Juegas ${san(u.san)}`;p=porqL(l,n.i-1)||(co?.k===n.i-1&&suya?'Aquí es donde cambia.':'');ch=fin?chip('gui','Ahora tú, con ayuda',1)+chip('rep','Verlo otra vez'):chip('ava','Siguiente',1)+chip('ret','Atrás')+(suya?'':chip('porqm',`Por qué ${san(u.san)}`))}}
+    else{const suya=u.color!==l.c;t=suya?`El rival juega ${san(u.san)}`:`Juegas ${san(u.san)}`;p=porqL(l,n.i-1)||(co?.k&&co.k===n.i-1&&suya?'Aquí es donde cambia.':'');ch=fin?chip('gui','Ahora tú, con ayuda',1)+chip('rep','Verlo otra vez'):chip('ava','Siguiente',1)+chip('ret','Atrás')+(suya?'':chip('porqm',`Por qué ${san(u.san)}`))}}
   else if(fin){if(guia){t=n.fallos?`Hecha, con ${n.fallos} ${n.fallos===1?'ayuda':'ayudas'}`:'Hecha a la primera';c=n.fallos?'':'var(--bien)';p=com||'';q=cam?'Ahora la línea entera, sin pistas.':'';ch=chip('exa',cam?'Ahora sin ayuda':'De memoria',1)+chip('rep','Repetir')}
     else{const ds=cam&&desvL(cam.c,l).length;t=n.fallos?`Terminada con ${n.fallos} ${n.fallos===1?'fallo':'fallos'}`:'Perfecta';c=n.fallos?'':'var(--bien)';p=com||'';q=n.info||'';ch=(cam?ds?chip('des','Y si se desvía',1):chip('fca','Terminar el paso',1):n.cola.length?chip('sig','Siguiente',1):chip('otra',n.vuelve?'Terminar':'Seguir',1))+chip('rep','Repetir')+chip('jug','Jugar desde aquí')}}
   else if(mio){const L=sig;if(guia){const w=porqL(l,n.i);t=n.av?`Es ${san(L.san)}`:'¿Qué juegas?';p=w||(n.av?'':'Mueve la pieza marcada.');q=u?`El rival ha jugado ${san(u.san)}.`:''}else{t=n.av?`Era ${san(L.san)}`:'¿Qué juegas?';p=n.av?(l.k[n.i]||''):u?`El rival ha jugado ${san(u.san)}.`:'Empiezas tú.'}ch=guia?(n.av?'':chip('ayu',n.pz===n.i||!porqL(l,n.i)?'Ver la jugada':'¿Qué pieza es?'))+chip('exa','Sin ayuda'):chip('ayu','No me acuerdo')+chip('gui','Con ayuda')}
