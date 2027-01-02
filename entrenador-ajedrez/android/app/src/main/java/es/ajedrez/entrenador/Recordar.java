@@ -69,8 +69,8 @@ public class Recordar extends BroadcastReceiver {
                 boolean deHoy = hoy.equals(p.optString("dia")), sigue = deHoy || d.minusDays(1).toString().equals(p.optString("hecho"));
                 int r = sigue ? p.optInt("racha") : 0;
                 String q = deHoy ? p.optString("quedan") : "";
-                Fondo.avisa(c, 2, "Sesión diaria", r > 1 ? "Racha de " + r + " días: ¿seguimos?" : "Tu sesión de ajedrez",
-                    q.isEmpty() ? "Si hoy vas justo, elige la de 10 minutos." : "Te queda: " + q + ".", "entrenar");
+                Fondo.avisa(c, 2, "Sesión diaria", "Sesión de hoy",
+                    (q.isEmpty() ? "La tienes preparada." : "Te queda: " + q + ".") + (r > 1 ? " Llevas " + r + " días seguidos." : ""), "entrenar");
                 s.edit().putString("rec" + k, hoy).apply();
             }
             alarma(c, hora, true);

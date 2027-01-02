@@ -4,7 +4,7 @@
 <script type="module">
 /* La pantalla de Libros va en su propia página, dentro de la app: así sus estilos no se mezclan con los demás. */
 import {pantalla} from './libros.js';
-const A=parent!==window&&parent.Libros_||{};const B=pantalla(document.body,{cursos:()=>A.cursos?.()||[],indice:A.indice,alLeer:A.leyendo});
-window.atras=()=>B.atras();window.repinta=()=>B.pinta();window.titulo=()=>B.leyendo;
+const A=parent!==window&&parent.Libros_||{};const B=pantalla(document.body,{cursos:()=>A.cursos?.()||[],alPasar:()=>A.pasa?.()});
+window.atras=()=>B.atras();window.repinta=()=>B.pinta();window.abreLibro=async id=>{await B.listo;B.abre(id)};window.lector=()=>B.lector;
 window.tema=()=>{let t='light';try{t=parent.document.documentElement.dataset.theme||'light dark'}catch(e){}const r=document.documentElement;r.style.colorScheme=t;r.classList.toggle('noche',t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};window.tema();
 </script></body></html>

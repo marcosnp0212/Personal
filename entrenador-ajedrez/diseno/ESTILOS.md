@@ -61,3 +61,9 @@ Tira de jugadas, barra de ventaja pegada al tablero, tablero, explicación, grá
 ## Pendiente de arreglar al programar
 - Una partida añadida a mano y luego traída de chess.com se guarda dos veces. Reconocerla por jugadas y nombres también al importar, y quitar las repetidas.
 - Progreso: las partidas ganadas yendo por debajo se llaman «Ibas perdiendo y ganaste», no «remontaste»: pueden ser por tiempo o abandono, y la app no guarda cómo acabaron.
+
+## Versión 4.1
+- Una sola navegación en todas las pantallas, Hoy incluida: el óvalo dice dónde estás y abre el índice. A los lados, volver o pasar jugadas y páginas.
+- Lector: un solo tablero, fijo arriba (a la derecha en pantalla ancha). Lo mueven las jugadas del texto, las flechas y la mano. Los diagramas del texto no se mueven ni se insertan tableros.
+- Sin difuminados: la barra inferior es lisa.
+- Los avisos dicen el hecho, sin animar ni reñir.

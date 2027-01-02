@@ -27,4 +27,4 @@ export function tablero(){
   c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin);
   /* marcas que trae el diagrama del libro: [[casilla 0-63, '*' | 'o' | 'x'  o un color: v r z a]] */
   const marca=M=>{for(const [i,k] of M||[]){if('vrza'.includes(k)){const f=el('div','mk co-'+k);sitio(f,i);c.prepend(f);continue}const e=el('div','mk');e.textContent=k==='x'?'✕':k==='o'?'●':'★';sitio(e,i);c.append(e)}};
-  return {el:t,pon,marca,juega(o){J=o;c.classList.toggle('viva',!!o);suelta()},gira(g){if(g===gira)return;gira=g;coord();pon(fen)},get girado(){return gira}}}
+  return {el:t,pon,marca,juega(o){J=o;c.classList.toggle('viva',!!o);suelta()},gira(g){if(g===gira)return;gira=g;coord();for(const [k,p] of P){p.e.classList.remove('mueve');sitio(p.e,k)}pon(fen)},get girado(){return gira}}}

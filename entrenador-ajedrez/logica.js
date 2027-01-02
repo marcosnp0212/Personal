@@ -4,7 +4,7 @@ const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
 const NOM={p:'peón',n:'caballo',b:'alfil',r:'torre',q:'dama',k:'rey'};
 const FEM={r:1,q:1};
 const el_=t=>(FEM[t]?'la ':'el ')+NOM[t];
-const CLS={brillante:{n:'Brillante',s:'!!',c:'var(--bri)'},genial:{n:'Genial',s:'!',c:'var(--gen)'},grave:{n:'Error grave',s:'??',c:'var(--grave)'},error:{n:'Error',s:'?',c:'var(--error)'},imp:{n:'Imprecisión',s:'?!',c:'var(--imp)'},best:{n:'La mejor',s:'★',c:'var(--bien)'},libro:{n:'De libro',s:'L',c:'var(--mute)'},ok:{n:'Buena',s:'✓',c:'var(--mute)'}};
+const CLS={brillante:{n:'Brillante',s:'!!',c:'var(--bri)'},genial:{n:'Genial',s:'!',c:'var(--gen)'},grave:{n:'Error grave',s:'??',c:'var(--grave)'},error:{n:'Error',s:'?',c:'var(--error)'},imp:{n:'Imprecisión',s:'?!',c:'var(--imp)'},best:{n:'La mejor',s:'★',c:'var(--bien)'},libro:{n:'De libro',s:'L',c:'var(--mute)'},ok:{n:'Buena',s:'✓',c:'var(--mute)'},mal:{n:'No es',s:'✕',c:'var(--grave)'}};
 const MAL=['grave','error','imp'];
 let NOTA='es';
 const san=s=>NOTA==='es'?String(s||'').replace(/[NBRQK]/g,c=>({N:'C',B:'A',R:'T',Q:'D',K:'R'}[c])):String(s||'');

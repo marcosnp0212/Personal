@@ -10,21 +10,15 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
 <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="literata.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="merida.css"><link rel="stylesheet" href="estilo.css"></head><body>
 
 <main id="v-hoy" class="vista an">
- <p id="h-fe"></p>
+ <header class="cab"><div><h1>Hoy</h1><p id="h-fe"></p></div><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
  <div id="h-por"></div>
- <div class="hbaj">
-  <div id="nueva" class="nota_" hidden><p id="nueva-t"></p><a id="nueva-a" class="btn" target="_blank" rel="noopener">Descargar</a></div>
-  <div id="h-des"><div class="h2"><h2 id="h-t">Después</h2><button id="h-ed" class="pil"></button></div><div id="h-l"></div></div>
-  <div id="i-sem" class="semv" hidden></div>
-  <div id="h-ra"></div><p class="mu pq" id="h-re"></p>
-  <span id="mot" class="mu pq" role="status">Preparando el motor…</span>
- </div>
- <button class="red b-aj sobre" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button>
+ <div class="hbaj"><div id="h-l"></div><button id="h-ed" class="lig">Cambiar la sesión</button>
+  <p id="nueva" hidden><span id="nueva-t"></span><a id="nueva-a" target="_blank" rel="noopener">Descargar</a></p><span id="mot" class="mu pq" role="status"></span></div>
 </main>
 
 <main id="v-libros" class="vista" hidden></main>
 <main id="v-partidas" class="vista an" hidden>
- <header class="cab"><h1>Partidas</h1><button class="lig b-cc" hidden>Buscar nuevas</button><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
+ <header class="cab"><h1>Partidas</h1><button class="red b-cc" aria-label="Buscar partidas nuevas" hidden><svg class="ic"><use href="#i-rec"/></svg></button><button class="red" id="b-bus" aria-label="Buscar una partida"><svg class="ic"><use href="#i-lup"/></svg></button><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
  <div id="buscar" hidden><input id="q-txt" type="search" autocomplete="off" placeholder="Rival o apertura" aria-label="Buscar partidas"><select id="q-res" aria-label="Filtrar"><option value="">Todas</option><option value="g">Ganadas</option><option value="p">Perdidas</option><option value="t">Tablas</option><option value="n">Sin revisar</option></select></div>
  <div id="lista"></div><button class="gran" id="b-mas" hidden>Ver más</button>
  <div class="fila" id="p-acc"><button class="pil" id="b-pend" hidden></button><button class="pil" id="b-add">Pegar una</button></div>
@@ -33,48 +27,37 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
 <main id="v-aprender" class="vista an" hidden>
  <header class="cab"><h1>Ejercicios</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
  <div class="ados"><div><section id="a-sig"></section></div>
- <div><button class="tus" id="a-foc"></button><button class="tus" id="a-err" data-mas="errores"></button>
- <button class="tus" data-mas="temas"><span><b>Todos los temas</b><i id="a-tms"></i></span><svg class="ic"><use href="#i-de"/></svg></button><div class="h2" id="a-apt"><h2>Tus aperturas</h2><button class="lig" data-r="cam">Cambiar</button></div><div id="a-ape"></div><button class="tus" data-mas="aperturas"><span><b>Todas las aperturas</b></span><svg class="ic"><use href="#i-de"/></svg></button></div></div>
+ <div><h2 class="ah">Practicar</h2><button class="lin_" id="a-foc"></button><button class="lin_" id="a-err" data-mas="errores"><span>Tus errores por tipo</span><small></small></button><button class="lin_" data-mas="temas"><span>Todos los temas</span><small id="a-tms"></small></button><div class="h2" id="a-apt"><h2>Tus aperturas</h2><button class="lig" data-r="cam">Cambiar</button></div><div id="a-ape"></div><button class="lin_" data-mas="aperturas"><span>Todas las aperturas</span></button></div></div>
 </main>
 
 <main id="v-jugar" class="vista an" hidden>
  <header class="cab"><h1>Jugar</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
- <div class="jdos"><div><div id="j-niv" role="radiogroup" aria-label="Rival"></div><p id="j-nom" aria-live="polite"></p></div>
- <div class="jop"><h3>Tu color</h3><div class="seg" id="j-col"></div><h3>Ayuda</h3><div class="seg" id="j-ayu"></div><p class="mu pq" id="j-aex"></p>
- <div class="jgo"><button class="pri gran" id="j-go">Empezar partida</button><button class="gran" id="j-sigue" hidden>Seguir la partida a medias</button></div></div></div>
- <section id="j-rem" hidden><div class="h2"><h2>Desde tus errores</h2></div><p class="mu pq">Tus partidas, justo antes del fallo. A ver si ahora las ganas.</p><div id="j-rel" class="tira"></div></section>
- <p class="pq" style="margin-top:22px"><a href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a></p>
+ <button class="gran" id="j-sigue" hidden>Seguir la partida a medias</button>
+ <div class="jdos"><div><h2 class="jh">Rival</h2><div id="j-niv" role="radiogroup" aria-label="Rival"></div><p id="j-nom" aria-live="polite"></p>
+ <h3 class="gris">Tu color</h3><div class="seg" id="j-col"></div><h3 class="gris">Ayuda</h3><div class="seg" id="j-ayu"></div><p class="mu pq" id="j-aex"></p>
+ <div class="dosb"><a class="bor" href="https://www.chess.com/play/online" target="_blank" rel="noopener">En chess.com</a><button class="pri" id="j-go">Empezar</button></div></div>
+ <section id="j-rem" hidden><div class="dia_ sl"><b>Desde tus partidas</b><span>Justo antes del fallo</span></div><div id="j-rel" class="tira"></div></section></div>
 </main>
 
 <main id="v-progreso" class="vista an" hidden>
- <header class="cab"><h1>Progreso</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
- <div id="p-vac" class="mu">Cuando tengas partidas revisadas verás aquí tu precisión, tus errores más repetidos y en qué fase fallas.</div>
- <div class="seg" id="p-tab" role="tablist"><button role="tab" data-s="res">Resumen</button><button role="tab" data-s="par">Partidas</button><button role="tab" data-s="err">Errores</button><button role="tab" data-s="ape">Aperturas</button></div>
- <div data-de="res"><div class="pdos" id="p-con" hidden><div><div id="p-cif"></div><svg id="g-prec" role="img" aria-label="Precisión por partida"></svg><div id="p-ani"></div></div><div id="p-sem" class="semv" hidden></div></div>
- <div id="p-pla"><h2>Plan del entrenador</h2><div id="p-plan" class="txt mu">Claude mira tus errores acumulados y te dice qué practicar esta semana.</div><button class="gran" id="p-pide">Pedir plan</button></div></div>
- <div data-de="par"><div class="seg" id="p-per"><button data-k="mes">Este mes</button><button data-k="ano">Este año</button><button data-k="todo">Todo</button></div><div id="p-num"></div></div>
- <div data-de="err"><div class="pdos"><div><h2>Lo que más fallas</h2><div id="p-tem"></div></div><div><h2>En qué momento</h2><div id="p-fas"></div></div></div></div>
- <div id="p-inf" data-de="err ape" hidden><h2 id="p-int">En todas tus partidas</h2><div class="seg" id="p-inr"></div><div id="p-inl" data-de="err"></div><div id="p-ina" data-de="ape"></div><p class="mu pq" id="p-ine" style="margin-top:14px"></p><div class="fila" style="margin-top:8px"><button id="p-inb"></button><button id="p-inp"></button></div></div>
- <p class="mu" data-de="ape" id="p-apv">Cuando tengas al menos diez partidas verás aquí cómo te va con cada apertura.</p>
+ <header class="cab"><h1>Progreso</h1><select id="p-per" aria-label="Periodo"><option value="mes">Mes</option><option value="ano">Año</option><option value="todo">Todo</option></select></header>
+ <div id="p-tab" role="tablist"><button role="tab" data-s="res">Resumen</button><button role="tab" data-s="par">Partidas</button><button role="tab" data-s="err">Errores</button><button role="tab" data-s="ape">Aperturas</button></div>
+ <div id="p-c"></div>
+ <div id="p-pla"><div class="dia_ sl"><b>Plan de la semana</b></div><div id="p-plan" class="txt"></div><button class="gran" id="p-pide">Pedir plan</button></div>
 </main>
 
 <main id="v-mas" class="full an" hidden><div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="x-tit"></b><span class="mu" id="x-sub"></span></div></div><div id="x-c"></div></main>
 
-<main id="v-rev" class="full an" hidden>
- <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="r-tit"></b><span class="mu" id="r-sub"></span></div><button id="r-err" class="pil"></button><button id="r-men" class="red" aria-label="Más opciones"><svg class="ic"><use href="#i-pun"/></svg></button></div>
- <div class="ptab"><div class="izq"><div id="r-tira" role="group" aria-label="Jugadas"></div><div class="eva" id="r-eva"><i></i></div><div class="tab" id="t-rev"></div></div>
- <div class="der"><div class="cont"><div class="coach" id="r-co" aria-live="polite"></div>
-  <svg id="graf" role="img" aria-label="Gráfica de la partida"></svg>
-  <div class="seg" role="tablist" id="r-seg"><button role="tab" data-s="por">Por qué</button><button role="tab" data-s="res">Resumen</button><button role="tab" data-s="jug">Jugadas</button><button role="tab" data-s="pre">Preguntar</button></div>
-  <div id="r-por"></div><div id="r-res"></div><div id="r-jug" class="jug"></div>
-  <div id="r-pre"><div class="chat" id="chat"></div><div class="chips" id="chat-s"></div><form class="pre" id="chat-f"><input id="chat-i" autocomplete="off" placeholder="Pregunta sobre esta posición" aria-label="Pregunta"><button class="pri" id="chat-b">Enviar</button></form></div></div>
-  <div class="pie"><div class="chips" id="r-ch"></div><div class="nav"><button data-n="ant" class="red" aria-label="Jugada anterior"><svg class="ic"><use href="#i-iz"/></svg></button><button data-n="sig" class="red" aria-label="Jugada siguiente"><svg class="ic"><use href="#i-de"/></svg></button><button data-n="err" class="pri" id="r-pri"></button></div></div>
- </div></div>
+<main id="v-rev" class="full fija an" hidden>
+ <div class="barra"><button data-atras class="red" aria-label="Volver a las partidas"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="r-tit"></b><span class="mu" id="r-sub"></span></div></div>
+ <div class="ptab"><div class="izq"><div id="r-tira" role="group" aria-label="Jugadas"></div><div class="eva" id="r-eva"><i></i><b></b></div><div class="tab" id="t-rev"></div></div>
+ <div class="der"><div class="cont"><div class="coach" id="r-co" aria-live="polite"></div><div id="r-por"></div><div id="r-ac"></div></div>
+  <div class="gra"><svg id="graf" role="img" aria-label="Gráfica de la partida"></svg><div class="fijo" id="r-ch" hidden></div></div></div></div>
 </main>
 
-<main id="v-play" class="full an" hidden>
+<main id="v-play" class="full fija an" hidden>
  <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="y-tit"></b><span class="mu" id="y-sub"></span></div></div>
- <div class="ptab"><div class="izq"><div class="tab" id="t-play"></div><button id="y-yo" aria-expanded="false" aria-controls="y-lis" aria-label="Ver todas las jugadas"></button></div><div class="der"><div class="cont"><p id="y-lis" hidden></p><div class="coach" id="y-co" aria-live="polite"></div></div><div class="chips fijo" id="y-ch"></div></div></div>
+ <div class="ptab"><div class="izq"><div class="tab" id="t-play"></div><div id="y-yo"></div></div><div class="der"><div class="cont"><div class="coach" id="y-co" aria-live="polite"></div></div><div class="chips fijo" id="y-ch"></div></div></div>
 </main>
 
 <main id="v-cur" class="full an" hidden>
@@ -89,33 +72,32 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
  <div id="q-jt"><h2 class="gr">Juégalo contra Stockfish</h2></div><div id="q-ju" class="rej tres"></div></div><div class="fijo"><button class="pri" id="q-go">Practicar</button></div></div></div>
 </main>
 
-<main id="v-not" class="full an" hidden>
+<main id="v-not" class="full fija an" hidden>
  <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="n-tit"></b><span class="mu" id="n-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div id="n-pr"></div><div class="tab" id="t-not"></div></div><div class="der"><div class="cont"><div class="coach" id="n-co" aria-live="polite"></div><div id="n-te"></div></div><div class="chips fijo" id="n-ch"></div></div></div>
 </main>
-<main id="v-lin" class="full an" hidden>
+<main id="v-lin" class="full fija an" hidden>
  <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="l-tit"></b><span class="mu" id="l-sub"></span></div></div><div class="fas" id="l-fa" hidden></div>
  <div class="ptab"><div class="izq"><div id="l-pr"></div><div class="tab" id="t-lin"></div></div><div class="der"><div class="cont"><div class="coach" id="l-co" aria-live="polite"></div></div><div class="chips fijo" id="l-ch"></div></div></div>
 </main>
-<main id="v-sol" class="full an" hidden>
+<main id="v-sol" class="full fija an" hidden>
  <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="s-tit"></b><span class="mu" id="s-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-sol"></div></div><div class="der"><div class="cont"><div class="coach" id="s-co" aria-live="polite"></div></div><div class="chips fijo" id="s-ch"></div></div></div>
 </main>
-<main id="v-var" class="full an" hidden>
+<main id="v-var" class="full fija an" hidden>
  <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="v-tit"></b><span class="mu" id="v-sub"></span></div></div><div class="fas" id="v-fa" hidden></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-var"></div></div><div class="der"><div class="cont"><div class="coach" id="v-co" aria-live="polite"></div></div><div class="chips fijo" id="v-ch"></div></div></div>
 </main>
-<main id="v-ame" class="full an" hidden>
+<main id="v-ame" class="full fija an" hidden>
  <div class="barra"><button data-atras class="red" aria-label="Volver"><svg class="ic"><use href="#i-at"/></svg></button><div class="tt"><b id="m-tit"></b><span class="mu" id="m-sub"></span></div></div>
  <div class="ptab"><div class="izq"><div class="tab" id="t-ame"></div></div><div class="der"><div class="cont"><div class="coach" id="m-co" aria-live="polite"></div></div><div class="chips fijo" id="m-ch"></div></div></div>
 </main>
 
-<nav id="tabs" aria-label="Secciones"><button data-v="libros"><svg class="ic"><use href="#i-apr"/></svg>Libros</button><button data-v="aprender"><svg class="ic"><use href="#i-hoy"/></svg>Ejercicios</button><button data-v="partidas"><svg class="ic"><use href="#i-par"/></svg>Partidas</button><button data-v="jugar"><svg class="ic"><use href="#i-ju"/></svg>Jugar</button><button data-v="progreso"><svg class="ic"><use href="#i-pr"/></svg>Progreso</button></nav>
-<i id="velo" aria-hidden="true"></i><button id="ovalo" aria-haspopup="dialog" hidden></button>
-<dialog id="d-ind"><h2 tabindex="-1" autofocus>Índice</h2><div id="i-l"><button data-v="hoy">Hoy<em id="n-due" hidden></em></button><button data-v="libros">Libros</button><button data-v="aprender">Ejercicios</button><button data-v="partidas">Partidas</button><button data-v="jugar">Jugar</button><button data-v="progreso">Progreso</button></div><button class="gran lig" id="i-aju">Ajustes</button></dialog>
+<nav id="pb" aria-label="Navegación"><button id="pb-a" aria-label="Jugada anterior" hidden><svg class="ic"><use href="#i-at"/></svg></button><button id="ovalo" aria-haspopup="dialog">Hoy</button><button id="pb-s" aria-label="Jugada siguiente" hidden><svg class="ic"><use href="#i-de"/></svg></button></nav>
+<dialog id="d-ind" aria-label="Índice"><div id="i-c" hidden><h2 tabindex="-1" id="i-ct"></h2><div id="r-jug" class="jug"></div><div id="i-cap"></div><div id="i-rev"><button class="lin_" id="r-gir">Girar el tablero</button><button class="lin_" id="r-pre_">Preguntar sobre esta jugada</button><button class="lin_" id="r-cla"></button><a class="lin_" id="r-url" target="_blank" rel="noopener">Ver en chess.com</a><button class="lin_ mal" id="r-bor">Borrar la partida</button></div></div><div id="i-l"><button data-v="hoy"><svg class="ic"><use href="#i-man"/></svg><span>Hoy<em id="n-due"></em></span></button><button data-v="libros"><svg class="ic"><use href="#i-apr"/></svg><span>Libros</span></button><div id="i-lib"></div><button data-v="aprender"><svg class="ic"><use href="#i-dia"/></svg><span>Ejercicios<em id="n-eje"></em></span></button><button data-v="partidas"><svg class="ic"><use href="#i-dam"/></svg><span>Partidas<em id="n-par"></em></span></button><button data-v="jugar"><svg class="ic"><use href="#i-ju"/></svg><span>Jugar</span></button><button data-v="progreso"><svg class="ic"><use href="#i-pr"/></svg><span>Progreso</span></button><button data-v="ajustes"><svg class="ic"><use href="#i-aj"/></svg><span>Ajustes</span></button></div></dialog>
+<dialog id="d-pre"><h2 tabindex="-1" autofocus>Preguntar</h2><div id="r-pre"><div class="chat" id="chat"></div><div class="chips" id="chat-s"></div><form class="pre" id="chat-f"><input id="chat-i" autocomplete="off" placeholder="Pregunta sobre esta posición" aria-label="Pregunta"><button class="pri" id="chat-b">Enviar</button></form></div><button class="gran lig" data-cierra>Cerrar</button></dialog>
 <div id="aviso" role="status" hidden></div>
 <dialog id="d-ses"><h2 tabindex="-1" autofocus>Tu sesión de hoy</h2><h3>Cuánto tiempo tienes</h3><div class="seg" id="h-min"></div><h3>Qué lleva</h3><div id="h-q"></div><div class="fila" id="h-an"></div><h3>Tema que trabajas</h3><div id="h-fo"></div><p class="pq mu" id="h-fp"></p><div class="fila"><button id="h-fb">Elegir otro tema</button><button id="h-fa" hidden>Que lo elija la app</button></div><button class="pri gran" data-cierra>Listo</button></dialog>
-<dialog id="d-men"><h2 tabindex="-1" autofocus>Esta partida</h2><button class="gran" id="r-gir">Girar el tablero</button><button class="gran" data-n2="ini">Ir al principio</button><button class="gran" data-n2="fin">Ir al final</button><a class="btn cla" id="r-url" target="_blank" rel="noopener">Ver en chess.com</a><button class="gran mal" id="r-bor">Borrar la partida</button><button class="gran lig" data-cierra>Cerrar</button></dialog>
 <dialog id="d-jug"><h2 tabindex="-1" autofocus>Jugar una partida</h2><p class="mu">Si la juegas en chess.com, la app la trae y la tacha sola.</p><a id="j-cc" class="btn" href="https://www.chess.com/play/online" target="_blank" rel="noopener">Jugar en chess.com</a><button class="gran" id="j-aq">Jugar aquí contra Stockfish</button><button class="gran" id="j-ya">Ya la he jugado</button><button class="gran lig" id="j-no" style="margin-top:4px">Cerrar</button></dialog>
 <dialog id="d-rep"><h2 tabindex="-1" autofocus>Elige tus aperturas</h2><p class="mu">Una con blancas y, con negras, una para cada primera jugada. Puedes cambiarlas cuando quieras sin perder lo hecho.</p><div id="d-rel" class="opq"></div><button class="pri gran" id="d-rek">Listo</button></dialog>
 <dialog id="d-por"><h2 tabindex="-1" autofocus id="d-pot"></h2><div id="d-poc" aria-live="polite"></div><button class="pri gran" id="d-pok">Entendido</button></dialog>
@@ -133,11 +115,11 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
 <label for="a-nub">Compartir progreso entre móvil y PC</label><p class="pq" id="a-nue" role="status"></p><div id="a-nuc"><ol class="pq mu" style="margin:6px 0 10px;padding-left:20px"><li>Abre <a href="https://github.com/settings/personal-access-tokens/new?name=Ajedrez&amp;description=Progreso+del+entrenador+de+ajedrez&amp;contents=write" target="_blank" rel="noopener" >crear clave en GitHub</a>.</li><li>En Repository access elige Only select repositories y marca ajedrez-progreso.</li><li>En Permissions pon Contents en Read and write, crea la clave y pégala aquí.</li></ol><div class="fila" style="flex-wrap:nowrap"><input id="a-nub" type="password" autocomplete="off" placeholder="github_pat_…"><button id="a-nuok" style="flex:none">Conectar</button></div></div><div class="fila" id="a-nus" style="margin-top:8px" hidden><button id="a-nuya" style="flex:1">Sincronizar ahora</button><button id="a-nuno">Desconectar</button></div>
 <label for="a-cla">Clave de API de Claude (opcional)</label><input id="a-cla" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="pq mu" style="margin-top:6px">Sin clave, las preguntas se abren en la app de Claude. Con clave, las respuestas salen aquí. Se crea en platform.claude.com y cada consulta se cobra allí. Se queda en este dispositivo.</p></div><label>Notación</label><div class="seg" id="a-not"><button data-k="es">Española (Cf3)</button><button data-k="en">Inglesa (Nf3)</button></div><label>Copia de seguridad</label><div class="fila"><button id="a-sal" style="flex:1">Guardar copia</button><button id="a-ent" style="flex:1">Recuperar copia</button></div><div data-nat><button id="a-auto" style="width:100%;margin-top:8px"></button><p class="pq mu" style="margin-top:6px">Eliges un archivo una vez, en el móvil o en Google Drive, y se actualiza sola cada día que uses la app.</p></div><input type="file" id="a-inp" accept=".json,application/json" hidden><p class="pq mu" data-visor style="margin-top:6px">Con esta copia pasas tus partidas y ejercicios a la app del móvil.</p><p class="pq mu" id="a-est" style="margin-top:12px"></p><p class="pq mu" style="margin-top:8px">Motor: Stockfish 18 (GPLv3), de stockfish.js. Piezas Merida, de Armando Hernández Marroquín (GPL). Letras: Newsreader y Literata (OFL). Lectura de PDF: pdf.js (Apache 2.0). Reglas: chess.js (BSD). Libro de aperturas: lichess-org/chess-openings (CC0). Líneas de los cursos comparadas con retransmisiones de Lichess (CC BY-SA 4.0).</p><button class="gran" id="a-no">Cerrar</button></dialog>
 
-<svg hidden><defs><symbol id="i-hoy" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M13 4h7v7M4 13v7h7"/></symbol><symbol id="i-par" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></symbol><symbol id="i-apr" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M8.6 11.4h6.8M10.4 11.6c0 3-1 4.4-2.6 6.4h8.4c-1.6-2-2.6-3.4-2.6-6.4M6.5 20.5h11"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></symbol><symbol id="i-aj" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol><symbol id="i-at" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-iz" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-de" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pun" viewBox="0 0 24 24"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3.4"/></symbol></defs></svg>
+<svg hidden><defs><symbol id="i-lup" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></symbol><symbol id="i-rec" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.500L20 15M20 20v-5h-5"/></symbol><symbol id="i-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol><symbol id="i-dam" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 4h8v8H4zM12 12h8v8h-8z" fill="currentColor"/></symbol><symbol id="i-man" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol><symbol id="i-pis" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15A6 6 0 1 1 15.500 15c-.6.500-.8 1-.8 1.600H9.300c0-.6-.2-1.100-.8-1.600z"/></symbol><symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></symbol><symbol id="i-des" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><path d="M6 21V4h12l-3 4 3 4H6"/></symbol><symbol id="i-hoy" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M13 4h7v7M4 13v7h7"/></symbol><symbol id="i-par" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></symbol><symbol id="i-apr" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6zM12 6v13.6"/></symbol><symbol id="i-ju" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M8.6 11.4h6.8M10.4 11.6c0 3-1 4.4-2.6 6.4h8.4c-1.6-2-2.6-3.4-2.6-6.4M6.5 20.5h11"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></symbol><symbol id="i-aj" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol><symbol id="i-at" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-iz" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-de" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pun" viewBox="0 0 24 24"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3.4"/></symbol></defs></svg>
 <script>/* lo último que se vio hoy, para no esperar a los datos (lo guarda foto_ en app.js). Lo que se toque antes de tiempo se atiende al acabar */
 addEventListener('click',e=>{if(!window.listo_)window.toq_=e.target.closest('button')},true);
 try{const f_=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date()).replace(',','');document.getElementById('h-fe').textContent=f_[0].toUpperCase()+f_.slice(1);const x=JSON.parse(localStorage.getItem('aj2-foto2')),h=new Date(),$=i=>document.getElementById(i);if(x&&x.d===`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,0)}-${String(h.getDate()).padStart(2,0)}`){for(const i in x.p){const e=$(i),p=x.p[i];e.innerHTML=p.h;e.html_=p.h;e.hidden=p.o;e.querySelectorAll('.mini').forEach((m,k)=>{if(p.i[k]){m.dataset.ok=1;const g=new Image();g.src=p.i[k];m.append(g)}})}
-$('h-t').textContent=x.t;$('h-ed').textContent=x.ed;$('h-re').textContent=x.re;$('h-des').hidden=x.des;$('n-due').textContent=x.due;$('n-due').hidden=!x.due;setTimeout(()=>window.Nativo?.listo?.(),40)}}catch(e){}
+setTimeout(()=>window.Nativo?.listo?.(),40)}}catch(e){}
 </script>
 <script src="chess.js"></script><script src="logica.js"></script><script src="explica.js"></script><script src="cursos.js"></script><script src="ideas.js"></script><script src="desvios.js"></script><script src="medio.js"></script><script src="maia.js"></script><script src="plan.js"></script><script src="notacion.js"></script><script src="sonido.js"></script><script src="informe.js"></script><script src="detalle.js"></script><script src="fondo.js"></script><script src="tablero.js"></script><script src="motor.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>

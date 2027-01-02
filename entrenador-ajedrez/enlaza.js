@@ -22,7 +22,7 @@ export function crea(){
   const idioma=B=>{let e=0,i=0;for(const b of B)if(b.x){e+=(b.x.match(/(?<!\p{L})[DTAC]x?[a-h][1-8]/gu)||[]).length;i+=(b.x.match(/(?<!\p{L})[KQBN]x?[a-h][1-8]/gu)||[]).length}return e>=i};
   return {juega,idioma,enlaza(B,es=idioma(B),num){
     const N=[],nodo=(r,p,pad,bl)=>{N.push({...r,p,pad,bl});return N.length-1};
-    let H=new Map(),dia=[],prin=null;
+    let H=new Map(),dia=[],prin=null,LM=new Map(),LC=null,may0=-1; /* LM: la línea de la partida; LC: la variante del comentario anterior; una línea es media jugada → posición antes de ella */
     /* la partida suele ir en negrita o centrada y las variantes no: se mira si este libro lo hace */
     const jug=b=>{let n=0;for(const m of b.x.matchAll(JUG))n+=m[0].length;return n>b.x.length*.55};let es1=0,es0=0;for(const b of B)if(b.x&&jug(b)){if(b.neg||b.cen)es1++;else es0++}const estilo=es1>4&&es1>es0*.15; /* H: posiciones conocidas antes de la media jugada p; prin: la última de la partida */
     const mete=(p,x)=>{const l=H.get(p)||[];l.unshift(x);if(l.length>12){let i=l.length-1;while(i>0&&l[i].m)i--;l.splice(i||l.length-1,1)};H.set(p,l)};
@@ -38,37 +38,50 @@ export function crea(){
           /* si la partida acaba de llegar ahí, manda la partida: sabe a quién le toca y corrige una pieza mal leída */
           let q=null;for(const [p,l] of H)for(const x of l){const d=dif(solo(x.fen),s);if(d<=2&&(!q||d<q.d||d===q.d&&x.n>q.x.n))q={d,x,p}}
           const e={pos:q?solo(q.x.fen):s,ib,p:q?q.p:null,n:q?q.x.n:null,fen:q?q.x.fen:null,cor:q?q.d:0,tur:b.tur};dia.unshift(e);if(dia.length>3)dia.pop();sal[ib]={d:e}}return}
-      if(!b.x)return;if(b.k==='h'&&b.n<4){dia=[];if(b.n<3){H=new Map();prin=null}}
+      if(!b.x)return;if(b.k==='h'&&b.n<4){dia=[];if(b.n<3){H=new Map();prin=null;LM=new Map();LC=null}}
       /* «3» o «2.05 …» al principio: la solución de ese ejercicio */
-      if(num.size){const m=/^(?:Ejercicio\s*)?(\d{1,2})[.)]?$/i.exec(b.x)||/^(\d{1,2}\.\d{2})(?=\s)/.exec(b.x),d=m&&num.get(m[1]);if(d){H=new Map();prin=null;dia=[posD(d)]}}
-      const S=[],T=[];let u=null,niv=0,ult=0,roto=0,rep=0;
-      for(const m of b.x.matchAll(JUG)){for(const c of b.x.slice(ult,m.index))if(c==='('||c==='[')niv++;else if(c===')'||c===']')niv=Math.max(0,niv-1);ult=m.index+m[0].length;
-        const num=m[1]&&+m[1]>0?+m[1]:0,neg=!!(m[2]||m[3]||m[4]),i=m.index+m[0].indexOf(m[5],m[1]?m[1].length:0),t={a:m.index,i,z:i+m[5].length+m[6].length+(m[7]?m[0].length-(m[0].lastIndexOf(m[7])+m[7].length)>=0?m.index+m[0].lastIndexOf(m[7])+m[7].length-(i+m[5].length+m[6].length):0:0),s:m[5],g:m[7],niv,p:num?num*2-2+(neg?1:0):null};
+      if(num.size){const m=/^(?:Ejercicio\s*)?(\d{1,2})[.)]?$/i.exec(b.x)||/^(\d{1,2}\.\d{2})(?=\s)/.exec(b.x),d=m&&num.get(m[1]);if(d){H=new Map();prin=null;LM=new Map();LC=null;dia=[posD(d)]}}
+      const S=[],T=[];let u=null,niv=0,ult=0,rep=0,np=0;const pila=[0];
+      for(const m of b.x.matchAll(JUG)){for(const c of b.x.slice(ult,m.index))if(c==='('||c==='['){niv++;pila.push(++np)}else if((c===')'||c===']')&&niv){niv--;pila.pop()}ult=m.index+m[0].length;
+        const num=m[1]&&+m[1]>0?+m[1]:0,neg=!!(m[2]||m[3]||m[4]),i=m.index+m[0].indexOf(m[5],m[1]?m[1].length:0),t={a:m.index,i,z:i+m[5].length+m[6].length+(m[7]?m[0].length-(m[0].lastIndexOf(m[7])+m[7].length)>=0?m.index+m[0].lastIndexOf(m[7])+m[7].length-(i+m[5].length+m[6].length):0:0),s:m[5],g:m[7],niv,pi:[...pila],jq:/[#†‡]|\+\+/.test(m[6])||m[6]==='+'&&!/^\s?[-–—/=]/.test(b.x.slice(m.index+m[0].lastIndexOf('+')+1)),p:num?num*2-2+(neg?1:0):null};
         if(t.p===null){const e=u&&b.x.slice(u.z,t.a);/* la respuesta va pegada, sin número */if(u&&u.p!==null&&u.niv===niv&&/^[\s,;…]*(?:(?:mate|jaque|[=±∓+\-–²³µƒ÷™∞])[\s,;]*)?$/u.test(e))t.p=u.p+1;else if(u&&u.p!==null&&/^\s*[\[(][^\])]*[\])]\s*$/.test(e))t.p=u.p+1}
         T.push(t);u=t}
       const mayor=T.length&&T.reduce((a,t)=>a+t.z-t.a,0)>b.x.length*.4&&(!estilo||b.neg||b.cen);
-      for(let i=0;i<T.length;){const t=T[i];if(t.p===null){i++;continue}let j=i+1;while(j<T.length&&T[j].p===T[j-1].p+1&&T[j].niv===t.niv)j++;
-        const R=T.slice(i,j),C=[],ya=new Set(),add=(fen,n,w)=>{const k=solo(fen)+fen.split(' ')[1];if(!ya.has(k)){ya.add(k);C.push({fen,n,w})}};
-        if(t.p===0)add(INI,null,0);
-        if(mayor&&prin&&prin.p===t.p)add(prin.fen,prin.n,0);
-        for(const x of H.get(t.p)||[])if(x.ib===ib&&!mayor)add(x.fen,x.n,0);if(!roto||t.p<=roto){for(const x of H.get(t.p)||[])if(x.m)add(x.fen,x.n,.5);for(const x of H.get(t.p)||[])add(x.fen,x.n,1)}
-        for(const d of dia){if(d.p!==null){if(d.p===t.p)add(d.fen,d.n,1)}else if(d.ply===undefined||Math.abs(d.ply-t.p)<24)if(!d.tur||d.ply!==undefined||t.p>1||(d.tur==='b')===!!(t.p%2))add(turno(d.pos,t.p%2),null,d.ply===t.p?1:2);}
-        for(let k=ib+1,v=0;k<B.length&&k<ib+9&&v<2;k++)if(B[k].k==='d'&&B[k].fen){v++;const s=turno(solo(B[k].fen),t.p%2);if((B[k].tur?(B[k].tur==='b')===!!(t.p%2):t.p<2)&&t.p<2)add(s,null,4+v)}
+      /* cada paréntesis es una línea que sale de la que lo rodea: al cerrarlo se vuelve a esta */
+      const LN=new Map([[0,new Map(LM)]]),linea=t=>{let L=LN.get(0);for(const k of t.pi){if(!LN.has(k))LN.set(k,new Map(L));L=LN.get(k)}return L};
+      const sigue=(L,p,c,J)=>{if(L.get(p)?.fen!==c.fen){L.clear();L.set(p,{fen:c.fen,n:c.n})}for(const k of [...L.keys()])if(k>p)L.delete(k);for(const q of J)L.set(++p,q)};
+      /* la jugada escrita, con sus «x» y «+», tiene que cuadrar con la del tablero */
+      const va=(f,x)=>{const L=lee(x.s,es),r=juega(f,L)||juega(f,lee(x.s,!es));return !r||/x/.test(L)&&!/x/.test(r.san)||x.jq&&!/[+#]/.test(r.san)?null:r},cu=f=>solo(f).replace(/[\d/]/g,'').length,peca=(r,x)=>(!/[x:×]/.test(x.s)&&cu(r.fen)<cu(r.ant)?1:0)+(/[+#]/.test(r.san)&&!x.jq?1:0);
+      const RT=new Map();for(let i=0;i<T.length;){const t=T[i],gr=t.pi.at(-1);if(t.p===null){i++;continue}
+        /* la línea se cortó antes de esta jugada: no puede colgar de nada conocido */
+        if(RT.has(gr)&&t.p>RT.get(gr)){i++;continue}let j=i+1;while(j<T.length&&T[j].p===T[j-1].p+1&&T[j].niv===t.niv)j++;
+        const R=T.slice(i,j),C=[],ya=new Set(),LI=linea(t),add=(c,w,fia)=>{if(!c)return;const k=solo(c.fen)+c.fen.split(' ')[1];if(!ya.has(k)){ya.add(k);C.push({fen:c.fen,n:c.n,w,fia})}};
+        /* fia: la posición es la que toca por el orden del texto. A las demás se les pide que encaje la línea entera */
+        if(mayor&&t.niv===0&&prin&&prin.p===t.p)add(prin,0,2);
+        add(LI.get(t.p),0,2);
+        if(t.p===0)add({fen:INI,n:null},.5,1);
+        add(LM.get(t.p),.5,1);
+        if(!mayor&&LC)add(LC.get(t.p),1,0);
+        for(const d of dia){if(d.p!==null){if(d.p===t.p)add(d,1,1)}else if(d.ply===undefined||d.ply===t.p||t.p<2&&d.ply<2)if(!d.tur||d.ply!==undefined||t.p>1||(d.tur==='b')===!!(t.p%2))add({fen:turno(d.pos,t.p%2),n:null},d===dia[0]?1:3,d===dia[0]||d.ply===t.p?1:0);}
+        for(const x of H.get(t.p)||[])if(x.m||x.ib>=may0)add(x,4,0);
+        for(let k=ib+1,v=0;k<B.length&&k<ib+9&&v<2;k++)if(B[k].k==='d'&&B[k].fen){v++;const s=turno(solo(B[k].fen),t.p%2);if((B[k].tur?(B[k].tur==='b')===!!(t.p%2):t.p<2)&&t.p<2)add({fen:s,n:null},5+v,0)}
         /* amenazas: «se amenaza 23.dxe6» es lo que jugaría ese bando si el otro pasara */
-        if(/amenaz|idea|seguid|plan|threat/i.test(b.x.slice(Math.max(0,t.a-60),t.a)))for(const x of H.get(t.p-1)||[])if(x.m){const q=x.fen.split(' ');q[1]=q[1]==='w'?'b':'w';q[3]='-';add(q.join(' '),x.n,3)}
-        let best=null;for(const c of C){let f=c.fen,k=0;const L=[];for(const x of R){const r=juega(f,lee(x.s,es))||juega(f,lee(x.s,!es));if(!r)break;L.push(r);f=r.fen;k++}const v=k*10-c.w-C.indexOf(c)*.1;if(k&&(!best||v>best.v))best={v,k,L,c}}
+        if(/amenaz|idea|seguid|plan|threat/i.test(b.x.slice(Math.max(0,t.a-60),t.a))){const x=LI.get(t.p-1)||LM.get(t.p-1);if(x){const q=x.fen.split(' ');q[1]=q[1]==='w'?'b':'w';q[3]='-';add({fen:q.join(' '),n:x.n},3,0)}}
+        let best=null;for(const c of C){let f=c.fen,k=0,z=0;const L=[];for(const x of R){const r=va(f,x);if(!r)break;z+=peca(r,x);L.push(r);f=r.fen;k++}
+          /* a medias solo vale si la posición es de fiar: más vale dejarla sin enlazar que enseñar otra */
+          if(!k||k<R.length&&(c.fia===0?k<5:c.fia===1?k<2&&!mayor||k<R.length/4:!mayor&&k<2&&R.length>3))continue;const v=k*10-c.w*(c.fia?1:3)-z*1.5;if(!best||v>best.v)best={v,k,L,c}}
         /* reparar: falta la jugada anterior, o esta está mal escrita */
         const seguir=(a,q)=>{const r=T.filter(x=>x.a>a&&x.niv===t.niv),o=[];for(const x of r){if(x.p!==q)break;o.push(x.s);q++}if(!mayor)return o;const l=luego(ib,a+1,q);return o.concat(l)};
-        if(!best){const base=mayor&&prin&&t.niv===0?prin:(H.get(t.p)||[]).filter(x=>x.ib===ib).map(x=>({p:t.p,...x}))[0];
+        if(!best){const base=mayor&&prin&&t.niv===0?prin:LI.get(t.p)&&{p:t.p,...LI.get(t.p)};
           if(base&&base.p===t.p-1&&mayor){const cola=(i?b.x.slice(T[i-1].z,t.a):b.x.slice(0,t.a)).slice(-9),q=/([a-h][1-8])\D*$/.exec(cola.replace(/\d{1,3}\s?\.+\s*$/,'')),m=repara(base.fen,q?'Z'+q[1]:'',[t.s,...seguir(t.a,t.p+1)],es);
-            if(m){const n=nodo(m,t.p,base.n,ib);mete(t.p,{fen:m.fen,n,ib,m:true});prin={p:t.p,fen:m.fen,n};continue}}
-          if(base&&base.p===t.p){const m=repara(base.fen,t.s,seguir(t.a,t.p+1),es);if(m){const n=nodo(m,t.p+1,base.n,ib);mete(t.p+1,{fen:m.fen,n,ib,m:mayor&&t.niv===0});S.push([t.a,t.z,n,t.g,1]);if(mayor&&t.niv===0)prin={p:t.p+1,fen:m.fen,n};rep++;i++;continue}}}
-        if(!best){/* la línea se corta aquí: lo que siga no puede colgar de posiciones viejas */if(t.niv===0){roto=t.p;if(mayor)for(const q of [...H.keys()])if(q>t.p)H.delete(q)}i++;continue}
+            if(m){const n=nodo(m,t.p,base.n,ib);mete(t.p,{fen:m.fen,n,ib,m:true});LI.set(t.p,{fen:m.fen,n});LM.set(t.p,{fen:m.fen,n});may0=ib;prin={p:t.p,fen:m.fen,n};continue}}
+          if(base&&base.p===t.p){const m=repara(base.fen,t.s,seguir(t.a,t.p+1),es);if(m){const n=nodo(m,t.p+1,base.n,ib);mete(t.p+1,{fen:m.fen,n,ib,m:mayor&&t.niv===0});sigue(LI,t.p,base,[{fen:m.fen,n}]);if(mayor&&t.niv===0){sigue(LM,t.p,base,[{fen:m.fen,n}]);may0=ib}S.push([t.a,t.z,n,t.g,1]);if(mayor&&t.niv===0)prin={p:t.p+1,fen:m.fen,n};rep++;i++;continue}}}
+        if(!best){/* la línea se corta aquí: lo que siga no puede colgar de posiciones viejas */RT.set(gr,t.p);if(t.niv===0&&mayor){for(const q of [...H.keys()])if(q>t.p)H.delete(q);for(const q of [...LM.keys()])if(q>t.p)LM.delete(q)}i++;continue}
         if(best.c.n===null&&t.p>0){const d=dia.find(d=>d.p===null&&solo(best.c.fen)===d.pos);if(d)d.ply=t.p;mete(t.p,{fen:best.c.fen,n:-1,ib,m:mayor})}
-        let pad=best.c.n,p=t.p;best.L.forEach((r,q)=>{const x=R[q];pad=nodo(r,p+1,pad,ib);p++;mete(p,{fen:r.fen,n:pad,ib,m:mayor&&t.niv===0});S.push([x.a,x.z,pad,x.g])});
+        RT.delete(gr);let pad=best.c.n,p=t.p;const QS=[];best.L.forEach((r,q)=>{const x=R[q];pad=nodo(r,p+1,pad,ib);p++;mete(p,{fen:r.fen,n:pad,ib,m:mayor&&t.niv===0});QS.push({fen:r.fen,n:pad});S.push([x.a,x.z,pad,x.g])});sigue(LI,t.p,best.c,QS);if(mayor&&t.niv===0){sigue(LM,t.p,best.c,QS);may0=ib}
         if(mayor&&t.niv===0)prin={p,fen:best.L.at(-1).fen,n:pad};
         i+=best.k}
-      if(S.length||T.length)sal[ib]={m:S,may:!!mayor,tot:T.filter(t=>t.p!==null).length}});
+      if(S.length)LC=mayor?null:LN.get(0);if(S.length||T.length)sal[ib]={m:S,may:!!mayor,tot:T.filter(t=>t.p!==null).length}});
     return {N,sal}}}}
 /* casillas distintas entre dos posiciones; 9 si son demasiadas o si la diferencia es una jugada hecha (otro momento, no un error de lectura) */
 function dif(a,b){const e=f=>f.replace(/\//g,'').replace(/\d/g,d=>'.'.repeat(d));a=e(a);b=e(b);const D=[];for(let i=0;i<64;i++)if(a[i]!==b[i]){D.push(i);if(D.length>2)return 9}

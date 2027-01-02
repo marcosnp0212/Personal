@@ -45,8 +45,8 @@ final class Nuevas {
         JSONArray g = mes.optJSONArray("games");
         for (int i = 0; g != null && i < g.length(); i++) if (g.getJSONObject(i).optLong("end_time") > desde) a.put(g.getJSONObject(i));
     }
-    String titulo() { return n == 1 ? "Partida nueva por revisar" : n + " partidas nuevas por revisar"; }
-    String texto() { return rival.isEmpty() ? "Toca para ver tus errores." : (n == 1 ? "" : "La última: ") + res + " contra " + rival + ". Toca para ver tus errores."; }
+    String titulo() { return n == 1 ? (rival.isEmpty() ? "Partida nueva" : "Partida contra " + rival) : n + " partidas nuevas"; }
+    String texto() { return (rival.isEmpty() ? "" : n == 1 ? res + ". " : "La última, contra " + rival + ": " + res.toLowerCase(java.util.Locale.ROOT) + ". ") + (n == 1 ? "Ya puedes repasarla." : "Ya puedes repasarlas."); }
 
     private static boolean esta(JSONArray a, String x) {
         for (int i = 0; a != null && i < a.length(); i++) if (x.equals(a.optString(i))) return true;

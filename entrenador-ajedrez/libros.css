@@ -12,6 +12,6 @@
 .tapa span{position:absolute;left:0;right:0;bottom:0;height:54%;background:conic-gradient(#ffffff24 25%,#0000 0 50%,#ffffff24 0 75%,#0000 0) 0 0/40% 50%}.tapa.cl span{background:conic-gradient(#8a6a3a55 25%,#0000 0 50%,#8a6a3a55 0 75%,#0000 0) 0 0/40% 50%}
 .tapa span i{position:absolute;width:20%;height:25%;background-size:92%;background-position:center;background-repeat:no-repeat}
 .vac{color:var(--sec)}.vac button,.lec .aviso button{color:var(--ver);font-weight:600;min-height:48px}
-.aviso{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:3;max-width:420px;margin:0 auto;background:var(--tin);color:var(--pag2);border-radius:8px;padding:14px 18px;font-size:15px;line-height:1.45;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s var(--sal),visibility .2s}.aviso.si{opacity:1;visibility:visible;transform:none}
+.aviso{position:absolute;left:16px;right:16px;bottom:14px;z-index:3;max-width:420px;margin:0 auto;background:var(--pag2);color:var(--tin);border:1px solid var(--fil);text-align:center;border-radius:8px;padding:13px 18px;font-size:16px;line-height:1.45;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s var(--sal),visibility .2s}.aviso.si{opacity:1;visibility:visible;transform:none}
 @media(min-width:800px){.fila>div{width:156px}.ley{grid-template-columns:200px 1fr}}
 .tapa.lar b{font-size:16px;line-height:1.16}.ley .tapa.lar b{font-size:17px}

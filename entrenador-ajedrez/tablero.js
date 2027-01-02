@@ -51,7 +51,7 @@ class Tablero{
     const p=(u,v)=>`${(X-x*u-y*v).toFixed(3)},${(Y-y*u+x*v).toFixed(3)}`,l=L-.3;
     return `<polygon points="${[p(l,w),p(hb,w),p(hb,.17),p(-.02,0),p(hb,-.17),p(hb,-w),p(l,-w)].join(' ')}" fill="${f.c}"/>`}).join('')}
   pinta(){
-    const h=[],o=this.o;(o.ult||[]).forEach((s,i)=>h.push(`<i class="${i?'v':'u'}" style="${this.en(s)}"></i>`));
+    const h=[],o=this.o,ro=o.ult&&o.ins?.sq===o.ult[1]&&['grave','mal','error'].includes(o.ins.cls)?' ro':'';(o.ult||[]).forEach((s,i)=>h.push(`<i class="${i?'v':'u'}${ro}" style="${this.en(s)}"></i>`));
     (o.marca||[]).forEach(s=>h.push(`<i class="m" style="${this.en(s)}"></i>`));
     if(this.jaque)h.push(`<i class="j${this.mate?.bien?' ok':''}" style="${this.en(this.jaque)}"></i>`);
     if(this.sel){h.push(`<i class="s" style="${this.en(this.sel)}"></i>`);const v=new Set();for(const m of this.legal())if(m.from===this.sel&&!v.has(m.to)){v.add(m.to);h.push(`<i class="${m.captured?'c':'p'}" style="${this.en(m.to)}"></i>`)}}
