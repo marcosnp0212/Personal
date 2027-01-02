@@ -14,6 +14,7 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
  <div id="h-por"></div>
  <div class="hbaj"><div id="h-l"></div><button id="h-ed" class="lig">Cambiar la sesión</button>
   <p id="nueva" hidden><span id="nueva-t"></span><a id="nueva-a" target="_blank" rel="noopener">Descargar</a></p><span id="mot" class="mu pq" role="status"></span></div>
+ <aside id="h-la" hidden></aside>
 </main>
 
 <main id="v-libros" class="vista" hidden></main>
@@ -27,14 +28,14 @@ try{ponTema({dark:'dark',auto:'auto'}[localStorage.getItem('aj2-tema')]||'light'
 <main id="v-aprender" class="vista an" hidden>
  <header class="cab"><h1>Ejercicios</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
  <div class="ados"><div><section id="a-sig"></section></div>
- <div><h2 class="ah">Practicar</h2><button class="lin_" id="a-foc"></button><button class="lin_" id="a-err" data-mas="errores"><span>Tus errores por tipo</span><small></small></button><button class="lin_" data-mas="temas"><span>Todos los temas</span><small id="a-tms"></small></button><div class="h2" id="a-apt"><h2>Tus aperturas</h2><button class="lig" data-r="cam">Cambiar</button></div><div id="a-ape"></div><button class="lin_" data-mas="aperturas"><span>Todas las aperturas</span></button></div></div>
+ <div><div class="h2" id="a-tec"><h2>Temas que más fallas</h2><button class="lig" data-mas="errores">Todos</button></div><div id="a-tem4" class="tar"></div><h2 class="ah">Practicar</h2><button class="lin_" id="a-foc"></button><button class="lin_" id="a-err" data-mas="errores"><span>Tus errores por tipo</span><small></small></button><button class="lin_" data-mas="temas"><span>Todos los temas</span><small id="a-tms"></small></button><div class="h2" id="a-apt"><h2>Tus aperturas</h2><button class="lig" data-r="cam">Cambiar</button></div><div id="a-ape"></div><button class="lin_" data-mas="aperturas"><span>Todas las aperturas</span></button></div></div>
 </main>
 
 <main id="v-jugar" class="vista an" hidden>
  <header class="cab"><h1>Jugar</h1><button class="red b-aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg></button></header>
  <button class="gran" id="j-sigue" hidden>Seguir la partida a medias</button>
- <div class="jdos"><div><h2 class="jh">Rival</h2><div id="j-niv" role="radiogroup" aria-label="Rival"></div><p id="j-nom" aria-live="polite"></p>
- <h3 class="gris">Tu color</h3><div class="seg" id="j-col"></div><h3 class="gris">Ayuda</h3><div class="seg" id="j-ayu"></div><p class="mu pq" id="j-aex"></p>
+ <div class="jdos"><button class="port" id="j-tab" aria-hidden="true" tabindex="-1"></button><div><h2 class="jh">Rival</h2><div id="j-niv" role="radiogroup" aria-label="Rival"></div><p id="j-nom" aria-live="polite"></p>
+ <h3 class="gris">Tu color</h3><div class="seg" id="j-col"></div><h3 class="gris ayd">Ayuda<span id="j-aex"></span></h3><div class="seg" id="j-ayu"></div>
  <div class="dosb"><a class="bor" href="https://www.chess.com/play/online" target="_blank" rel="noopener">En chess.com</a><button class="pri" id="j-go">Empezar</button></div></div>
  <section id="j-rem" hidden><div class="dia_ sl"><b>Desde tus partidas</b><span>Justo antes del error</span></div><div id="j-rel" class="tira"></div></section></div>
 </main>
