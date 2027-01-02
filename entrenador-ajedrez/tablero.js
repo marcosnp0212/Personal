@@ -13,7 +13,7 @@ export function tablero(){
     for(const [k,x] of N)if(!Q.has(k)){let s=sobra.findIndex(q=>q[1].t===x&&(q[0]===ini&&k===fin||q[0]===fin&&k===ini));if(s<0)s=sobra.findIndex(q=>q[1].t===x);
       if(s>=0){const p=sobra.splice(s,1)[0][1];p.e.classList.toggle('mueve',!quieto);p.e.style.scale='';sitio(p.e,k);Q.set(k,p)}
       else{const e=el('div','f f-'+(x<'a'?x:'n'+x.toUpperCase()));sitio(e,k);c.append(e);Q.set(k,{e,t:x})}}
-    for(const [,p] of sobra)p.e.remove();P=Q;de.hidden=a.hidden=!j;if(j){sitio(de,ini);sitio(a,fin);c.append(a)}c.append(pts)}
+    for(const [,p] of sobra)p.e.remove();P=Q;for(const m of c.querySelectorAll('.mk'))m.remove();de.hidden=a.hidden=!j;if(j){sitio(de,ini);sitio(a,fin);c.append(a)}c.append(pts)}
   const elige=i=>{suelta();L=J.de(nom(i));if(!L.length)return false;sel=i;P.get(i).e.classList.add('alto');const ya=new Set();for(const m of L){if(ya.has(m.a))continue;ya.add(m.a);const k=celda(m.a),p=el('div',P.has(k)?'esq':'pto');sitio(p,k);pts.append(p)}return true};
   const lleva=(i,q)=>{const m=L.filter(m=>m.a===nom(i));if(!m.length)return false;suelta();J.mueve(m,q);return true};
   const donde=e=>{const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-1.5)/(r.width-3)*8),y=Math.floor((e.clientY-r.top-1.5)/(r.height-3)*8);return x<0||y<0||x>7||y>7?-1:v(y*8+x)};
@@ -24,4 +24,6 @@ export function tablero(){
     const s=e.pointerType==='touch'?.55:0;ar.p.style.transform=`translate(${e.clientX-ar.l-ar.w/2}px,${e.clientY-ar.t-ar.w*(.5+s)}px)`});
   const fin=e=>{if(!ar||e.pointerId!==ar.id)return;const g=ar;ar=null;g.p.classList.remove('coge');if(g.va){const i=e.type==='pointerup'?donde(e):-1;if(i>=0&&i!==g.i&&L.some(m=>m.a===nom(i))){sitio(g.p,i);lleva(i,true);return}g.p.classList.add('mueve');sitio(g.p,g.i)}else if(g.ya)suelta()};
   c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin);
-  return {el:t,pon,juega(o){J=o;c.classList.toggle('viva',!!o);suelta()},gira(g){if(g===gira)return;gira=g;coord();pon(fen)},get girado(){return gira}}}
+  /* marcas que trae el diagrama del libro: [[casilla 0-63, '*' | 'o' | 'x']] */
+  const marca=M=>{for(const [i,k] of M||[]){const e=el('div','mk');e.textContent=k==='x'?'✕':k==='o'?'●':'★';sitio(e,i);c.append(e)}};
+  return {el:t,pon,marca,juega(o){J=o;c.classList.toggle('viva',!!o);suelta()},gira(g){if(g===gira)return;gira=g;coord();pon(fen)},get girado(){return gira}}}

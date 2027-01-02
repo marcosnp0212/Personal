@@ -37,15 +37,24 @@ function reduce({t,w,h},k){const W=w/k|0,H=h/k|0,o=new Uint8Array(W*H);for(let y
 export function damero(I,w,x,y,n){const W=w+1,c=n/8,M=[],q=c*.12;for(let r=0;r<8;r++)for(let k=0;k<8;k++){const a=Math.round(x+k*c+q),b=Math.round(x+(k+1)*c-q),u=Math.round(y+r*c+q),v=Math.round(y+(r+1)*c-q);M.push((I[v*W+b]-I[u*W+b]-I[v*W+a]+I[u*W+a])/((b-a)*(v-u)||1))}
   let s=0,ok=0;for(let r=0;r<8;r++)for(let k=0;k<8;k++){const i=r*8+k,o=(r+k)%2?1:-1;s+=o*M[i];let d=0;if(k<7)d+=o*(M[i]-M[i+1])>0?1:-1;if(r<7)d+=o*(M[i]-M[i+8])>0?1:-1;if(d>0||d===0&&i===63)ok++}
   return [s/64,ok]}
+/* lo mismo mirando solo las esquinas de cada casilla, donde asoma el fondo aunque haya pieza */
+function fondo(I,w,x,y,n){const W=w+1,c=n/8,M=[],q=c*.1,l=Math.max(1,c*.2);const m=(a,u)=>{const a0=Math.round(a),u0=Math.round(u),a1=Math.round(a+l),u1=Math.round(u+l);return (I[u1*W+a1]-I[u0*W+a1]-I[u1*W+a0]+I[u0*W+a0])/((a1-a0)*(u1-u0)||1)};
+  for(let r=0;r<8;r++)for(let k=0;k<8;k++){const a=x+k*c+q,b=x+(k+1)*c-q-l,u=y+r*c+q,v=y+(r+1)*c-q-l,e=[m(a,u),m(b,u),m(a,v),m(b,v)].sort((a,b)=>a-b);M.push((e[0]+e[1]*2+e[2])/4)}
+  let s=0,ok=0;for(let r=0;r<8;r++)for(let k=0;k<8;k++){const i=r*8+k,o=(r+k)%2?1:-1;s+=o*M[i];let d=0;if(k<7)d+=o*(M[i]-M[i+1])>0?1:-1;if(r<7)d+=o*(M[i]-M[i+8])>0?1:-1;if(d>0||d===0&&i===63)ok++}return [s/64,ok]}
 export function tableros(im){const k=Math.max(1,Math.round(im.w/480)),R=reduce(im,k),{t,w,h}=R,I=suma(R,90),C=[];
   /* manchas grandes y cuadradas: el marco del diagrama */
   const L=new Int32Array(w*h),pila=new Int32Array(w*h);let n=0;
   for(let i=0;i<t.length;i++)if(t[i]>38&&!L[i]){n++;let p=0,x0=w,x1=0,y0=h,y1=0;pila[p++]=i;L[i]=n;while(p){const j=pila[--p],x=j%w,y=j/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
       for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const X=x+a,Y=y+b;if(X<0||Y<0||X>=w||Y>=h)continue;const z=Y*w+X;if(t[z]>38&&!L[z]){L[z]=n;pila[p++]=z}}}
-    const a=x1-x0+1,b=y1-y0+1;if(a>w*.13&&b>w*.13&&a<w*.97&&a/b>.8&&a/b<1.25)C.push([x0,y0,Math.max(a,b)])}
-  const mejor=(cs)=>{let m=null;for(const [x,y,n] of cs){if(x<0||y<0||x+n>=w||y+n>=h)continue;const [s,o]=damero(I,w,x,y,n),v=s*(o/64);if(!m||v>m.v)m={x,y,n,s,o,v}}return m};
-  const S=[];const mete=m=>{if(!m||m.s<5||m.o<50)return;const i=S.findIndex(q=>Math.max(q.x,m.x)<Math.min(q.x+q.n,m.x+m.n)&&Math.max(q.y,m.y)<Math.min(q.y+q.n,m.y+m.n));if(i<0)S.push(m);else if(S[i].v<m.v)S[i]=m};
-  for(const [x,y,n] of C){const q=[];for(let d=Math.round(n*.84);d<=n;d++)for(let b=y;b<=y+n-d;b+=1)for(let a=x;a<=x+n-d;a+=1)q.push([a,b,d]);mete(mejor(q))}
+    const a=x1-x0+1,b=y1-y0+1;if(a>w*.13&&b>w*.13&&a<w*.97&&a/b>.8&&a/b<1.25)C.push([x0,y0,Math.max(a,b)]);/* marco pegado a un rótulo de abajo o de al lado */else if(Math.min(a,b)>w*.13&&Math.max(a,b)<Math.min(a,b)*2.2&&a<w*.97){const m=Math.min(a,b);C.push([x0,y0,m],[x1-m+1,y1-m+1,m])}}
+  const Ib=suma(R,34),mejor=(cs,F=damero,I0=I)=>{let m=null;for(const [x,y,n] of cs){if(x<0||y<0||x+n>=w||y+n>=h)continue;const [s,o]=F(I0,w,x,y,n),v=F===fondo?o+Math.min(s,20)/4:s*(o/64);if(!m||v>m.v)m={x,y,n,s,o,v,pal:F===fondo}}return m};
+  const S=[];const mete=m=>{if(!m||(m.pal?m.s<1.8||m.o<55:m.s<5||m.o<50))return;const i=S.findIndex(q=>Math.max(q.x,m.x)<Math.min(q.x+q.n,m.x+m.n)&&Math.max(q.y,m.y)<Math.min(q.y+q.n,m.y+m.n));if(i<0)S.push(m);else if(S[i].pal===m.pal&&Math.abs(S[i].o-m.o)<4?S[i].v<m.v:S[i].o<m.o)S[i]=m};
+  /* primero a pasos de 2 y luego fino alrededor del mejor */
+  const busca=(x,y,n,F,I0)=>{const q=[];for(let d=n;d>=Math.round(n*.84);d-=2)for(let b=y;b<=y+n-d;b+=2)for(let a=x;a<=x+n-d;a+=2)q.push([a,b,d]);const m=mejor(q,F,I0);if(!m||m.o<40)return m;const r=[];for(let d=-2;d<3;d++)for(let b=-2;b<3;b++)for(let a=-2;a<3;a++)r.push([m.x+a,m.y+b,m.n+d]);return mejor(r,F,I0)||m};
+  for(const [x,y,n] of C){if(S.some(m=>m.o>62&&m.x>=x-3&&m.y>=y-3&&m.x+m.n<=x+n+3&&m.y+m.n<=y+n+3))continue;const g=busca(x,y,n,damero,I);
+    /* casillas bien oscuras: manda el damero, mirado al detalle; si son pálidas o rayadas, las esquinas */
+    if(g&&g.s>=12&&g.o>=62){const q=[];for(let d=Math.round(n*.84);d<=n;d++)for(let b=y;b<=y+n-d;b++)for(let a=x;a<=x+n-d;a++)q.push([a,b,d]);mete(mejor(q));continue}
+    const f=busca(x,y,n,fondo,Ib);if(f&&f.s>=1.8&&f.s<13&&f.o>=55)mete(f);else mete(g)}
   /* sin marco: busca el damero por toda la página, a grandes pasos */
   const R2=reduce(R,2),J=suma(R2,90),w2=R2.w,h2=R2.h;
   for(let d=w2*.15;d<w2*.8;d*=1.05){const D=Math.round(d),p=Math.max(1,D/26|0);let u=null;for(let y=0;y+D<h2;y+=p)for(let x=0;x+D<w2;x+=p){const W=w2+1,tot=(J[(y+D)*W+x+D]-J[y*W+x+D]-J[(y+D)*W+x]+J[y*W+x])/(D*D);if(tot<7||tot>70)continue;
@@ -53,4 +62,4 @@ export function tableros(im){const k=Math.max(1,Math.round(im.w/480)),R=reduce(i
       const [s,o]=damero(J,w2,x,y,D);if(s>4.5&&o>=48&&(!u||s*o>u[3]))u=[x,y,D,s*o]}
     if(u){const q=[],[X,Y,Q]=u.map(v=>v*2),p2=p*2;for(let e=Q-p2-2;e<=Q+p2+2;e++)for(let b=Y-p2;b<=Y+p2;b++)for(let a=X-p2;a<=X+p2;a++)q.push([a,b,e]);mete(mejor(q))}}
   /* ajuste fino, ya en la imagen grande */
-  const G=suma(im,90);return S.map(m=>{let b=null;for(let d=-k*2;d<=k*2;d+=k>2?1:1)for(let a=-k;a<=k*2;a+=1)for(let c=-k;c<=k*2;c+=1){const x=m.x*k+a,y=m.y*k+c,n=m.n*k+d;if(x<0||y<0||x+n>=im.w||y+n>=im.h)continue;const [s,o]=damero(G,im.w,x,y,n),v=s*o;if(!b||v>b.v)b={x,y,n,s,o,v}}return b}).filter(Boolean)}
+  const Ga=suma(im,90),Gb=S.some(m=>m.pal)&&suma(im,34);return S.map(m=>{const G=m.pal?Gb:Ga;let b=null;for(let d=-k*2;d<=k*2;d+=k>2?1:1)for(let a=-k;a<=k*2;a+=1)for(let c=-k;c<=k*2;c+=1){const x=m.x*k+a,y=m.y*k+c,n=m.n*k+d;if(x<0||y<0||x+n>=im.w||y+n>=im.h)continue;const [s,o]=(m.pal?fondo:damero)(G,im.w,x,y,n),v=m.pal?o+Math.min(s,20)/4:s*o;if(!b||v>b.v)b={x,y,n,s,o,v}}return b}).filter(Boolean)}

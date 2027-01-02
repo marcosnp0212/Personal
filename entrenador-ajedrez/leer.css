@@ -23,6 +23,10 @@
 .dia .no{color:var(--sec);font-size:14px;text-align:center;margin:8px 0 0}
 .dia img{display:block;width:100%;mix-blend-mode:multiply}
 .dia.adorno{max-width:280px}
+.dia.hojap{max-width:100%}.dia .hue{display:grid;place-items:center;color:var(--sec);font-size:14px;border:1px solid color-mix(in srgb,var(--tin) 18%,transparent)}
+.dia>.pie{margin:8px 0 0}
+.cua .mk{display:grid;place-items:center;font-size:clamp(14px,1.1em,24px);line-height:1;color:var(--mor,#7a4a86);pointer-events:none}
+.hoja .nom{display:flex;gap:8px;padding:10px 20px}.hoja .nom input{flex:1;min-width:0;min-height:48px;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid var(--tin);border-radius:3px}.hoja .nom button{min-height:48px;padding:0 16px}
 .tab{position:relative;display:grid;grid-template:1fr 20px/18px 1fr;user-select:none;-webkit-user-select:none}
 .tab>i{font-style:normal;font-size:12px;line-height:20px;color:var(--sec);display:flex}.tab .fi{flex-direction:column}.tab .fi b,.tab .co b{flex:1;font-weight:400;display:flex;align-items:center}.tab .co{grid-column:2}.tab .co b{justify-content:center}
 .cua{position:relative;aspect-ratio:1;border:1.5px solid var(--tin);background:conic-gradient(var(--osc) 25%,transparent 0 50%,var(--osc) 0 75%,transparent 0) 0 0/25% 25%;overflow:hidden;contain:strict}
@@ -55,3 +59,6 @@
 .hoja h3{margin:4px 0 10px}.hoja button{display:flex;width:100%;align-items:baseline;gap:8px;min-height:46px;padding:9px 0;text-align:left;line-height:1.35}.hoja button i{flex:1;border-bottom:2px dotted var(--fil);min-width:16px}.hoja button em{font-style:normal;color:var(--sec);font-size:15px}.hoja .n0{font-weight:600}.hoja .n1{padding-left:14px}.hoja .n2,.hoja .n3{padding-left:28px}.hoja .aqui{color:var(--ver)}
 @media(prefers-reduced-motion:reduce){.cua .f.mueve,.hoja,.ov,.pas button{transition:none}}
 .hoja .qui{color:#a8432a;margin-top:20px;border-top:1px solid var(--fil)!important;padding-top:16px!important}
+
+.amp{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.amp img{display:block;width:100%}
+.lupa{position:absolute;inset:0;z-index:4;background:#fff}.lupa .lc{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}.lupa img{display:block;width:max(205vw,820px);max-width:none}.lupa>button{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:0 24px;border-radius:24px;border:1px solid #cdbfa8;background:#ebe1cf;color:#211c17;font:inherit}
