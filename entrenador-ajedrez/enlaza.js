@@ -43,10 +43,10 @@ export function crea(){
         let best=null;for(const c of C){let f=c.fen,k=0;const L=[];for(const x of R){const r=juega(f,lee(x.s,es))||juega(f,lee(x.s,!es));if(!r)break;L.push(r);f=r.fen;k++}const v=k*10-c.w-C.indexOf(c)*.1;if(k&&(!best||v>best.v))best={v,k,L,c}}
         if(!best){i++;continue}
         if(best.c.n===null&&t.p>0){const d=dia.find(d=>d.p===null&&solo(best.c.fen)===d.pos);if(d)d.ply=t.p;mete(t.p,{fen:best.c.fen,n:-1,ib,m:mayor})}
-        let pad=best.c.n,p=t.p;best.L.forEach((r,q)=>{const x=R[q];pad=nodo(r,p+1,pad,ib);p++;mete(p,{fen:r.fen,n:pad,ib,m:mayor&&t.niv===0});S.push([x.i,x.z,pad,x.g])});
+        let pad=best.c.n,p=t.p;best.L.forEach((r,q)=>{const x=R[q];pad=nodo(r,p+1,pad,ib);p++;mete(p,{fen:r.fen,n:pad,ib,m:mayor&&t.niv===0});S.push([x.a,x.z,pad,x.g])});
         if(mayor&&t.niv===0)prin={p,fen:best.L.at(-1).fen,n:pad};
         i+=best.k}
-      if(S.length||T.length)sal[ib]={m:S,tot:T.filter(t=>t.p!==null).length}});
+      if(S.length||T.length)sal[ib]={m:S,may:!!mayor,tot:T.filter(t=>t.p!==null).length}});
     return {N,sal}}}}
 /* casillas distintas entre dos posiciones; 9 si son demasiadas o si la diferencia es una jugada hecha (otro momento, no un error de lectura) */
 function dif(a,b){const e=f=>f.replace(/\//g,'').replace(/\d/g,d=>'.'.repeat(d));a=e(a);b=e(b);const D=[];for(let i=0;i<64;i++)if(a[i]!==b[i]){D.push(i);if(D.length>2)return 9}
