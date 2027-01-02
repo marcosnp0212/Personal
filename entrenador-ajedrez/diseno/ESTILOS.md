@@ -51,5 +51,13 @@ Tira de jugadas, barra de ventaja pegada al tablero, tablero, explicación, grá
 - **Jugando**: rival con su jugada, tablero, «Tú» con la tuya; solo se enseña la ventaja de material. El texto aparece debajo cuando hay algo que decir. Pista, Amenaza, Deshacer, Rendirse. El aviso salta antes de que conteste el rival y no dice la buena: «Jugarla igual» o «Pensar otra». El óvalo abre la lista de jugadas.
 - **Progreso**: pestañas Resumen, Partidas, Errores y Aperturas; arriba, mes, año o todo. Resumen en frases sacadas de los datos, con barra de ganadas. Junto a cada porcentaje, cuántas partidas son. Nunca resultados como «1 1 0 1».
 
+## Tableta (boceto, sin probar en el aparato)
+- Siempre a dos páginas. Con tablero: tablero a la izquierda, texto y botones a la derecha, óvalo abajo a la derecha.
+- **Partidas**: lista a la izquierda; la partida tocada se ve a la derecha.
+- **Libros**: el que se está leyendo a la izquierda; cursos y biblioteca a la derecha.
+- **Jugando y repaso**: la lista de jugadas va a la vista en la página derecha, sin colores mientras se juega.
+- **Progreso**: pestañas en la página izquierda; el contenido sigue en la derecha.
+
 ## Pendiente de arreglar al programar
 - Una partida añadida a mano y luego traída de chess.com se guarda dos veces. Reconocerla por jugadas y nombres también al importar, y quitar las repetidas.
+- Progreso: las partidas ganadas yendo por debajo se llaman «Ibas perdiendo y ganaste», no «remontaste»: pueden ser por tiempo o abandono, y la app no guarda cómo acabaron.
