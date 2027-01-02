@@ -1,7 +1,7 @@
 @font-face{font-family:Newsreader;src:url(newsreader.woff2) format('woff2');font-weight:200 800;font-display:swap}
 @font-face{font-family:Literata;src:url(literata.woff2) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:Literata;src:url(literata-i.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
-.lec{--pag:#ebe1cf;--pag2:#f3ebdb;--tin:#211c17;--sec:#5d5347;--osc:#a9aa96;--ama:#cf922a;--ver:#2f5d56;--fil:#cdbfa6;--sal:cubic-bezier(.23,1,.32,1);position:fixed;inset:0;background:var(--pag);color:var(--tin);font:400 17px/1.62 Literata,Georgia,serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.lec{--pag:light-dark(#ebe1cf,#1c1916);--pag2:light-dark(#f3ebdb,#27221c);--tin:light-dark(#211c17,#efe6d6);--sec:light-dark(#5d5347,#b8ab96);--osc:#a9aa96;--ama:#cf922a;--ver:light-dark(#2f5d56,#93c2b8);--fil:light-dark(#cdbfa6,#4a4136);--sal:cubic-bezier(.23,1,.32,1);position:fixed;inset:0;background:var(--pag);color:var(--tin);font:400 17px/1.62 Literata,Georgia,serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
 .lec *{box-sizing:border-box}.lec [hidden]{display:none!important}
 .lec button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 .lec :focus-visible{outline:2px solid var(--ver);outline-offset:2px;border-radius:3px}
@@ -62,3 +62,9 @@
 
 .amp{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.amp img{display:block;width:100%}
 .lupa{position:absolute;inset:0;z-index:4;background:#fff}.lupa .lc{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}.lupa img{display:block;width:max(205vw,820px);max-width:none}.lupa>button{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:0 24px;border-radius:24px;border:1px solid #cdbfa8;background:#ebe1cf;color:#211c17;font:inherit}
+/* el tablero no cambia en modo oscuro */
+.cua{--pag:#ebe1cf;--tin:#211c17;--ver:#2f5d56;background-color:#ebe1cf}
+.noche .lec-c img{mix-blend-mode:normal;background:#ebe1cf}
+.cua .mk.co-v{background:#6b877d}.cua .mk.co-r{background:#cd8a72}.cua .mk.co-z{background:#b7c3cf}.cua .mk.co-a{background:#dfbe81}
+/* pantalla ancha: el óvalo, abajo a la derecha, y el índice a su lado */
+@media(min-width:900px) and (min-aspect-ratio:1001/1000){.ov{left:auto;right:40px;transform:none}.ov:active{transform:scale(.97)}.lec::after{height:48px}.hoja{left:auto;right:24px;width:520px;border-radius:12px 12px 0 0}}

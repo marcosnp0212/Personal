@@ -41,7 +41,10 @@ async function conecta(){
   aplicaAj();cache.clear();viv_=null;verD++;await repasaLib();if(R)pintaRev();pinta();
 }
 /* una pantalla la pide muchas veces seguidas: se ordena una vez y se olvida enseguida o al guardar */
-let viv_=null;const vivas=()=>(viv_||(viv_=Object.values(D.partidas).filter(d=>!d.borrada).sort((a,b)=>b.alta-a.alta))).slice();
+/* una partida pegada a mano y luego traída de chess.com es la misma: se enseña solo la de chess.com */
+const huellaP=d=>`${d.bl}|${d.ne}|${d.jug.length}|${d.jug.slice(-8).join(' ')}`.toLowerCase();
+function sinDob(L){const u=new Set();for(const d of L)if(d.url)u.add(huellaP(d));return u.size?L.filter(d=>d.url||d.de||!u.has(huellaP(d))):L}
+let viv_=null;const vivas=()=>(viv_||(viv_=sinDob(Object.values(D.partidas).filter(d=>!d.borrada)).sort((a,b)=>b.alta-a.alta))).slice();
 const cartas=()=>Object.values(D.cartas).filter(c=>!c.borrada);
 const toca=()=>cartas().filter(c=>c.prox<=Date.now()).sort((a,b)=>a.prox-b.prox);
 const aj=()=>D.ajustes.yo||{id:'yo',...(window.USUARIO?{usuario:window.USUARIO}:{})};
@@ -102,21 +105,21 @@ function fichas(g,L=fichasDe(g)){
 function ponYo(id,c){const g=G_(id);g.d.yo=c;R&&(R.gir=c==='b');if(g.d.lista){resume(g);fichas(g)}guarda('partidas',g.d);pintaRev();pinta()}
 
 /* ---------- navegación ---------- */
-const TABS=['hoy','partidas','aprender','jugar','progreso'],FULL=['rev','play','sol','cur','lin','eta','not','ame','var','mas'];let vista='hoy',base='hoy',saltaPop=false;
-if(SOLO)addEventListener('popstate',()=>{if(saltaPop){saltaPop=false;return}if(FULL.includes(vista))$('v-'+vista).querySelector('[data-atras]').click()});
+const TABS=['hoy','libros','partidas','aprender','jugar','progreso'],FULL=['rev','play','sol','cur','lin','eta','not','ame','var','mas'];let vista='hoy',base='hoy',saltaPop=false;
+if(SOLO)addEventListener('popstate',()=>{if(saltaPop){saltaPop=false;return}if($('d-ind').open){$('d-ind').close();return atrasOk()}if(vista==='libros'&&marco?.contentWindow.atras?.())return atrasOk();if(TABS.includes(vista)&&vista!=='hoy')return ve('hoy');if(FULL.includes(vista))$('v-'+vista).querySelector('[data-atras]').click()});
 const anima_=()=>!document.documentElement.classList.contains('quieta');
 /* ---------- tableros pequeños: una sola imagen dibujada aquí, y solo cuando van a verse ---------- */
-const COLP={azul:['#5b8be0','#3a68c0'],rojo:['#e0644c','#c24630'],verde:['#3fa888','#25836a'],ocre:['#e3ab4a','#c68c29'],rosa:['#d5698d','#b44a70'],mesa:['#e8eefb','#8fa9dc']},KC=['azul','rojo','verde','ocre','rosa'];
+const COLP={mesa:['#ebe1cf','#a9aa96'],azul:['#b7c3cf','#7d93ab'],rojo:['#c98a74','#a8432a'],verde:['#5f8a82','#2f5d56'],ocre:['#e0b56a','#cf922a'],rosa:['#a98fb2','#7a4a86']},KC=Array(5).fill('mesa');
 /* o: g (negras abajo), c (color), a (flecha, como e2e4), n (enseñar solo n casillas de lado, donde pasa algo) */
 const mini=(f,o={})=>`<i class="mini" data-f="${esc(f)}"${o.g?' data-g="1"':''} data-c="${o.c||'mesa'}"${o.a?` data-a="${esc(o.a)}"`:''}${o.n?` data-n="${o.n}"`:''}></i>`;
 const Estampa=(()=>{const P={};let ya=false;const listas=Promise.all(['w','b'].flatMap(c=>[...'pnbrqk'].map(async t=>{const i=document.createElement('i');i.className='pz '+c+t;i.style.display='none';document.body.append(i);const u=/url\("?(.*?)"?\)$/.exec(getComputedStyle(i).backgroundImage)?.[1];i.remove();
     const m=new Image();m.src=u;await m.decode();const k=document.createElement('canvas');k.width=k.height=128;k.getContext('2d',{willReadFrequently:true}).drawImage(m,0,0,128,128);P[c+t]=k}))).then(()=>ya=true);
   const zona=(B,n,a)=>{const lim=v=>Math.max(0,Math.min(8-n,v));if(a)return [lim(Math.round((a[0]+a[2]+1-n)/2)),lim(Math.round((a[1]+a[3]+1-n)/2))];let m=[-1,0,0];for(let y=0;y<=8-n;y++)for(let x=0;x<=8-n;x++){let v=0;for(const [p,i,j] of B)if(i>=x&&i<x+n&&j>=y&&j<y+n)v+=p[1]==='p'?1:p[1]==='k'?2.4:1.8;if(v>m[0])m=[v,x,y]}return [m[1],m[2]]};
-  const dib=(k,o)=>{const x=k.getContext('2d',{willReadFrequently:true}),g=o.g,B=[],C=COLP[o.c]||COLP.mesa,W_=k.width;o.f.split(' ')[0].split('/').forEach((r,y)=>{let c=0;for(const h of r){if(h>'0'&&h<'9'){c+=+h;continue}const l=h.toLowerCase();B.push([(h===l?'b':'w')+l,g?7-c:c,g?7-y:y]);c++}});
+  const dib=(k,o)=>{const x=k.getContext('2d',{willReadFrequently:true}),g=o.g,B=[],C=COLP.mesa,W_=k.width;o.f.split(' ')[0].split('/').forEach((r,y)=>{let c=0;for(const h of r){if(h>'0'&&h<'9'){c+=+h;continue}const l=h.toLowerCase();B.push([(h===l?'b':'w')+l,g?7-c:c,g?7-y:y]);c++}});
     const q=u=>{const f=u.charCodeAt(0)-97,z=8-u[1];return g?[7-f,7-z]:[f,z]},a=o.a?[...q(o.a),...q(o.a.slice(2))]:null,n=Math.max(+o.n||8,a?Math.abs(a[0]-a[2])+1:0,a?Math.abs(a[1]-a[3])+1:0),[ox,oy]=n<8?zona(B,n,a):[0,0],s=W_/n;
     x.fillStyle=C[1];x.fillRect(0,0,W_,W_);x.fillStyle=C[0];for(let y=0;y<n;y++)for(let i=0;i<n;i++)if((i+ox+y+oy)%2===0)x.fillRect(Math.round(i*s),Math.round(y*s),Math.ceil(s),Math.ceil(s));x.imageSmoothingQuality='high';
     for(const [p,i,j] of B)if(i>=ox&&i<ox+n&&j>=oy&&j<oy+n)x.drawImage(P[p],(i-ox)*s,(j-oy)*s,s,s);
-    if(a){const [x0,y0,x1,y1]=[a[0]-ox+.5,a[1]-oy+.5,a[2]-ox+.5,a[3]-oy+.5].map(v=>v*s),L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L,w=s*.09,h=s*.36,pt=(u,v)=>[x0+ux*u-uy*v,y0+uy*u+ux*v];x.fillStyle=o.c&&o.c!=='mesa'?'#fff':'#0c7a56';x.beginPath();[[s*.3,w],[L-h,w],[L-h,s*.25],[L+s*.06,0],[L-h,-s*.25],[L-h,-w],[s*.3,-w]].forEach(([u,v],i)=>i?x.lineTo(...pt(u,v)):x.moveTo(...pt(u,v)));x.fill()}};
+    if(a){const [x0,y0,x1,y1]=[a[0]-ox+.5,a[1]-oy+.5,a[2]-ox+.5,a[3]-oy+.5].map(v=>v*s),L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L,w=s*.0475,h=s*.3,pt=(u,v)=>[x0+ux*u-uy*v,y0+uy*u+ux*v];x.fillStyle='#2f5d56';x.beginPath();[[s*.3,w],[L-h,w],[L-h,s*.17],[L+s*.02,0],[L-h,-s*.17],[L-h,-w],[s*.3,-w]].forEach(([u,v],i)=>i?x.lineTo(...pt(u,v)):x.moveTo(...pt(u,v)));x.fill()}};
   return m=>{const k=document.createElement('canvas'),n=+m.dataset.n||8,p=Math.max(1,Math.round(m.clientWidth*Math.min(2,devicePixelRatio||1)/n));k.width=k.height=p*n;m.replaceChildren(k);ya?dib(k,m.dataset):listas.then(()=>dib(k,m.dataset)).catch(e=>console.warn(e.message))}})();
 const mira_=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){mira_.unobserve(e.target);Estampa(e.target)}},{rootMargin:'250px'});
 /* posición fija, o una línea que se juega sola una vez */
@@ -133,29 +136,42 @@ const miniL=(l,juega,o={})=>mini(finL(l),{g:l.c==='b',...o}).replace('></i>',jue
 const iniL=l=>l?{f:corre(l.j.slice(0,4)).pos.at(-1),g:l.c==='b'}:{f:INI};
 const antesL=l=>{if(l.an)return l.an;const R=corre(l.j);let i=l.j.length-1;while(i>0&&R.mv[i].color!==l.c)i--;return l.an={f:R.pos[i],a:R.mv[i].from+R.mv[i].to,g:l.c==='b'}};
 const pos_={};
-function ve(v){const antes=vista;if(TABS.includes(antes)&&FULL.includes(v))pos_[antes]=scrollY;if(TABS.includes(v))base=v;vista=v;for(const x of [...TABS,...FULL])$('v-'+x).hidden=x!==v;$('tabs').hidden=FULL.includes(v);
-  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v!=='rev')R=null;if(SOLO){if(FULL.includes(v)){if(!history.state?.f)history.pushState({f:1},'')}else if(history.state?.f){saltaPop=true;history.back()}}
+function ve(v){const antes=vista;if(TABS.includes(antes)&&FULL.includes(v))pos_[antes]=scrollY;if(TABS.includes(v))base=v;vista=v;for(const x of [...TABS,...FULL])$('v-'+x).hidden=x!==v;$('tabs').hidden=v!=='hoy';$('velo').hidden=$('ovalo').hidden=v==='hoy'||v==='libros'||FULL.includes(v);$('ovalo').textContent=SECC[v]||'';if(v==='libros')ponLibros();pistaOv(v);
+  document.querySelectorAll('#i-l button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v!=='rev')R=null;if(SOLO){if(v!=='hoy'){if(!history.state?.f)history.pushState({f:1},'')}else if(history.state?.f){saltaPop=true;history.back()}}
   if(TABS.includes(v)){const k=claveP();if(pint_[v]!==k)pinta()}scrollTo(0,FULL.includes(antes)&&TABS.includes(v)&&pos_[v]||0)}
 document.querySelectorAll('[data-atras]').forEach(b=>b.onclick=()=>{if(vista==='sol'&&S?.vuelve){const f=S.vuelve;S=null;return f()}if(vista==='var'&&V_){const f=V_.vuelve;V_=null;return f()}if(vista==='lin'){const c=N.l.cu,f=N.vuelve;N=null;if(f)return f();return abreCurso(CURSOS.find(x=>x.n===c),curV)}if(vista==='not'&&K){const f=K.vuelve;K=null;return f()}if(vista==='ame'&&AM){const f=AM.vuelve;AM=null;return f()}if(vista==='play'&&Y?.med){const f=Y.med.vuelve;Y=null;return f()}if(vista==='cur'&&curV){const f=curV;curV=null;return f()}S=null;ve(base)});
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v===vista)return scrollTo({top:0,behavior:anima_()?'smooth':'auto'});ve(b.dataset.v)};document.querySelectorAll('[data-cierra]').forEach(b=>b.onclick=()=>b.closest('dialog').close());for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)ve(b.dataset.v)};
+/* fuera de Hoy no hay barra: el óvalo dice dónde estás y abre el índice */
+let pistaO=0;function pistaOv(v){if(pistaO===1){pistaO=2;$('aviso').hidden=true}if(pistaO||v==='hoy'||FULL.includes(v))return;pistaO=1;try{if(localStorage.getItem('aj2-ov'))return;localStorage.setItem('aj2-ov','1')}catch(e){return}setTimeout(()=>vista===v&&aviso(`Toca «${SECC[v]}», aquí abajo, para ir a otra sección.`,5000),600)}
+const SECC={libros:'Libros',partidas:'Partidas',aprender:'Ejercicios',jugar:'Jugar',progreso:'Progreso'},atrasOk=()=>history.pushState({f:1},''),indice_=()=>$('d-ind').showModal();
+$('ovalo').onclick=indice_;$('i-l').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('d-ind').close();b.dataset.v===vista?scrollTo(0,0):ve(b.dataset.v)};$('i-aju').onclick=()=>{$('d-ind').close();abreAj()};
+/* Libros: una página aparte (libros.html), que se crea la primera vez y se queda viva para no perder el sitio */
+let marco=null;const TAP=['#2f5d56','#8e4a37','#3a4a6d','#56624a'];
+window.Libros_={indice:indice_,cursos:()=>miRep().map((c,i)=>{const n=tocanL(c).length;return {titulo:c.n,color:TAP[i%4],fen:finL(c.l[0]).split(' ')[0],detalle:estC(c)+(n?`. ${n} por repasar`:''),abre:()=>abreCurso(c,()=>ve('libros'))}})};
+function ponLibros(){if(marco)return marco.contentWindow.repinta?.();marco=document.createElement('iframe');marco.title='Libros';marco.src='libros.html';$('v-libros').append(marco)}
+document.querySelectorAll('[data-cierra]').forEach(b=>b.onclick=()=>b.closest('dialog').close());for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
 const gano=d=>d.res==='1/2-1/2'?'t':!d.yo||d.res==='*'?'':(d.res==='1-0')===(d.yo==='w')?'g':'p';
 let tope=30;
 function filtra(L){const q=$('q-txt').value.trim().toLowerCase(),r=$('q-res').value;return L.filter(d=>(!q||[d.bl,d.ne,d.ape,d.fecha].some(x=>String(x||'').toLowerCase().includes(q)))&&(!r||(r==='n'?!d.lista:gano(d)===r)))}
 $('q-txt').oninput=$('q-res').onchange=()=>{tope=30;pinta()};$('b-mas').onclick=()=>{tope+=60;pinta()};
 /* qué datos y qué día había cuando se pintó cada sección */
 const pint_={},claveP=()=>[verD,lista_,NOTA,Math.floor(Date.now()/3e5)].join();let pideT=0;
-function pinta(){const nd=dia().fin?0:falta_(dia()).length;$('n-due').hidden=!nd;$('n-due').textContent=nd;if(!TABS.includes(vista))return;if(lista_)miraDia();pint_[vista]=claveP();({hoy:pintaHoy,partidas:pintaPar,aprender:pintaApr,jugar:pintaJ,progreso:pintaPro})[vista]()}
+function pinta(){const nd=dia().fin?0:falta_(dia()).length;$('n-due').hidden=!nd;$('n-due').textContent=nd;if(!TABS.includes(vista))return;if(lista_)miraDia();pint_[vista]=claveP();({libros:()=>{},hoy:pintaHoy,partidas:pintaPar,aprender:pintaApr,jugar:pintaJ,progreso:pintaPro})[vista]()}
 const finP=new WeakMap(),finD=d=>{let f=finP.get(d.jug);if(!f)finP.set(d.jug,f=finalDe(d));return f},rival_=d=>d.yo==='w'?d.ne:d.yo==='b'?d.bl:d.bl+' – '+d.ne;
 const RESU={g:['Ganada','g'],p:['Perdida','p'],t:['Tablas','']},corta_=a=>String(a||'').split(':')[0].replace(/^(Sistema|Defensa|Apertura) (?!del? )/,'').replace(/^./,x=>x.toUpperCase());
 const FD=[{weekday:'long',day:'numeric'},{day:'numeric',month:'long'},{day:'numeric',month:'long',year:'numeric'}].map(o=>new Intl.DateTimeFormat('es-ES',o));
 function diaT(t){const d=new Date(t),h=inicioHoy(),n=Math.ceil((h-t)/DIA);if(t>=h)return 'Hoy';if(n<=1)return 'Ayer';return cap(FD[n<7?0:d.getFullYear()===new Date().getFullYear()?1:2].format(d).replace(',',''))}
+const RES_L={g:'Ganaste',p:'Perdiste',t:'Tablas'};
+/* la partida en una línea: verde donde ibas mejor, gris donde ibas peor */
+const curP=new WeakMap();function curva(d){if(!d.ev?.length||d.ev.length<4)return '<i class="cur"></i>';let h=curP.get(d.ev);if(h)return h;const N=d.ev.length,P=d.ev.map((e,i)=>{const w=e?W({cp:e[0],mate:e[1],...e[4]}):50;return [i/(N-1)*72,26-(d.yo==='b'?100-w:w)*.24-1]}),l=P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+  const k='c'+(++nCur),a=`M0 13L${l}L72 13Z`;h=`<svg class="cur" viewBox="0 0 72 26" aria-hidden="true"><clipPath id="${k}"><path d="${a}"/></clipPath><g clip-path="url(#${k})"><path d="M0 0H72V13H0Z" class="su"/><path d="M0 13H72V26H0Z" class="ba"/></g><path d="M0 13H72" class="li"/></svg>`;curP.set(d.ev,h);return h}let nCur=0;
 function pintaPar(){const L=vivas(),F=filtra(L),pe=L.filter(d=>!d.lista).length;if(!revisando){$('b-pend').hidden=pe<2;$('b-pend').textContent=`Revisar las ${pe} pendientes`}
   $('buscar').hidden=L.length<8;$('b-mas').hidden=F.length<=tope;if(!F.length)return pon_($('lista'),`<p class="mu">${L.length?'Ninguna partida coincide.':'Aquí se guardan tus partidas: las de chess.com, las que pegues y las que juegues aquí.'}</p>`);
   const Q=[];for(const d of F){const h=new Date(d.alta),k=h.getFullYear()*400+h.getMonth()*32+h.getDate();if(Q.at(-1)?.k!==k)Q.push({k,L:[]});Q.at(-1).L.push(d)}
-  let n=0,h='';for(const q of Q){if(n>=tope)break;const g=q.L.filter(d=>gano(d)==='g').length,c=q.L.filter(d=>gano(d)).length;h+=`<section class="dgr"><div class="dia_"><b>${diaT(q.L[0].alta)}</b><span>${c?`${g} de ${c} ${c===1?'ganada':'ganadas'}`:''}</span></div>${q.L.slice(0,tope-n).map(d=>{const r=RESU[gano(d)],mi=d.yo==='w'?d.pw:d.yo==='b'?d.pb:null;
-    return `<button class="par" data-id="${esc(d.id)}">${mini(finD(d),{g:d.yo==='b'})}<span><b>${esc(rival_(d))}</b><i>${esc((d.lista&&mi!=null?[mi+' %',graD(d)?grT(graD(d)):'',corta_(d.ape)]:[corta_(d.ape),d.lista?'':'sin revisar']).filter(Boolean).join(', '))}</i></span><em class="${r?.[1]||''}">${r?r[0]:esc(d.res==='*'?'Sin acabar':d.res)}</em></button>`}).join('')}</section>`;n+=q.L.length}
+  const u=F===L||F.length===L.length?F[0]:null;let n=0,h=u?`<section class="ulti"><button class="port" data-id="${esc(u.id)}" aria-hidden="true" tabindex="-1">${mini(finD(u),{g:u.yo==='b'})}</button><div class="pcab"><h2>${esc(rival_(u))}</h2><p>${esc([RES_L[gano(u)]||'',diaT(u.alta).toLowerCase(),corta_(u.ape)].filter(Boolean).join(', '))}</p><button class="pri gran" data-id="${esc(u.id)}">${u.lista?'Repasar':'Revisar'}</button></div></section>`:'';
+  for(const q of Q){if(n>=tope)break;const X=q.L.filter(d=>d!==u).slice(0,tope-n);n+=q.L.length;if(!X.length)continue;h+=`<section class="dgr"><div class="dia_"><b>${diaT(q.L[0].alta)}</b></div>${X.map(d=>`<button class="par" data-id="${esc(d.id)}"><i class="peon pz ${d.yo==='b'?'b':'w'}p" role="img" aria-label="${d.yo==='b'?'Con negras':d.yo==='w'?'Con blancas':''}"></i><span><b>${esc(rival_(d))}</b><i>${esc([corta_(d.ape),d.lista?'':'sin revisar'].filter(Boolean).join(', '))}</i></span>${curva(d)}<em aria-label="${RES_L[gano(d)]||''}">${{g:'1',p:'0',t:'½'}[gano(d)]??esc(d.res==='*'?'':d.res)}</em></button>`).join('')}</section>`}
   pon_($('lista'),h)}
-$('lista').onclick=e=>{const b=e.target.closest('.par');if(b)abre(b.dataset.id)};
+$('lista').onclick=e=>{const b=e.target.closest('[data-id]');if(b)abre(b.dataset.id)};
 /* mientras no hay ninguna partida revisada, la portada dice cuál es el primer paso */
 function primero(){const L=vivas(),c=toca()[0],p=L.find(d=>!d.lista);
   if(!L.length)return {f:INI,t:SOLO?'Trae tus partidas':'Pega tu primera partida',p:SOLO?aj().usuario?'De chess.com, con tu usuario.':'Pon tu usuario de chess.com y las reviso con Stockfish.':'La reviso y saco ejercicios de tus errores.',ir:()=>SOLO?traeCC({a:true}):$('d-add').showModal()};
@@ -199,7 +215,7 @@ async function amenaza(fen,S=turno(fen)){if(new Chess(fen).in_check())return {t:
   const a=await Motor.busca(fen,{depth:13,ms:400,ya:true}),Q=a?.pv?.length?Detalle.quiere(fen,{...a,am:e},turno(fen),S,{}):null;if(Q)return {t:Q.t,u:e.best};
   if(!mt&&g<1)return {t:`No amenaza ganar nada de inmediato. Su idea sería ${conPq(san(m.san),porque(f,e))}.`,u:e.best};
   return {t:mt?`Amenaza mate en ${Math.abs(e.mate)} empezando por ${san(m.san)}.`:`Amenaza ${conPq(san(m.san),porque(f,e))}.`,u:e.best}}
-const FL={m:'#0c7a56',r:'#c2352b'};
+const FL={m:'#2f5d56',r:'#a8432a'};
 function flR(){const g=G_(R.id),fl=[];if(R.pun?.u)fl.push({u:R.pun.u,c:FL.r});
   if(R.vari){if(R.vari.ev?.best)fl.push({u:R.vari.ev.best,c:FL.m})}else if(R.ply){const m=g.mv[R.ply-1],a=g.pos[R.ply-1].ev,b=g.pos[R.ply].ev;if(!R.pun&&['grave','error'].includes(m.cls)&&b?.pv?.length){const L=juega(m.fen,b.pv,3);if(L[2]?.captured)fl.push({u:L[2].from+L[2].to,c:FL.r});fl.push({u:b.best,c:FL.r})}if(m.cls&&!['best','libro','genial','brillante'].includes(m.cls)&&a?.best&&a.best!==m.uci)fl.push({u:a.best,c:FL.m})}tRev.flechas(fl);return fl}
 function pintaEva(){const e=R.vari?R.vari.ev:G_(R.id).pos[R.ply].ev;$('r-eva').firstElementChild.style.transform=`scaleX(${(e?W(e):50)/100})`;$('r-eva').setAttribute('aria-label','Evaluación '+evTxt(e))}
@@ -210,7 +226,7 @@ function pintaRev(suave,arr){
   if(!R)return;const g=G_(R.id),d=g.d,m=R.vari?R.vari.ms.at(-1):g.mv[R.ply-1];
   $('r-tit').textContent=rival_(d);$('r-sub').textContent=g.paso?`${g.paso}… ${Math.round((g.pct||0)*100)} %`:!d.lista?`Esperando al motor (${estMotor()})`:[d.res==='*'?'':d.res.replace(/1\/2/g,'½'),d.ape].filter(Boolean).join(', ');
   if(!suave||!tRev.arr&&!tRev.sel)tRev.pon({fen:fenR(),gir:R.gir,ult:m?[m.from,m.to]:null,ins:!R.vari&&m&&m.cls&&m.cls!=='ok'?{sq:m.to,cls:m.cls}:null,mover:'a',quieto:arr});
-  if(d.lista)preMot(g);flR();pintaEva();grafR();
+  if(d.lista)preMot(g);flR();pintaEva();grafR();tiraRev(g);
   /* primero se mueve la pieza; el texto entra en cuanto está dibujada */
   if(R.co)requestAnimationFrame(()=>setTimeout(()=>{if(R)pintaCo()}));else{R.co=1;pintaCo()}
  
@@ -299,11 +315,15 @@ function grafR(){
   const g=G_(R.id),s=$('graf'),w=s.clientWidth||320,h=40,n=g.pos.length-1,X=k=>(k/n*w).toFixed(1),Y=p=>(h-W(p.ev)/100*h).toFixed(1);
   const kg=[R.id,w,g.d.yo,g.d.lista,g.pct,g.paso].join();if(s.kg===kg){$('gmar').setAttribute('d',`M${X(R.ply)} 0V${h}`);return}s.kg=kg;
   let d=`M0 ${h}`,u=50;g.pos.forEach((p,k)=>{if(p.ev)u=W(p.ev);d+=`L${X(k)} ${(h-u/100*h).toFixed(1)}`});
-  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<rect width="${w}" height="${h}" fill="#33415f"/><path d="${d}L${w} ${h}Z" fill="#e8eefb"/><path d="M0 20H${w}" stroke="#8fa9dc" stroke-dasharray="2 4"/>`+g.mv.map((m,i)=>['grave','error','brillante','genial'].includes(m.cls)?`<circle cx="${X(i+1)}" cy="${Math.max(5,Math.min(35,Y(g.pos[i+1])))}" r="${!g.d.yo||m.color===g.d.yo?4:2.5}" fill="${{grave:'#e5383b',error:'#f08a24',genial:'#4f8df7',brillante:'#12b5b0'}[m.cls]}"/>`:'').join('')+`<path id="gmar" d="M${X(R.ply)} 0V${h}" stroke="#f0a71c" stroke-width="3"/>`;
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<rect width="${w}" height="${h}" fill="#8d8271"/><path d="${d}L${w} ${h}Z" fill="#f6efe2"/><path d="M0 20H${w}" stroke="#5d5347" stroke-dasharray="2 4"/>`+g.mv.map((m,i)=>['grave','error','brillante','genial'].includes(m.cls)?`<circle cx="${X(i+1)}" cy="${Math.max(5,Math.min(35,Y(g.pos[i+1])))}" r="${!g.d.yo||m.color===g.d.yo?4:2.5}" fill="${{grave:'#a8432a',error:'#cf922a',genial:'#2f5d56',brillante:'#2f5d56'}[m.cls]}"/>`:'').join('')+`<path id="gmar" d="M${X(R.ply)} 0V${h}" stroke="#211c17" stroke-width="2"/>`;
 }
 {const f=e=>{const b=$('graf').getBoundingClientRect();ir(Math.round((e.clientX-b.left)/b.width*G_(R.id).mv.length))};let on=0;
  $('graf').addEventListener('pointerdown',e=>{on=1;$('graf').setPointerCapture(e.pointerId);f(e)});$('graf').addEventListener('pointermove',e=>on&&f(e));$('graf').addEventListener('pointerup',()=>on=0);$('graf').addEventListener('pointercancel',()=>on=0)}
 const obsGraf=new ResizeObserver(()=>R&&grafR());obsGraf.observe($('graf'));
+/* la tira de encima del tablero: dónde estás en la partida. Tocar la jugada en la que ya estás abre la lista entera */
+function tiraRev(g){const T=$('r-tira'),k=[R.id,g.mv.length,NOTA,g.mv.map(m=>m.cls||'').join('')].join();if(T.k!==k){T.k=k;T.ply=-1;T.innerHTML=g.mv.map((m,i)=>{const c=MAL.includes(m.cls)||BUENAS.includes(m.cls);return `<button data-p="${i+1}">${m.color==='w'||!i?`<i>${m.num}${m.color==='b'?'…':'.'}</i>`:''}${esc(san(m.san))}${c?`<b style="color:${CLS[m.cls].c}">${CLS[m.cls].s}</b>`:''}</button>`}).join('')}
+  if(T.ply!==R.ply){T.children[T.ply-1]?.removeAttribute('aria-current');const q=T.ply;T.ply=R.ply;const b=T.children[R.ply-1];if(b){b.setAttribute('aria-current','true');T.scrollTo({left:b.offsetLeft-(T.clientWidth-b.offsetWidth)/2,behavior:q>=0&&Math.abs(q-R.ply)<3&&anima_()?'smooth':'auto'})}else T.scrollLeft=0}}
+$('r-tira').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p;if(p!==R.ply||R.vari)return ir(p);R.seg='jug';R.segm=true;pintaRev(true);$('r-jug').scrollIntoView({block:'nearest',behavior:anima_()?'smooth':'auto'})};
 function pintaJug(g){let h='';g.mv.forEach((m,i)=>{if(m.color==='w'||!i)h+=`<span>${m.num}</span>`;if(!i&&m.color==='b')h+='<span></span>';const c=MAL.includes(m.cls)||BUENAS.includes(m.cls);h+=`<button data-p="${i+1}" class="${c?'x ':''}${R.ply===i+1?'on':''}"${c?` style="--c:${CLS[m.cls].c}"`:''}>${esc(san(m.san))}${c?CLS[m.cls].s:''}</button>`});$('r-jug').innerHTML=h}
 $('r-jug').onclick=e=>{const b=e.target.closest('button');if(b){ir(+b.dataset.p);arriba_()}};
 const grT=n=>n===1?'1 error grave':n+' errores graves',graD=d=>(d.fallos||[]).filter(f=>f[1]==='grave'&&(f[0]%2===0)===((d.fen0?d.fen0.split(' ')[1]:'w')===d.yo)).length,graT=n=>n?`<em class="grv">con ${grT(n)}</em>`:'';
@@ -378,31 +398,35 @@ const AYU=[['guia','Guía','Te enseña la mejor jugada y por qué.'],['aviso','A
 const COL=[['w','Blancas'],['b','Negras'],['x','Al azar']];
 const cfg=()=>({n:0,c:'w',a:'aviso',...(aj().juego||{})});let Y=null;const tPlay=new Tablero($('t-play'),(u,a)=>mueveY(u,a));
 const leeY=()=>{try{return JSON.parse(localStorage.getItem('aj2-juego')||'null')}catch(e){return null}},ponY=()=>{if(Y?.med)return;try{Y&&!Y.fin?localStorage.setItem('aj2-juego',JSON.stringify({jug:Y.jug,c:Y.c,n:Y.n,a:Y.a,fen0:Y.fen0,de:Y.de})):localStorage.removeItem('aj2-juego')}catch(e){}};
-const CARA=[['p','ocre','El más despistado'],['n','rojo','1100 en Lichess'],['b','azul','1500 en Lichess'],['r','verde','1900 en Lichess'],['q','rosa','Stockfish suave'],['k','azul','Stockfish sin freno']];
+const CARA=[['p','El más despistado'],['n','Como un 1100 de Lichess'],['b','Como un 1500 de Lichess'],['r','Como un 1900 de Lichess'],['q','Stockfish suave'],['k','Stockfish sin freno']];
 function pintaJ(){const c=cfg(),b=(k,v,t)=>`<button data-${k}="${v}" aria-pressed="${String(c[k])===String(v)}">${t}</button>`,C=$('j-niv');
-  if(!C.children.length){C.innerHTML=NIV.map((n,i)=>{const [p,k,t]=CARA[i],[l,d]=COLP[k];return `<button class="riv" role="radio" data-n="${i}" style="--d:${d};background:repeating-conic-gradient(${d} 0 25%,${l} 0 50%) 0 0/114px 114px"><i class="pz w${p}" aria-hidden="true"></i><span><b>${n[0]}</b>${t}</span></button>`}).join('');C.dataset.n=''}
-  if(C.dataset.n!==String(c.n)){marcaR(c.n);C.scrollLeft=c.n*218}
+  if(!C.children.length)C.innerHTML=NIV.map((n,i)=>`<button class="riv" role="radio" data-n="${i}" aria-label="${n[0]}. ${CARA[i][1]}"><i class="pz ${i%2?'b':'w'}${CARA[i][0]}" aria-hidden="true"></i></button>`).join('');marcaR(c.n);
   $('j-col').innerHTML=COL.map(x=>b('c',x[0],x[1])).join('');$('j-ayu').innerHTML=AYU.map(x=>b('a',x[0],x[1])).join('');$('j-aex').textContent=AYU.find(x=>x[0]===c.a)[2];$('j-sigue').hidden=!leeY()?.jug?.length;pintaRem()}
-const marcaR=n=>{const C=$('j-niv');C.dataset.n=n;[...C.children].forEach((x,i)=>{x.setAttribute('aria-checked',i===n);x.tabIndex=i===n?0:-1})};
-{const C=$('j-niv');let t=0,p=0;C.addEventListener('scroll',()=>{if(!p)p=requestAnimationFrame(()=>{p=0;if(C.hidden||vista!=='jugar')return;const n=Math.max(0,Math.min(5,Math.round(C.scrollLeft/218)));if(C.dataset.n!==String(n))marcaR(n);clearTimeout(t);t=setTimeout(()=>{if(cfg().n!==n)ponAj({juego:{...cfg(),n}})},350)})},{passive:true});
- C.onclick=e=>{const b=e.target.closest('.riv');if(b)C.scrollTo({left:b.dataset.n*218,behavior:anima_()?'smooth':'auto'})};C.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=Math.max(0,Math.min(5,+C.dataset.n+d));C.scrollTo({left:n*218,behavior:'auto'});C.children[n].focus({preventScroll:true})}}}
+const marcaR=n=>{const C=$('j-niv');C.dataset.n=n;[...C.children].forEach((x,i)=>{x.setAttribute('aria-checked',i===n);x.tabIndex=i===n?0:-1});$('j-nom').innerHTML=`<b>${NIV[n][0]}</b>${CARA[n][1]}`},eligeR=n=>{marcaR(n);ponAj({juego:{...cfg(),n}})};
+{const C=$('j-niv');C.onclick=e=>{const b=e.target.closest('.riv');if(b)eligeR(+b.dataset.n)};C.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=Math.max(0,Math.min(5,+C.dataset.n+d));eligeR(n);C.children[n].focus()}}}
 $('v-jugar').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const [k,v]=Object.entries(b.dataset)[0];ponAj({juego:{...cfg(),[k]:v}});pintaJ()});
 $('j-go').onclick=()=>{const c={...cfg(),n:+$('j-niv').dataset.n||0};empieza({jug:[],c:c.c==='x'?(Math.random()<.5?'w':'b'):c.c,n:c.n,a:c.a})};$('j-sigue').onclick=()=>empieza(leeY());
 /* seguir una partida tuya justo antes del error. de: {pid,ply,v} (v = tus opciones entonces, de 0 a 100) */
 const claveR=de=>de.pid+'.'+de.ply,META_R=v=>v>=65?'Ibas ganando. Remátala.':v>=40?'La partida estaba igualada. A ver si ahora la ganas.':'Ibas peor. Aguanta las tablas o dale la vuelta.';
 function desde(fen,c,de){const n=Math.max(3,cfg().n);empieza({jug:[],c,n,a:cfg().a==='guia'?'aviso':cfg().a,fen0:fen,de})}
+/* posiciones que tenías ganadas o iguales justo antes de tu error. No se dice que se escapó si al final ganaste */
 const REM=()=>{const h=D.ajustes.rem||{},m=new Map();for(const c of cartas()){const d=c.pid&&D.partidas[c.pid];if(!d||d.borrada||d.de||!(c.bw>=55&&c.bw<=98)||c.mate||!c.ply)continue;const x={c,d,h:h[claveR({pid:c.pid,ply:c.ply})]??-1},y=m.get(c.pid);if(!y||x.h<y.h||x.h===y.h&&c.bw>y.c.bw)m.set(c.pid,x)}return [...m.values()].sort((a,b)=>(a.h===2)-(b.h===2)||b.d.alta-a.d.alta)};
 function pintaRem(){const L=REM().slice(0,12);$('j-rem').hidden=!L.length;pon_($('j-rel'),L.map(({c,d,h},i)=>`<button class="cub" data-c="${esc(c.id)}">${mini(c.fen,{g:c.col==='b',c:KC[i%5]})}<b>${esc(rival_(d))}</b>Jugada ${esc(c.fen.split(' ')[5])}. ${h===2?'Ya la ganaste':h>=0?'Ya lo intentaste':c.bw>=65?'Ibas ganando':'Iba igualada'}</button>`).join(''))}
 $('j-rel').onclick=e=>{const c=D.cartas[e.target.closest('button')?.dataset.c];if(c)desde(c.fen,c.col,{pid:c.pid,ply:c.ply,v:Math.round(c.bw)})};
 function empieza(o){Y={...o,ch:new Chess(o.fen0||INI),ms:[],msg:null,fle:[],k:0};for(const s of o.jug){const m=Y.ch.move(s);Y.ms.push({...m,fen:Y.ch.fen()})}Y.jug=[...o.jug];$('y-tit').textContent=Y.med?Y.med.t:nomR(Y.n);ve('play');sigueY()}
+/* la última jugada de cada lado y, si alguien va por delante, cuántos puntos de piezas lleva de más */
+function ulY(c){const i=Y.ms.findLastIndex(m=>m.color===c),T=Y.ch.fen().split(' ')[0],v=[...T].reduce((a,x)=>a+({p:1,n:3,b:3,r:5,q:9}[x.toLowerCase()]||0)*(x<'a'?1:-1),0)*(c==='w'?1:-1);return [i<0?'':numera(i?Y.ms[i-1].fen:Y.fen0||INI,[Y.ms[i]]),v>0?'+'+v:''].filter(Boolean).join('   ')}
+$('y-yo').onclick=()=>{const l=$('y-lis');l.hidden=!l.hidden;$('y-yo').setAttribute('aria-expanded',!l.hidden);if(!l.hidden)l.textContent=Y.ms.length?numera(Y.fen0||INI,Y.ms):'Aún no hay jugadas.'};
 function pintaY(arr){
   if(!Y)return;const u=Y.ms.at(-1),mio=Y.ch.turn()===Y.c&&!Y.fin&&!Y.duda;
-  tPlay.pon({fen:Y.duda?Y.duda.fen:Y.ch.fen(),gir:Y.c==='b',ult:Y.duda?[Y.duda.from,Y.duda.to]:u?[u.from,u.to]:null,fle:Y.fle,ins:Y.ins,marca:Y.marca,mover:mio?Y.c:'',quieto:arr});
-  $('y-sub').textContent=Y.ms.length?numera(Y.fen0||INI,Y.ms).split(' ').slice(-6).join(' '):`Juegas con ${Y.c==='w'?'blancas':'negras'}`;
+  tPlay.pon({fen:Y.duda?Y.duda.fen:Y.ch.fen(),gir:Y.c==='b',ult:Y.duda?[Y.duda.from,Y.duda.to]:u&&(!mio||Y.verU)?[u.from,u.to]:null,fle:Y.fle,ins:Y.ins,marca:Y.marca,mover:mio?Y.c:'',quieto:arr});
+  $('y-sub').textContent=ulY(Y.c==='w'?'b':'w')||`Juegas con ${Y.c==='w'?'blancas':'negras'}`;$('y-yo').innerHTML=`<b>Tú</b><span>${esc(ulY(Y.c))}</span>`;if(!$('y-lis').hidden)$('y-lis').textContent=numera(Y.fen0||INI,Y.ms);
   const m=Y.msg||(mio?{t:'Te toca',p:Y.med?'':Y.ms.length?'Mira qué ha cambiado con su última jugada.':Y.de?`${META_R(Y.de.v)} En la partida jugaste ${san(D.partidas[Y.de.pid]?.jug?.[Y.de.ply-1])}.`:'Empieza tú.'}:{t:'Piensa el rival…',p:''});
   $('y-co').innerHTML=`<h3 style="--c:${m.c||'inherit'}">${esc(m.t)}</h3>${m.p?`<p>${esc(m.p)}</p>`:''}${Y.med?listaM():''}`;
   $('y-ch').innerHTML=Y.fin&&Y.med?(Y.acabo?'':chip('sigm','Seguir la partida',1))+(Y.med.peor?.x&&Y.med.peor.k<=Y.ms.length?chip('porq','Tu jugada más floja'):'')+chip('otram','Otra vez')+chip('finm','Terminar',Y.acabo):Y.fin?chip('rev','Revisar la partida',1)+(Y.de?chip('denu','Otra vez desde ahí')+chip('dela','Volver a mi partida'):chip('otra','Jugar otra')):Y.duda?chip('atras','Deshacer',1)+chip('igual','Jugarla igual')+chip('porq','Por qué')+chip('verm','Ver la buena'):[chip('pista',Y.a==='guia'?'Ver la jugada':'Pista'),Y.exp?chip('porq',Y.exp.t):'',Y.med?chip('planm','El plan'):'',chip('ame','¿Qué amenaza?'),Y.ms.length>(Y.med?Y.med.n0+1:1)?chip('atras','Deshacer'):'',Y.med?'':chip('rinde',Y.rend?'Toca otra vez':'Rendirse')].join('');
 }
+/* al pensar, el tablero va limpio: la última jugada está escrita arriba y al tocarla se marca un momento */
+$('y-sub').onclick=()=>{const y=Y;if(!y?.ms.length||tPlay.arr)return;y.verU=1;const u=y.ms.at(-1);tPlay.o.ult=[u.from,u.to];tPlay.pinta();setTimeout(()=>{if(Y!==y)return;y.verU=0;if(y.ch.turn()===y.c&&!y.fin&&!y.duda){tPlay.o.ult=null;tPlay.pinta()}},1400)};
 async function sigueY(arr){
   const y=Y,k=++y.k;y.marca=null;y.fle=[];y.duda=null;y.npista=0;ponY();
   const c=y.ch;if(y.med&&(c.game_over()||c.turn()===y.c&&(!faltaM().length||mediasM()>=TOPE_M)))return finM(y,arr);
@@ -467,20 +491,19 @@ let MEJ=null;const cargaMEJ=()=>Plan.carga().then(M=>{MEJ=M;delete pint_.aprende
 /* los temas de notación no tienen posición propia: llevan una jugada escrita */
 const LETRA=['e4','Cf3','Txd5','O-O','Nf3','e4 e5'];
 const ejE=e=>MEJ?.[e.id]?.[0],colE=e=>KC[(TEMARIO.indexOf(e.tema)+3)%5];
-const fotoE=(e,o)=>{const x=ejE(e)||(e.ame||e.pen?MEJ?.defiende?.[1]:null);if(x)return mini(x.fen,{g:x.col==='b',c:colE(e),a:e.ame||e.pen?'':x.pv[0],...o});if(e.not){const [l,d]=COLP[colE(e)];return `<i class="mini letra" data-ok="1" style="background:repeating-conic-gradient(${d} 0 25%,${l} 0 50%) 0 0/50% 50%"><b>${LETRA[ETAPAS.filter(x=>x.not).indexOf(e)%6]}</b></i>`}if(e.cu){const l=cursoE(e).l[0];return miniL(l,0,{c:colE(e),...o})}return mini(e.jue?.[0]?.[1]||INI,{c:colE(e),...o})};
+const fotoE=(e,o)=>{const x=ejE(e)||(e.ame||e.pen?MEJ?.defiende?.[1]:null);if(x)return mini(x.fen,{g:x.col==='b',c:colE(e),a:e.ame||e.pen?'':x.pv[0],...o});if(e.not){const [l,d]=COLP.mesa;return `<i class="mini letra" data-ok="1" style="background:repeating-conic-gradient(${d} 0 25%,${l} 0 50%) 0 0/50% 50%"><b>${LETRA[ETAPAS.filter(x=>x.not).indexOf(e)%6]}</b></i>`}if(e.cu){const l=cursoE(e).l[0];return miniL(l,0,{c:colE(e),...o})}return mini(e.jue?.[0]?.[1]||INI,{c:colE(e),...o})};
 const estE=e=>{const a=avance(e);return a>=1?'Dominado':a?`Sabes un ${Math.max(1,Math.floor(a*100))} %`:'Nuevo'},cubE=e=>`<button class="cub" data-e="${e.id}">${fotoE(e,{n:5})}<b>${esc(e.n)}</b>${estE(e)}</button>`;
 const cubA=(c,i)=>{const z=antesL(c.l[0]);return `<button class="cub" data-cu="${c.id}">${mini(z.f,{g:z.g,a:z.a,c:KC[i%5]})}<b>${esc(c.n)}</b>${estC(c)}</button>`};
 /* lo primero que toca: un repaso o el paso a medias de la apertura que tocaste la última vez */
 function primeroA(){const u=c=>Math.max(0,...c.l.map(l=>D.lineas[l.id]?.t||0),apD(c).t||0),X=miRep().sort((a,b)=>u(b)-u(a)).map(c=>({c,p:pasoCurso(c)}));return X.find(x=>x.p[0]==='rep'||x.p[0]==='ver')||X[0]||null}
-function pintaApr(){const R=miRep(),f=focoHoy(),n=toca().length,c=toca()[0]||cartas()[0],x=primeroA();let z={f:INI},g='',t='Elige tus aperturas',q='Una con blancas y dos con negras. La app te lleva paso a paso.';
-  if(x){const [k,b]=x.p,l=k==='ver'?nuevaL(x.c):k==='rep'?tocanL(x.c)[0]:x.c.l[0];z=antesL(l);g=k==='rep'?'Toca repasar':D.lineas[l.id]||apD(x.c).fs?.[l.id]||vistasL(x.c).length?'Sigue donde lo dejaste':'Empieza por aquí';t=k==='ver'?l.n:b;q=k==='ver'?`${x.c.n}, paso ${nPaso(x.c,l)} de ${x.c.l.length}`:x.c.n}
-  pon_($('a-sig'),`<div>${mini(z.f,{g:z.g,a:x?z.a:'',c:'azul'})}<span>${g?`<small>${g}</small>`:''}<b>${esc(t)}</b><small>${esc(q)}</small></span></div><button class="pri gran" ${x?'data-sig':'data-r="cam"'}>${x?x.p[0]==='rep'?'Repasar':'Seguir':'Elegir'}</button>`);
+function pintaApr(){const R=miRep(),f=focoHoy(),n=toca().length,c=toca()[0]||cartas()[0];
+  pon_($('a-sig'),`<button class="port" data-er aria-hidden="true" tabindex="-1">${mini(c?c.fen:INI,{g:c?.col==='b'})}</button><div class="pcab"><h1>${c?n?'Tus errores':'Por hoy, nada más':'Aún no hay ejercicios'}</h1><p>${c?n?`${n===1?'Uno toca':n+' tocan'} hoy. Salen de tus partidas.`:'Ningún error toca hoy. Puedes repasarlos igualmente.':'Salen solos de tus errores al revisar una partida.'}</p>${c?`<button class="pri gran" data-er>${n?`Repasar ${Math.min(n,TANDA)}`:'Repasar igualmente'}</button>`:''}</div>`);$('a-tms').textContent=`${ETAPAS.filter(domina).length} de ${ETAPAS.length} dominados`;
   const Q=c=>c.c==='w'?'Con blancas':c.id===aj().rep?.d?'Contra 1.d4':'Contra 1.e4';
-  $('a-apt').hidden=!R.length;pon_($('a-ape'),R.map((c,i)=>{const n=tocanL(c).length;return `<button class="aper" data-cu="${c.id}">${miniL(c.l[0],0,{c:KC[i%5]})}<span><small>${Q(c)}</small><b>${esc(c.n)}</b><i class="prg"><i style="width:${Math.round(prC(c)*100)}%"></i></i><small>${estC(c)}${n?`. ${n} por repasar`:''}</small></span></button>`}).join(''));
+  $('a-apt').hidden=false;$('a-apt').lastElementChild.textContent=R.length?'Cambiar':'Elegir';pon_($('a-ape'),R.map((c,i)=>{const n=tocanL(c).length;return `<button class="aper" data-cu="${c.id}">${miniL(c.l[0],0,{c:KC[i%5]})}<span><small>${Q(c)}</small><b>${esc(c.n)}</b><i class="prg"><i style="width:${Math.round(prC(c)*100)}%"></i></i><small>${estC(c)}${n?`. ${n} por repasar`:''}</small></span></button>`}).join(''));
   const au=!elegida()&&f===focoAuto()&&vivas().some(d=>d.lista&&d.fallos);pon_($('a-foc'),`${fotoE(f,{n:5})}<span><b>${esc(f.n)}</b>${au?'Por lo que fallas en tus últimas partidas':esc(f.tema.n)}</span>`);$('a-foc').dataset.e=f.id;
-  pon_($('a-err'),`${c?mini(c.fen,{g:c.col==='b',n:5,c:'ocre'}):mini(INI,{c:'ocre',n:5})}<span><b>Tus errores</b>${!c?'Salen solos al revisar partidas':n?`Tanda de ${Math.min(n,TANDA)}`:'Hoy no toca ninguno'}</span>`)}
+  pon_($('a-err'),`${c?mini(c.fen,{g:c.col==='b',n:5,c:'ocre'}):mini(INI,{c:'ocre',n:5})}<span><b>Errores por tipo</b>${c?'Elige cuáles repasar':'Salen solos al revisar partidas'}</span>`)}
 const TANDA=10;
-$('v-aprender').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,vu=()=>ve('aprender');if(x.mas)return abreMas(x.mas);if(x.r)return eligeRep();if(x.cu)return abreCurso(curso(x.cu),vu);if(x.e)return abreEt(ETAPAS.find(z=>z.id===x.e),vu);if('sig' in x){const y=primeroA();if(y)hazAp(y.c,y.p[0],vu)}};
+$('v-aprender').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,vu=()=>ve('aprender');if(x.mas)return abreMas(x.mas);if(x.r)return eligeRep();if(x.cu)return abreCurso(curso(x.cu),vu);if(x.e)return abreEt(ETAPAS.find(z=>z.id===x.e),vu);if('er' in x){const t=toca();return entrena((t.length?t:cartas().sort((a,b)=>a.prox-b.prox)).slice(0,TANDA),vu)}};
 let masK='',masP={};
 function abreMas(k){masK=k;ve('mas');pintaMas();scrollTo(0,masP[k]||0)}
 function pintaMas(){const k=masK;$('x-tit').textContent={temas:'Todos los temas',aperturas:'Aperturas',errores:'Tus errores'}[k];const C=cartas(),n=toca().length;let h='',s='';
@@ -588,9 +611,9 @@ const CARTEL={ape:()=>{const x=apeHoy();if(!x)return {t:'Tus aperturas',p:'Ya la
   rev:()=>{const d=sinVer();return d?{t:rival_(d),p:'Partida por revisar',f:finD(d),g:d.yo==='b'}:{t:'Revisar una partida',p:'La próxima que juegues',f:INI}}};
 const HECHO={ape:'Apertura',lin:"Repaso",rep:'Ejercicios',eta:'Tema',par:'Partida',rev:'Revisión'};
 function pintaHoy(){const d=dia(),con=vivas().some(d=>d.lista),r=Plan.racha(dias()),h=new Date(),L=[],est=d.ts.map(([k,n])=>({k,n,x:Math.min(n,hecho(d,k))})),pen=est.filter(t=>t.x<t.n),hec=est.filter(t=>t.x>=t.n);let P,sig=[];
-  if(!con)P=primero();else if(!pen.length){const z=focoHoy(),x=ejE(z);P={t:'Hecho por hoy',p:r.n>1?`${r.n} días seguidos`:'Mañana, más',f:x?.fen||INI,g:x?.col==='b',b:'Seguir un rato',k:'mas'}}
+  if(!con)P=primero();else if(!pen.length){const z=focoHoy(),x=ejE(z);const t=r.n>1?`Hecho. Llevas ${r.n} días seguidos`:'Hecho por hoy',q=REM().find(y=>y.h!==2&&y.c.bw>=65&&gano(y.d)!=='g'&&gano(y.d));P=q?{t,p:`Por si te apetece: aquí ibas ganando contra ${rival_(q.d)} y se escapó.`,f:q.c.fen,g:q.c.col==='b',b:'Jugarla',ir:()=>desde(q.c.fen,q.c.col,{pid:q.c.pid,ply:q.c.ply,v:Math.round(q.c.bw)})}:{t,p:'Lo demás es opcional.',f:x?.fen||INI,g:x?.col==='b',b:'Seguir un rato',k:'mas'}}
   else{const c=t=>{const z=CARTEL[t.k](t.n);return {...z,k:t.k,p:t.x?`Llevas ${t.x} de ${t.n}`:z.p}};P=c(pen[0]);P.b=est.some(t=>t.x)?'Seguir':'Empezar';sig=pen.slice(1).map(c)}
-  primero_=P.ir;pon_($('h-por'),`<button class="port" data-h="${P.k||'ini'}" aria-hidden="true" tabindex="-1">${mini(P.f,{g:P.g,a:P.a,c:'azul'})}</button><div class="pcab"><div><h1>${esc(P.t)}</h1><p>${esc(P.p)}</p></div><button class="play" data-h="${P.k||'ini'}" aria-label="${P.b||'Empezar'}: ${esc(P.t)}"><svg class="ic"><use href="#i-play"/></svg><span>${P.b||'Empezar'}</span></button></div>`);
+  primero_=P.ir;pon_($('h-por'),`<button class="port" data-h="${P.k||'ini'}" aria-hidden="true" tabindex="-1">${mini(P.f,{g:P.g,a:P.a})}</button><div class="pcab"><h1>${esc(P.t)}</h1><p>${esc(P.p)}</p><button class="pri gran" data-h="${P.k||'ini'}">${P.b||'Empezar'}${P.b==='Empezar'?', '+(d.min===60?'1 hora':d.min+' min'):''}</button></div>`);
   $('h-des').hidden=!con;$('h-t').textContent=sig.length?'Después':pen.length?'Tu sesión':'Hecho hoy';$('h-ed').textContent=d.min===60?'1 hora':d.min+' min';$('h-ed').setAttribute('aria-label',`Cambiar la sesión. Ahora, ${d.min} minutos`);
   pon_($('h-l'),sig.map((z,i)=>`<button class="cosa" data-h="${z.k}">${mini(z.f,{g:z.g,a:z.a,n:4,c:KC[1+i%4]})}<span><b>${esc(z.t)}</b>${esc(z.p)}</span><svg class="ic"><use href="#i-de"/></svg></button>`).join('')+(hec.length?`${pen.length?'<h3 class="yah">Hecho hoy</h3>':''}<div class="hechos">${hec.map((t,i)=>`<button data-h="${t.k}"${t.k==='rev'?' disabled':''} aria-label="${HECHO[t.k]}, hecho">${marca_(KC[i%5])}${HECHO[t.k]}</button>`).join('')}</div>`:''));
   for(let i=6;i>=0;i--){const x=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i,12);L.push(`<span class="${D.ajustes['dia-'+Plan.iso(x)]?.fin?'si':''}${i?'':' hoy_'}"><i></i>${'DLMXJVS'[x.getDay()]}</span>`)}
@@ -601,7 +624,7 @@ $('h-l').onclick=e=>{const k=e.target.closest('[data-h]')?.dataset.h;if(k)haz(k)
 /* foto de Hoy para la próxima vez: index.html la pone nada más abrir, mientras se leen los datos. Solo vale el mismo día */
 let fotoT=0,fotoK='';const FOTO=['h-por','h-l','h-ra','i-sem'];
 function foto_(){if(vista!=='hoy'||!lista_||document.hidden)return;const x={d:Plan.iso(new Date()),t:$('h-t').textContent,ed:$('h-ed').textContent,re:$('h-re').textContent,des:$('h-des').hidden,due:$('n-due').hidden?'':$('n-due').textContent,p:{}};
-  for(const id of FOTO)x.p[id]={h:$(id).html_||'',o:$(id).hidden};const k=JSON.stringify(x);if(k===fotoK)return;try{for(const id of FOTO)x.p[id].i=[...$(id).querySelectorAll('.mini')].map(m=>m.firstElementChild?.tagName==='CANVAS'?m.firstElementChild.toDataURL('image/webp',.92):m.firstElementChild?.src||'');localStorage.setItem('aj2-foto1',JSON.stringify(x));fotoK=k}catch(e){try{localStorage.removeItem('aj2-foto1')}catch(x){}}}
+  for(const id of FOTO)x.p[id]={h:$(id).html_||'',o:$(id).hidden};const k=JSON.stringify(x);if(k===fotoK)return;try{for(const id of FOTO)x.p[id].i=[...$(id).querySelectorAll('.mini')].map(m=>m.firstElementChild?.tagName==='CANVAS'?m.firstElementChild.toDataURL('image/webp',.92):m.firstElementChild?.src||'');localStorage.setItem('aj2-foto2',JSON.stringify(x));fotoK=k}catch(e){try{localStorage.removeItem('aj2-foto2')}catch(x){}}}
 /* cambiar la sesión: tiempo, partes y tema, todo en la misma ventana */
 const QUE={ape:'Tu apertura',lin:'Repaso de aperturas',rep:'Ejercicios de tus errores',eta:'Tema',par:'Jugar una partida',rev:'Revisar una partida'};
 function pintaSes(){const d=dia(),e=focoHoy();$('h-min').innerHTML=[10,20,30,60].map(m=>`<button data-m="${m}" aria-pressed="${d.min===m}">${m===60?'1 hora':m+' min'}</button>`).join('');
@@ -1113,7 +1136,7 @@ async function repasa(){if(repOn||!puedeRep())return;repOn=true;let n=0;
 function paraRep(){repYa=false;Motor.cancela('fondo');NATIVA?.despierta(false);luzR?.release?.();luzR=null;if(vista==='progreso')pintaInf()}
 let luzR=null;setInterval(repasa,12000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sucios.size)guardaRep()});
 let infR='';
-function pintaInf(){repU=Date.now();const T=vivas().filter(Informe.vale),box=$('p-inf');box.hidden=T.length<10;if(box.hidden)return;
+function pintaInf(){repU=Date.now();const T=vivas().filter(Informe.vale),box=$('p-inf');box.hidden=T.length<10;$('p-apv').hidden=!box.hidden;ponSec();if(box.hidden)return;
   const nr=k=>k==='todas'?T.length:T.filter(d=>d.tc===k).length;if(!infR)infR=nr('rapid')>=15?'rapid':'todas';
   $('p-inr').innerHTML=[['rapid','Rápidas'],['blitz','Blitz'],['bullet','Bala'],['todas','Todas']].filter(([k])=>nr(k)>=10).map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===infR}">${t}</button>`).join('');
   const I=Informe.haz(T.filter(d=>infR==='todas'||d.tc===infR),d=>Informe.lee(infDe(d)));
@@ -1146,7 +1169,7 @@ function htmlSem(w,t,otra){const d=w.top&&D.partidas[w.top.id],k=d&&d.id+NOTA+d.
   const an=[w.v?anillo(w.g/w.v,COLP.verde[1],`${w.g} de ${w.v}`,'ganadas'):'',w.ses||w.ej?anillo(w.ses/7,COLP.azul[1],w.ses===1?'1 sesión':w.ses+' sesiones',w.ej===1?'1 ejercicio':w.ej+' ejercicios'):''].filter(Boolean),ct=w.tema&&cartas().filter(c=>c.tema===w.tema[0]).sort((a,b)=>a.prox-b.prox)[0];
   return `<div class="h2"><h2>${t}</h2>${w.vale?`<button class="pil" data-vale aria-expanded="${!w.pleg}">${w.pleg?'Ver todo':'Plegar'}</button>`:''}</div>${m?`<button class="joya" data-ver="${esc(d.id)}" data-ply="${m.i+1}">${mini(m.f,{g:d.yo==='b',a:m.u,c:'azul',n:5})}<span>Tu jugada de la semana<strong>${esc(m.t)}</strong>${CLS[m.cls].n}, contra ${esc(rival_(d))}</span></button>`:''}${w.pleg?'':`${an.length?`<div class="anis">${an.join('')}</div>`:''}${Q.length?`<div class="duo">${Q.join('')}</div>`:''}${w.tema?`<${ct?`button data-tema="${esc(w.tema[0])}"`:'div'} class="cosa">${ct?mini(ct.fen,{g:ct.col==='b',c:'rojo',n:4}):''}<span><b>${esc(w.tema[0])}</b>Lo que más se repite: ${w.tema[1]} veces en ${w.tema[2]===1?'1 partida':w.tema[2]+' partidas'}</span>${ct?'<svg class="ic"><use href="#i-de"/></svg>':''}</${ct?'button':'div'}>`:''}${w.sin?`<div class="cosa ya">${marca_('verde')}<span><b>${esc(w.sin)}</b>Antes te salía a menudo; esta semana, ni una vez</span></div>`:''}`}`}
 /* cuadro de color con el visto */
-const marca_=c=>{const [l,d]=COLP[c];return `<i class="mini letra" data-ok="1" style="background:repeating-conic-gradient(${d} 0 25%,${l} 0 50%) 0 0/50% 50%"><svg class="ic"><use href="#i-ok"/></svg></i>`};
+const marca_=c=>{const [l,d]=COLP.mesa;return `<i class="mini letra" data-ok="1" style="background:repeating-conic-gradient(${d} 0 25%,${l} 0 50%) 0 0/50% 50%"><svg class="ic"><use href="#i-ok"/></svg></i>`};
 const semana_=k=>Informe.semana(Informe.lunes(Date.now(),k),dias(),vivas());
 function pintaSemH(){const b=$('i-sem');if(!lista_)return;const w=semana_(-1);semId=w.id;b.hidden=!(w.ses||w.Q.length);if(!b.hidden)pon_(b,htmlSem({...w,vale:1,pleg:aj().semv===w.id},'Tu semana pasada',pintaSemH))}
 function pintaSemP(){let w=semana_(0),t='Esta semana';if(!w.hay){w=semana_(-1);t='La semana pasada'}$('p-sem').hidden=!w.hay;if(w.hay)pon_($('p-sem'),htmlSem(w,t,pintaSemP))}
@@ -1158,7 +1181,7 @@ $('a-ani').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)retur
 
 /* ---------- sonido y vibración ---------- */
 const temaD=()=>document.documentElement.dataset.theme||'auto',pintaTem=()=>document.querySelectorAll('#a-tem button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===temaD()));
-$('a-tem').onclick=e=>{const b=e.target.closest('button');if(!b)return;ponTema(b.dataset.k);try{localStorage.setItem('aj2-tema',b.dataset.k)}catch(x){}pintaTem()};
+$('a-tem').onclick=e=>{const b=e.target.closest('button');if(!b)return;ponTema(b.dataset.k);marco?.contentWindow.tema?.();try{localStorage.setItem('aj2-tema',b.dataset.k)}catch(x){}pintaTem()};
 function pintaSon(){const o=Sonido.o,p=(i,v)=>document.querySelectorAll(`#${i} button`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===v));p('a-son',o.s);p('a-vib',o.v);$('a-vib_').hidden=!Sonido.vibra();document.querySelectorAll('#a-cua button').forEach(b=>b.setAttribute('aria-pressed',o[b.dataset.k]));$('a-cua_').hidden=!o.s&&(!o.v||!Sonido.vibra())}
 $('a-son').onclick=$('a-vib').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=e.currentTarget.id==='a-son';Sonido.pon({[s?'s':'v']:+b.dataset.k});pintaSon();Sonido.da('captura',s?'s':'v')};
 $('a-cua').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;const n=!Sonido.o[k];Sonido.pon({[k]:n});pintaSon();if(n)Sonido.da(k==='m'?'mueve':'bien')};
@@ -1168,11 +1191,19 @@ function stats(){const L=vivas().filter(d=>d.lista&&d.yo&&!d.de).sort((a,b)=>a.a
   for(const d of L){const s0=d.fen0?turno(d.fen0):'w';for(const [i,cl,t,f] of d.fallos||[]){if(((i%2===0)===(s0===d.yo))&&cl!=='imp'){tem[t]=(tem[t]||0)+1;fas[f]++;if(cl==='grave')gr++}}}
   return {L,tem,fas,gr,pre:L.map(d=>d.yo==='w'?d.pw:d.pb).filter(Number.isFinite)}}
 const barras=(o,n)=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),M=Math.max(1,...e.map(x=>x[1]));const f=([k,v],i)=>{const t=!n&&cartas().some(c=>c.tema===k);return `<${t?`button data-tema="${esc(k)}"`:'div'} class="bar" style="--w:${v/M*100}%;--c:${COLP[KC[(i+1)%5]][1]}"><span>${esc(n?n[k]:k)}</span><b>${v}</b><i></i></${t?'button':'div'}>`};return e.slice(0,5).map(f).join('')+(e.length>5?`<details class="mas"><summary>Ver los otros ${e.length-5}</summary>${e.slice(5).map(f).join('')}</details>`:'')||'<p class="mu">Ningún error registrado.</p>'};
-const anillo=(x,c,t,p,n)=>`<div class="ani"><svg width="66" height="66" viewBox="0 0 66 66" aria-hidden="true">${n?`<text x="33" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${n}</text>`:''}<circle cx="33" cy="33" r="27" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="33" cy="33" r="27" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="${x>0?'round':'butt'}" stroke-dasharray="${Math.max(0,Math.min(1,x))*169.6} 170" transform="rotate(-90 33 33)"/></svg><span><b>${t}</b>${p}</span></div>`;
-function pintaPro(){pintaSemP();const s=stats(),n=s.L.length;$('p-vac').hidden=!!n;$('p-con').hidden=!n;requestAnimationFrame(()=>setTimeout(()=>{if(vista==='progreso')pintaInf()}));if(!n)return;
+const anillo=(x,c,t,p)=>`<p class="res_"><b>${t}</b>${p}</p>`;
+let secP='res',perP='todo';
+function ponSec(){document.querySelectorAll('#p-tab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===secP));document.querySelectorAll('#v-progreso [data-de]').forEach(x=>x.classList.toggle('fuera',!x.dataset.de.split(' ').includes(secP)))}
+$('p-tab').onclick=e=>{const b=e.target.closest('button');if(b){secP=b.dataset.s;ponSec();scrollTo(0,0);pintaPro()}};$('p-per').onclick=e=>{const b=e.target.closest('button');if(b){perP=b.dataset.k;pintaNum()}};
+/* los números salen del resultado de todas las partidas; los que dependen del análisis dicen sobre cuántas se han contado */
+function pintaNum(){const h=new Date(),t0=perP==='mes'?+new Date(h.getFullYear(),h.getMonth(),1):perP==='ano'?+new Date(h.getFullYear(),0,1):0;document.querySelectorAll('#p-per button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===perP));
+  const L=vivas().filter(d=>d.yo&&!d.de&&gano(d)&&d.alta>=t0),pj=(n,t)=>n+' '+(n===1?'partida':'partidas'),fila=(t,F)=>{const n=F.length;if(!n)return '';const g=F.filter(d=>gano(d)==='g').length,x=F.filter(d=>gano(d)==='t').length,p=Math.round(g/n*100);return `<div class="nfi"><p><b>${t}</b><span>ganas el ${p} %</span></p><div class="npi" role="img" aria-label="${g} ganadas, ${x} tablas, ${n-g-x} perdidas"><i class="g" style="flex:${g}"></i><i class="t" style="flex:${x}"></i><i class="p" style="flex:${n-g-x}"></i></div><small>${pj(n)}: ${g} ganadas, ${x} tablas, ${n-g-x} perdidas</small></div>`};
+  const A=L.filter(d=>d.ev?.length>6),ext=d=>{let a=100,b=0;d.ev.forEach((e,i)=>{if(!e||i<6)return;let w=W({cp:e[0],mate:e[1],...e[4]});if(d.yo==='b')w=100-w;a=Math.min(a,w);b=Math.max(b,w)});return [a,b]};let re=0,es=0;for(const d of A){const [a,b]=ext(d);if(gano(d)==='g'&&a<=20)re++;if(gano(d)==='p'&&b>=80)es++}
+  pon_($('p-num'),L.length?[fila('En total',L),fila('Con blancas',L.filter(d=>d.yo==='w')),fila('Con negras',L.filter(d=>d.yo==='b')),fila('Rápidas',L.filter(d=>d.tc==='rapid')),fila('Blitz',L.filter(d=>d.tc==='blitz')),fila('Bala',L.filter(d=>d.tc==='bullet'))].join('')+(A.length?`<div class="ndo"><p><b>${re}</b>Ibas perdiendo y ganaste</p><p><b>${es}</b>Ibas ganando y perdiste</p></div><small class="mu">Contado en ${A.length===1?'la partida revisada':`las ${A.length} partidas revisadas`} de ${perP==='todo'?'siempre':perP==='ano'?'este año':'este mes'}.</small>`:''):`<p class="mu">No hay partidas tuyas ${perP==='mes'?'este mes':perP==='ano'?'este año':'todavía'}.</p>`)}
+function pintaPro(){ponSec();pintaNum();pintaSemP();const s=stats(),n=s.L.length;$('p-vac').hidden=!!n;$('p-con').hidden=!n;requestAnimationFrame(()=>setTimeout(()=>{if(vista==='progreso')pintaInf()}));if(!n)return;
   const u=s.pre.slice(-10),v=s.L.filter(d=>gano(d)==='g').length,z=nivel_();$('p-cif').innerHTML=u.length?`<b>${Math.round(u.reduce((a,b)=>a+b,0)/u.length)}<small> %</small></b><span class="mu">Precisión media, ${u.length>1?`últimas ${u.length} partidas`:'una partida'}</span>`:'';
-  $('p-ani').innerHTML=anillo(v/n,COLP.verde[1],`${v} de ${n}`,'ganadas')+anillo((z.n-1)/7,COLP.ocre[1],`Nivel ${z.n} de 8`,z.fa?`${z.fa===1?'Falta 1 tema':`Faltan ${z.fa} temas`} para el ${z.n+1}`:'Todos los temas');
-  $('p-tem').innerHTML=`<p class="mu pq" style="margin:4px 0 6px">${(s.gr/n).toFixed(1).replace('.',',')} errores graves por partida</p>`+barras(s.tem);$('p-fas').innerHTML=barras(s.fas,{apertura:'Apertura (10 primeras jugadas)',medio:'Medio juego',final:'Final'});
+  $('p-ani').innerHTML=`<p class="res_"><b>${(s.gr/n).toFixed(1).replace('.',',')}</b>errores graves por partida</p><p class="res_"><b>${ETAPAS.filter(domina).length}</b>temas dominados, de ${ETAPAS.length}</p>`;
+  $('p-tem').innerHTML=barras(s.tem);$('p-fas').innerHTML=barras(s.fas,{apertura:'Apertura (10 primeras jugadas)',medio:'Medio juego',final:'Final'});
   const g=$('g-prec'),w=g.clientWidth||340,p=s.pre.slice(-20);g.style.display=p.length<2?'none':'';if(p.length>1){const lo=Math.max(0,Math.floor((Math.min(...p)-8)/10)*10),X=i=>20+i*(w-64)/(p.length-1),Yy=q=>136-(q-lo)/(100-lo)*112,L=p.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Yy(q).toFixed(1)).join('');
   g.setAttribute('viewBox',`0 0 ${w} 150`);g.innerHTML=`<path d="${L}L${X(p.length-1)} 150L20 150Z" fill="var(--sup)"/>`+[lo,100].map(q=>`<path d="M20 ${Yy(q)}H${w-20}" stroke="var(--line)"/><text x="${w-20}" y="${Yy(q)-4}" text-anchor="end" font-size="13" fill="var(--mute)">${q}</text>`).join('')+`<path d="${L}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(p.length-1)}" cy="${Yy(p.at(-1))}" r="6" fill="var(--pri)"/>`}
   const pl=aj().plan;if(pl){$('p-plan').innerHTML=rico(pl);$('p-plan').classList.remove('mu')}$('p-pide').hidden=!sample&&!SOLO;if(!pideP)$('p-pide').textContent=sample?(pl?'Actualizar plan':'Pedir plan'):'Pedir plan en la app de Claude'}
@@ -1184,7 +1215,7 @@ Partidas revisadas: ${s.L.length}. Precisión por partida: ${s.pre.join(', ')}. 
   catch(e){$('p-plan').textContent=fallo(e)}pideP=false;b.disabled=false;pintaPro()};
 
 /* ---------- app Android: botón atrás y lo que se comparte desde la app de chess.com (PGN o enlace) ---------- */
-window.atrasApp=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(FULL.includes(vista)){history.back();return true}if(vista!=='hoy'){ve('hoy');return true}return false};
+window.atrasApp=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(vista==='libros'&&marco?.contentWindow.atras?.())return true;if(FULL.includes(vista)){history.back();return true}if(vista!=='hoy'){ve('hoy');return true}return false};
 function recogeCompartido(){
   const t=NATIVA?.compartido();if(!t)return false;
   if(t==='ir:entrenar'){alHoy();return false}

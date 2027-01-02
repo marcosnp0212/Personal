@@ -126,7 +126,7 @@ const Detalle=(()=>{
     const es=mv&&u_(mv)===u_(B),mal=mv&&!es&&b,cl=mal?clasUna(Wde(a,c),Wde(b,c),false):null,M=mal&&cl.drop>=5?motivo({fen,mv,a,b,mia,prev}):null,fin=L.n==='mate'&&B.san.includes('#');
     if(M)pon(tu?`Qué falla con ${san(mv.san)}`:`Qué falla con ${san(mv.san)}`,[M.que,doble(mv,b,c,me),...donde(mv,b,c,me,M.que),...cambios(fen,juega(mv.fen,b.pv,6).length?asentada(mv,b):mv.fen,c,me).con.filter(x=>x.k==='par'||x.k==='dob'&&!/columna/.test(M.que)).slice(0,1).map(x=>pun(x.t))]);
     const Q=quiere(fen,a,c,me,L);
-    if(Q)pon(tu?'Qué quiere el rival':'Qué quieres tú',[Q.t]);
+    if(Q&&!fin)pon(tu?'Qué quiere el rival':'Qué quieres tú',[Q.t]);
     else if(ame&&a.am&&!jaque(fen)&&Wde(a.am,otro(c))-Wde(a,otro(c))<4)pon('Qué quiere el rival',['Nada serio por ahora: aunque pasaras el turno, la partida casi no cambiaría.']);
     /* qué consigue */
     const k=asienta(ls),mat=Math.abs(L.g||0)>=2||/mate|corona|tablas|unica/.test(L.n),D=fin||mat?{pro:[],con:[]}:cambios(fen,ls[k].fen,c,me),fr=Q&&!fin&&L.n!=='mate'?frena(fen,B,ls,Q,me):null,pre=fin||mat||/^(amenaza|recaptura|jaque)$/.test(L.n)||/\d+\.(?:…)?\S/.test(L.t)?null:prepara(B,a,c,L.t);

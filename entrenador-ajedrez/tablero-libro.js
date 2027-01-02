@@ -24,6 +24,6 @@ export function tablero(){
     const s=e.pointerType==='touch'?.55:0;ar.p.style.transform=`translate(${e.clientX-ar.l-ar.w/2}px,${e.clientY-ar.t-ar.w*(.5+s)}px)`});
   const fin=e=>{if(!ar||e.pointerId!==ar.id)return;const g=ar;ar=null;g.p.classList.remove('coge');if(g.va){const i=e.type==='pointerup'?donde(e):-1;if(i>=0&&i!==g.i&&L.some(m=>m.a===nom(i))){sitio(g.p,i);lleva(i,true);return}g.p.classList.add('mueve');sitio(g.p,g.i)}else if(g.ya)suelta()};
   c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin);
-  /* marcas que trae el diagrama del libro: [[casilla 0-63, '*' | 'o' | 'x']] */
-  const marca=M=>{for(const [i,k] of M||[]){const e=el('div','mk');e.textContent=k==='x'?'✕':k==='o'?'●':'★';sitio(e,i);c.append(e)}};
+  /* marcas que trae el diagrama del libro: [[casilla 0-63, '*' | 'o' | 'x'  o un color: v r z a]] */
+  const marca=M=>{for(const [i,k] of M||[]){if('vrza'.includes(k)){const f=el('div','mk co-'+k);sitio(f,i);c.prepend(f);continue}const e=el('div','mk');e.textContent=k==='x'?'✕':k==='o'?'●':'★';sitio(e,i);c.append(e)}};
   return {el:t,pon,marca,juega(o){J=o;c.classList.toggle('viva',!!o);suelta()},gira(g){if(g===gira)return;gira=g;coord();pon(fen)},get girado(){return gira}}}

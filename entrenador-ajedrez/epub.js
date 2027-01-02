@@ -41,5 +41,6 @@ export function bloques(t,base,css={}){
         if(BLO.has(t)){cierra();abre=null;if(/^h\d$/.test(t)){q.h=+t[1];q.b=0}if(t==='li')q.li=1;baja(h,q);cierra();abre=null}else baja(h,q)}}};
   baja(r.querySelector('body')||r.documentElement,{});cierra();
   /* letra capital suelta: «E» + «l ajedrez…» o imagen de la letra + resto en minúscula */
-  for(let i=0;i<B.length-1;i++){const a=B[i],b=B[i+1];if(b.k!=='p'||!/^[\p{Ll}]/u.test(b.x))continue;let l='';if(a.k==='p'&&/^\p{Lu}$/u.test(a.x))l=a.x;else if(a.k==='d')l=(/(?:^|\/)([A-ZÑÁÉÍÓÚ])\.(?:png|jpe?g|gif|svg)$/.exec(a.src)||[])[1]||'';if(l){b.x=l+b.x;if(b.f)b.f=b.f.map(([p,q,k])=>[p+1,q+1,k]);if(a.id)b.id=[...a.id,...(b.id||[])];B.splice(i,1)}}
+  for(let i=0;i<B.length-1;i++){const a=B[i],b=B[i+1];if(b.k!=='p'||!/^\p{L}/u.test(b.x))continue;let l='';if(a.k==='p'&&/^\p{Lu}$/u.test(a.x))l=a.x;else if(a.k==='d')l=(/(?:^|\/)([A-ZÑÁÉÍÓÚ])\.(?:png|jpe?g|gif|svg)$/.exec(a.src)||[])[1]||'';/* hay libros que ponen la letra dibujada y además la palabra entera: «D» + «desde» */
+    if(l){const ya=b.x[0].toUpperCase()===l&&(b.x[0]===l||l!=='L');if(!ya&&/^\p{Lu}/u.test(b.x))continue;b.x=ya?l+b.x.slice(1):l+b.x;if(b.f&&!ya)b.f=b.f.map(([p,q,k])=>[p+1,q+1,k]);if(a.id)b.id=[...a.id,...(b.id||[])];B.splice(i,1)}}
   return B}

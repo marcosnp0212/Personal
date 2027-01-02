@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#ffffff</item>
-        <item name="android:navigationBarColor">#ffffff</item>
+        <item name="android:statusBarColor">#ebe1cf</item>
+        <item name="android:navigationBarColor">#ebe1cf</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:windowLightNavigationBar" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">true</item>
     </style>
     <style name="TemaNoche" parent="Tema"><item name="android:windowBackground">@color/fondoNoche</item></style>
-    <color name="fondoNoche">#0f1626</color>
-    <color name="fondo">#ffffff</color>
+    <color name="fondoNoche">#1c1916</color>
+    <color name="fondo">#ebe1cf</color>
 </resources>

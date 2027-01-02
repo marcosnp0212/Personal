@@ -30,23 +30,28 @@ class Tablero{
     for(const [sq,x] of this.pz)this.sit(x.el,sq);
     if(o.quieto){this.pzs.offsetWidth;this.pzs.classList.remove('quieto')}
     this.jaque=c.in_check()?[...nue].find(([,k])=>k===c.turn()+'k')?.[0]:null;
+    // mate: el rey da un salto y su casilla queda en verde si lo das tú, en rojo si te lo dan
+    this.mate=this.jaque&&c.in_checkmate()?{sq:this.jaque,bien:(c.turn()==='w')===!!o.gir}:null;
+    if(this.mate&&fA!==o.fen&&nl&&nl<=2&&this.el.offsetParent&&!matchMedia('(prefers-reduced-motion:reduce)').matches)this.pz.get(this.mate.sq)?.el.animate([{translate:'0 0'},{translate:'0 -24%',easing:'ease-in',offset:.4},{translate:'0 0',easing:'ease-out',offset:.72},{translate:'0 -6%',easing:'ease-in',offset:.86},{translate:'0 0'}],{duration:360,delay:170,easing:'cubic-bezier(.23,1,.32,1)'});
     // suena solo si el cambio es de una jugada, no al abrir otra posición
     if(!o.mudo&&fA!==o.fen&&nl&&nf&&nl<=2&&nf<=2&&this.el.offsetParent)Sonido.da(this.jaque?'jaque':nl===2&&nf===1?'captura':'mueve');
     this.el.style.touchAction=o.mover?'none':'manipulation';
     this.flechas(o.fle);this.pinta();
-    const i=o.ins;this.ins.innerHTML=i&&CLS[i.cls]?`<b style="${this.en(i.sq)};--c:${CLS[i.cls].c}">${CLS[i.cls].s}</b>`:'';
+    const i=o.ins;this.ins.innerHTML=this.mate?`<b style="${this.sello(this.mate.sq)};--c:${this.mate.bien?'#2f5d56':'#a8432a'}">#</b>`:i&&CLS[i.cls]?`<b style="${this.sello(i.sq)};--c:${CLS[i.cls].c}">${CLS[i.cls].s}</b>`:'';
   }
   sit(el,sq){const [x,y]=this.xy(sq);el.style.transform=`translate(${x*100}%,${y*100}%)`}
   en(sq){const [x,y]=this.xy(sq);return `left:${x*12.5}%;top:${y*12.5}%`}
-  coord(){const F=this.o.gir?'hgfedcba':'abcdefgh';let h='';for(let i=0;i<8;i++){h+=`<s class="${i%2?'l':'d'}" style="left:${i*12.5+9.6}%;bottom:.3%">${F[i]}</s><s class="${i%2?'d':'l'}" style="left:.8%;top:${i*12.5+.4}%">${this.o.gir?i+1:8-i}</s>`}this.cas.innerHTML=h}
+  /* el sello va en la esquina de arriba a la derecha, sin salirse del tablero */
+  sello(sq){const [x,y]=this.xy(sq);return `left:${(x+(x===7?.755:.81))*12.5}%;top:${(y+(y?.2:.245))*12.5}%`}
+  coord(){const F=this.o.gir?'hgfedcba':'abcdefgh';let h='';for(let i=0;i<8;i++){h+=`<s class="c" style="left:${i*12.5}%">${F[i]}</s><s class="r" style="top:${i*12.5}%">${this.o.gir?i+1:8-i}</s>`}this.cas.innerHTML=h}
   flechas(fs){this.fle.innerHTML=(fs||[]).filter(f=>f&&f.u).map(f=>{
-    const [a,b]=this.xy(f.u.slice(0,2)),[c,d]=this.xy(f.u.slice(2,4)),dx=c-a,dy=d-b,L=Math.hypot(dx,dy)||1,x=dx/L,y=dy/L,X=c+.5,Y=d+.5,w=.09,hb=.36;
+    const [a,b]=this.xy(f.u.slice(0,2)),[c,d]=this.xy(f.u.slice(2,4)),dx=c-a,dy=d-b,L=Math.hypot(dx,dy)||1,x=dx/L,y=dy/L,X=c+.5,Y=d+.5,w=.0475,hb=.3;
     const p=(u,v)=>`${(X-x*u-y*v).toFixed(3)},${(Y-y*u+x*v).toFixed(3)}`,l=L-.3;
-    return `<polygon points="${[p(l,w),p(hb,w),p(hb,.25),p(-.05,0),p(hb,-.25),p(hb,-w),p(l,-w)].join(' ')}" fill="${f.c}" opacity=".88"/>`}).join('')}
+    return `<polygon points="${[p(l,w),p(hb,w),p(hb,.17),p(-.02,0),p(hb,-.17),p(hb,-w),p(l,-w)].join(' ')}" fill="${f.c}"/>`}).join('')}
   pinta(){
-    const h=[],o=this.o;(o.ult||[]).forEach(s=>h.push(`<i class="u" style="${this.en(s)}"></i>`));
+    const h=[],o=this.o;(o.ult||[]).forEach((s,i)=>h.push(`<i class="${i?'v':'u'}" style="${this.en(s)}"></i>`));
     (o.marca||[]).forEach(s=>h.push(`<i class="m" style="${this.en(s)}"></i>`));
-    if(this.jaque)h.push(`<i class="j" style="${this.en(this.jaque)}"></i>`);
+    if(this.jaque)h.push(`<i class="j${this.mate?.bien?' ok':''}" style="${this.en(this.jaque)}"></i>`);
     if(this.sel){h.push(`<i class="s" style="${this.en(this.sel)}"></i>`);const v=new Set();for(const m of this.legal())if(m.from===this.sel&&!v.has(m.to)){v.add(m.to);h.push(`<i class="${m.captured?'c':'p'}" style="${this.en(m.to)}"></i>`)}}
     this.mar.innerHTML=h.join('');
   }

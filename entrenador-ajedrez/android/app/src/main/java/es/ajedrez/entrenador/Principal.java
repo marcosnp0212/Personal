@@ -77,7 +77,7 @@ public class Principal extends Activity {
     private void pintaBarras(String tema) {
         boolean noche = tema.isEmpty() ? (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES : tema.equals("dark");
         if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setSplashScreenTheme(noche ? R.style.TemaNoche : R.style.Tema);
-        int color = noche ? 0xff0f1626 : 0xffffffff, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        int color = noche ? 0xff1c1916 : 0xffebe1cf, claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         web.setBackgroundColor(color);
         getWindow().setBackgroundDrawable(new ColorDrawable(color));
         getWindow().setStatusBarColor(color);

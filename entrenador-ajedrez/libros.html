@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Libros</title>
+<link rel="stylesheet" href="merida.css"><link rel="stylesheet" href="leer.css"><link rel="stylesheet" href="libros.css"><style>:root{color-scheme:light}html,body{margin:0;height:100%;background:light-dark(#ebe1cf,#1c1916)}</style></head><body>
+<script type="module">
+/* La pantalla de Libros va en su propia página, dentro de la app: así sus estilos no se mezclan con los demás. */
+import {pantalla} from './libros.js';
+const A=parent!==window&&parent.Libros_||{};const B=pantalla(document.body,{cursos:()=>A.cursos?.()||[],indice:A.indice,alLeer:A.leyendo});
+window.atras=()=>B.atras();window.repinta=()=>B.pinta();window.titulo=()=>B.leyendo;
+window.tema=()=>{let t='light';try{t=parent.document.documentElement.dataset.theme||'light dark'}catch(e){}const r=document.documentElement;r.style.colorScheme=t;r.classList.toggle('noche',t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};window.tema();
+</script></body></html>
