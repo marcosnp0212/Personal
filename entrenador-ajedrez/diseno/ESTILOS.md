@@ -67,3 +67,7 @@ Tira de jugadas, barra de ventaja pegada al tablero, tablero, explicación, grá
 - Lector: un solo tablero, fijo arriba (a la derecha en pantalla ancha). Lo mueven las jugadas del texto, las flechas y la mano. Los diagramas del texto no se mueven ni se insertan tableros.
 - Sin difuminados: la barra inferior es lisa.
 - Los avisos dicen el hecho, sin animar ni reñir.
+
+## Textos
+- Tono de manual: el hecho, el motivo y la línea. Sin ánimos, metáforas, coletillas ni consejos que valgan para cualquier posición.
+- Si una frase no cambia lo que se sabe de la posición, no se pone.

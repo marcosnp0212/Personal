@@ -163,7 +163,7 @@ function estado(a,b,c,mia){
   const v0=(p,q)=>mia?p:q,x=nivelV(a,c),y=nivelV(b,c),S=mia?'':'El rival ',E=mia?'estabas':'estaba',ES=mia?'estás':'está',Q=mia?'sigues':'sigue';
   const n=v=>({5:'con mate forzado',4:'ganando',3:'ganando',2:'bastante mejor',1:'algo mejor',0:'en igualdad','-1':'algo peor','-2':'bastante peor','-3':'perdiendo','-4':'perdiendo','-5':'con mate en contra'}[v]);
   if(x<0&&(x===y||(x<=-3&&y<=-3&&y>-5)))return pun(`${mia?'Ya':'El rival ya'} ${E} ${n(x)} y ahora más todavía (${evTxt(a)} a ${evTxt(b)})`);
-  if(x===y||(x>=3&&y>=3))return pun(`${S}${Q} ${x>=3?'ganando':n(y)}, pero ${x>0&&y>0?'con menos margen':v0('has cedido','ha cedido')+' algo de terreno'} (${evTxt(a)} a ${evTxt(b)})`);
+  if(x===y||(x>=3&&y>=3))return pun(`${S}${Q} ${x>=3?'ganando':n(y)}, pero ${x>0&&y>0?'con menos ventaja':v0('has cedido','ha cedido')+' algo de terreno'} (${evTxt(a)} a ${evTxt(b)})`);
   return pun(`${S}${E} ${n(x)} y ahora ${ES} ${n(y)} (${evTxt(a)} a ${evTxt(b)})`);
 }
 
@@ -174,7 +174,7 @@ function motivo({fen,mv,a,b,mia=true,prev=null,am=a.am||null}){
   const LB=balance(fen,a.pv,c),B=LB.ls[0],vivo=b&&b.pv&&b.term==null,LR=vivo?balance(fT,b.pv,c,mv.captured||null):{g:null,ls:[]},R=LR.ls[0];
   const nB=B?san(B.san):'',nR=R?san(R.san):'',L=logro(fen,a,{prev,am});
   const EST=estado(a,b,c,mia),mej=B?`Mejor era ${nB}${L.t?': '+L.t:LB.ls.length>2?'. La idea del motor es '+hasta(fen,LB.ls,2):''}.`:'';
-  const PI={cap:'Hay una captura buena. Compara todas las que tienes.',col:'Antes de mover, mira qué piezas tuyas están atacadas.',mat:'Hay mate. Mira primero todos los jaques.',rey:'Tu rey está en peligro. Busca cómo protegerlo.',dob:'Busca una jugada que ataque dos cosas a la vez.',cal:'Busca la jugada más forzada: jaques, capturas y amenazas.',riv:'Piensa en la respuesta más incómoda del rival.',pos:'No hay táctica directa. Busca la jugada que más mejora tus piezas o tu rey.'};
+  const PI={cap:'Hay una captura buena. Compara todas las que tienes.',col:'Antes de mover, mira qué piezas tuyas están atacadas.',mat:'Hay mate. Empieza por los jaques.',rey:'Tu rey está en peligro. Busca cómo protegerlo.',dob:'Busca una jugada que ataque dos cosas a la vez.',cal:'Busca la jugada más forzada: jaques, capturas y amenazas.',riv:'Piensa en la respuesta más incómoda del rival.',pos:'No hay táctica directa. Busca la jugada que mejora la posición de tus piezas.'};
   const piB=/mate/.test(L.n)?PI.mat:L.n==='Ataque doble'?PI.dob:B&&B.captured&&L.g>=1?PI.cap:L.g>=1?PI.cal:null;
   const o=(tema,que,pista,mejor=mej,est=EST,falta=false)=>({tema,que:pun(que),mejor,estado:est,falta,pista:pista||PI.pos,texto:[pun(que),mejor,est].filter(Boolean).join(' ')});
   const mA=a.mate!=null&&a.mate*s>0,mAc=a.mate!=null&&a.mate*s<0,mB=b.mate!=null&&b.mate*s<0;
@@ -195,7 +195,7 @@ function motivo({fen,mv,a,b,mia=true,prev=null,am=a.am||null}){
     return o('Recaptura olvidada',`${v('El rival acaba','Acabas')} de capturar en ${prev.to} y ${v('no recapturas','el rival no recaptura')}: ${v('te quedas','se queda')} sin ${cuenta([prev.captured])}${ademas()}`,PI.cap)}
   if(R&&pg!=null&&pg<=-1&&!LR.lejos&&!LR.da&&(dif==null||dif>=1)&&LR.pe.length){
     const P=trato(LR.pe,LR.ga)+(LR.corR?` y ${v('el rival corona','coronas')}`:''),ya=gg!=null&&gg<=-1&&LB.pe.length&&!LB.da&&!LB.lejos&&(a.mate!=null||a.cp*s<=gg*50),T0=tabl(fen),T1=tabl(fT),lin=hasta(fT,LR.ls,LR.k);
-    const pierde=ya?`Ya había que perder ${trato(LB.pe,LB.ga)}, pero así ${v('pierdes','pierde')} más: ${P}`:`${v('Pierdes','El rival pierde')} ${P}`;
+    const pierde=ya?`Era inevitable perder ${trato(LB.pe,LB.ga)}, pero así ${v('pierdes','pierde')} más: ${P}`:`${v('Pierdes','El rival pierde')} ${P}`;
     // si la cuenta es de un peón y la caída es mucho mayor, el peón no lo explica todo
     // ¿y si recapturo? solo si el motor lo ha mirado
     const rcp=(()=>{const x=b.rc;if(!x?.pv?.length||!R.captured)return '';const m=juega(R.fen,[x.u])[0];if(!m)return '';const f=juega(m.fen,x.pv,1)[0],l=logro(m.fen,x,{prev:m}).t;return f?`. Recapturar con ${san(m.san)} no ${v('te ','')}arregla nada: sigue ${san(f.san)}${l?', que '+l:''}`:''})();

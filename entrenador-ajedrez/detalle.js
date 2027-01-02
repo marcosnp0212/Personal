@@ -34,7 +34,7 @@ const Detalle=(()=>{
       let echa=false;for(const i of [-1,1])for(let s=mueve_(x,i,d);s;s=mueve_(s,0,d))if(T1[s]?.t==='p'&&T1[s].c!==c)echa=true;
       if(def&&!echa)add('fue',`el caballo queda en ${x} defendido por un peón y ningún peón contrario puede echarlo`)}
     if(!B.captured&&nj<=20){const e=!enr(fen,c)&&enr(B.fen,c);if(e&&!/enroc/.test(ya))add('enp',tu?`ya puedes enrocar en ${e}`:`el rival ya puede enrocar en ${e}`)}
-    if('nb'.includes(B.piece)&&nj<=20){const n=CEN.filter(s=>ataca(T1,x).includes(s)),n0=CEN.filter(s=>ataca(T0,B.from).includes(s));if(n.length>n0.length)add('cen',n.length>1?`vigila el centro: ${ye(n)}`:`vigila ${n[0]}, en pleno centro`)}
+    if('nb'.includes(B.piece)&&nj<=20){const n=CEN.filter(s=>ataca(T1,x).includes(s)),n0=CEN.filter(s=>ataca(T0,B.from).includes(s));if(n.length>n0.length)add('cen',n.length>1?`vigila el centro: ${ye(n)}`:`vigila ${n[0]}, una casilla central`)}
     if(B.piece==='p'&&!B.captured){const s=Object.keys(T1).filter(s=>s!==x&&T1[s].c===c&&'bqr'.includes(T1[s].t)&&T0[s]).map(s=>[s,ataca(T1,s).filter(z=>T1[z]?.c!==c).length-ataca(T0,s).filter(z=>T0[z]?.c!==c).length]).sort((a,b)=>b[1]-a[1])[0];
       if(s&&s[1]>=3&&!ya.includes(s[0]))add('abr',`abre camino ${a_(de_(T1[s[0]].t,s[0]))}`)}
     if(B.piece==='r'&&!/columna/.test(ya)&&B.from[0]!==x[0]&&!Object.keys(T1).some(z=>z[0]===x[0]&&T1[z].t==='p'))add('col',`la torre queda en la columna ${x[0]}, que no tiene peones`);
@@ -53,7 +53,7 @@ const Detalle=(()=>{
   /* qué le hace la buena a esa idea */
   function frena(fen,B,ls,Q,S){
     const x=Q.x,T0=tabl(fen),c=B.color,tu=c===S,sx=san(x.san),q=T0[x.from];
-    if(B.captured&&B.to===x.from)return {k:'quita',t:`quita de en medio ${el_(x.piece)} que iba a jugar ${sx}`};
+    if(B.captured&&B.to===x.from)return {k:'quita',t:`elimina ${el_(x.piece)} que iba a jugar ${sx}`};
     const L=jaque(B.fen)?legales(B.fen):legales(B.fen),y=L.find(m=>m.from===x.from&&m.to===x.to);
     if(!y)return jaque(B.fen)?null:{k:'impide',t:`impide ${sx}`};
     const B0=blancos(x.fen,x.to).map(b=>b.sq);
@@ -63,29 +63,6 @@ const Detalle=(()=>{
     if(nd(T1,x.to)>nd(T0,x.to))return {k:'vigila',t:`vigila ${x.to}, la casilla de esa jugada`};
     if(ls[1]&&ls[1].from===x.from&&ls[1].to===x.to&&ls[2]){const h=hecho(ls[1].fen,u_(ls[2]));return h?{k:'igual',t:`si aun así juega ${sx}, ${tu?'contestas':'el rival contesta'} ${san(ls[2].san)}, que ${h}`.replace('juega',tu?'el rival juega':'juegas')}:null}
     return null}
-  const IDEA={mate:'Antes de nada, mira todos los jaques. Muchos mates empiezan por uno que parecía no llevar a nada.',
-    quita:'Si una pieza rival está a punto de saltar a una casilla que te molesta, mira si puedes cambiarla antes.',
-    impide:'Pregúntate siempre qué jugaría el rival si le tocara mover dos veces. A veces la mejor jugada es no dejarle.',
-    aparta:'Si van a atacar una pieza tuya, muévela antes a una casilla mejor y te ahorras perder tiempo después.',
-    vigila:'Para frenar una idea no hace falta bloquearla: basta con vigilar la casilla que necesita.',
-    prepara:'Una jugada tranquila casi siempre prepara la siguiente. Pregúntate qué harías si te dejaran mover otra vez.',
-    dob:'Al cambiar piezas, mira con qué peón se recaptura. Dos peones en la misma columna se defienden peor.',
-    'Ataque doble':'Busca casillas desde las que una pieza ataque dos cosas a la vez. El rival solo puede salvar una.',
-    Clavada:'Mira si hay dos piezas rivales en la misma línea. Si la de delante no puede moverse, puedes atacarla otra vez.',
-    Enfilada:'Dos piezas en la misma línea son un blanco: si atacas la importante, al apartarse cae la de detrás.',
-    'Ataque a la descubierta':'Mira qué hay detrás de tus propias piezas. Al mover una, puede atacar la que estaba tapada.',
-    'Eliminar al defensor':'Si una pieza está defendida, pregúntate por quién. Quitando al defensor, cae sola.',
-    gratis:'En cada jugada, repasa qué piezas rivales están sin defender.',captura:'Repasa todas las capturas posibles, también las que parecen malas a primera vista.',
-    recaptura:'Cuando te capturan, mira primero si puedes devolver el golpe y con qué pieza conviene más.',
-    corona:'Con un peón cerca de coronar, cuenta jugadas: las tuyas para llegar y las del rival para pararlo.',
-    defensa:'Antes de seguir con tu plan, mira qué piezas tuyas están en peligro ahora mismo.',jaque:'Ante un jaque tienes tres salidas: mover el rey, tapar o capturar. Compara las tres.',
-    amenaza:'Las jugadas que crean una amenaza le quitan al rival el tiempo para sus planes.',cambio:'Antes de cambiar, pregúntate qué pieza vale más en esa posición, no solo cuántos puntos tiene.',
-    enroca:'Cuanto más abierto está el centro, más prisa corre enrocar.',saca:'En la apertura, casi cada jugada debería sacar una pieza nueva o preparar el enroque.',
-    centro:'Quien tiene peones en el centro mueve sus piezas con más libertad.',
-    pasado:'Un peón pasado gana fuerza a cada paso. Empújalo cuando el rival no pueda pararlo.',torre:'Las torres quieren columnas sin peones propios delante.',rey:'En el final el rey es una pieza más: llévalo al centro.'};
-  /* la misma idea, cuando lo que importa es el fallo */
-  const FALLO={'Mate permitido':'Antes de soltar la pieza, mira qué jaques te quedan en contra.','Mate que no viste':IDEA.mate,'Pieza sin defensa':'Antes de soltar la pieza, mira qué dejas sin defender y a qué puede llegar el rival.','Cambio malo':'Cuenta el cambio entero antes de empezarlo: qué capturas, qué te capturan y quién captura el último.','Línea abierta':'Una pieza que se mueve abre la línea que tapaba. Mira qué hay detrás.','Captura con la pieza equivocada':'Si puedes capturar con varias piezas, compara qué hace cada una donde está ahora.','Recaptura olvidada':IDEA.recaptura,'Captura que no viste':IDEA.gratis,'Tablas regaladas':'Con mucha ventaja, comprueba que al rival le quede alguna jugada.','Rey expuesto':'Antes de atacar, comprueba si tu propio rey está a salvo.','Amenaza sin atender':IDEA.impide,'Amenaza que permites':'Antes de soltar la pieza, busca la respuesta que más te molestaría.','Desarrollo lento':IDEA.saca,'Cambio de piezas':IDEA.cambio,'Peones debilitados':'Un peón no vuelve atrás: antes de moverlo, mira qué casillas deja de vigilar.','Pieza mal colocada':IDEA.alcance,'Ocasión de atacar':IDEA.amenaza,'Plan equivocado':IDEA.alcance,'Coronación':IDEA.corona};
-  const clave_=(L,P)=>IDEA[L.n]&&!['cambio','defensa','amenaza'].includes(L.n)?L.n:P.find(p=>['quita','impide','aparta','vigila','prepara'].includes(p.k))?.k||(P.some(p=>p.k==='dob')?'dob':IDEA[L.n]?L.n:/^enroca/.test(L.t)?'enroca':/^saca/.test(L.t)?'saca':/centro/.test(L.t)?(/rey/.test(L.t)?'rey':'centro'):/alcance|abre paso/.test(L.t)?'alcance':/pasado/.test(L.t)?'pasado':/torre/.test(L.t)?'torre':L.n==='linea'?'captura':'');
   /* dónde cae el material que cuesta la jugada: qué pieza captura a cuál, si se puede devolver y si un jaque quitó el tiempo de salvarla */
   function donde(mv,b,c,S,dicho){
     const LR=balance(mv.fen,b.pv,c,mv.captured||null),ls=LR.ls,tu=c===S;if(b.mate!=null||LR.g==null||LR.g>-1||LR.lejos||LR.da||!LR.pe.length)return [];const r=[],falta=[...LR.pe];
@@ -113,26 +90,26 @@ const Detalle=(()=>{
     return {k:'prepara',t:`prepara ${san(x.san)}: ${h}${z}`,x}}
   /* cuánta diferencia hay entre las dos, en palabras */
   function mide(fen,a,b,nB,nM,c,S,q){
-    const tu=c===S;if(a.cp==null||b.cp==null)return '';const s=c==='w'?1:-1,d=(a.cp-b.cp)*s/100,wa=Wde(a,c),wb=Wde(b,c),nota=S==='b'?' (en positivo van mejor las blancas)':'';
-    if(d<.1)return `Con ${nB} la partida queda en ${evTxt(a)} y con ${nM} en ${evTxt(b)}${nota}: valen lo mismo.`;
+    const tu=c===S;if(a.cp==null||b.cp==null)return '';const s=c==='w'?1:-1,d=(a.cp-b.cp)*s/100,wa=Wde(a,c),wb=Wde(b,c);
+    if(d<.1)return `Con ${nB} la partida queda en ${evTxt(a)} y con ${nM} en ${evTxt(b)}: valen lo mismo.`;
     const t=d<.5?'menos de medio peón':d<.95?'menos de un peón':d<1.5?'alrededor de un peón':d<10?`unos ${Math.round(d)} peones`:'';
-    const f=q<5?wa>=85?tu?'Con las dos vas ganando.':'Con las dos va ganando.':wb<=15?(M=>M?`${tu?'Ya ibas':'Ya iba'} con ${M} de menos, y eso pesa mucho más que elegir una u otra.`:tu?'Con las dos vas perdiendo.':'Con las dos va perdiendo.')(menos(fen,c)):tu?'Tu jugada también vale.':'También vale.':q<10&&d<1.5?'Se puede jugar, pero hay algo mejor.':'';
-    return `Con ${nB} la partida queda en ${evTxt(a)} y con ${nM} en ${evTxt(b)}${nota}: ${t?t+' de diferencia':'es una diferencia enorme'}.${f?' '+f:''}`}
+    const f=q<5?wa>=85?tu?'Con las dos vas ganando.':'Con las dos va ganando.':wb<=15?(M=>M?`${tu?'Ya ibas':'Ya iba'} con ${M} de menos.`:tu?'Con las dos vas perdiendo.':'Con las dos va perdiendo.')(menos(fen,c)):tu?'Tu jugada también vale.':'También vale.':q<10&&d<1.5?'':'';
+    return `Con ${nB} la partida queda en ${evTxt(a)} y con ${nM} en ${evTxt(b)}: ${t?t+' de diferencia':'la diferencia es decisiva'}.${f?' '+f:''}`}
   /* {fen, a, mv, b, prev, mia, ame}. a = análisis de fen; mv = la jugada hecha (con b, el análisis después), si la hay.
-     Devuelve {S:[{h,L}], idea} */
+     Devuelve {S:[{h,L}]} */
   function hazlo({fen,a,mv=null,b=null,prev=null,mia=true,ame=false}){
-    if(!a?.pv?.length)return {S:[],idea:''};const c=turno(fen),me=mia?c:otro(c),tu=mia,ls=juega(fen,a.pv,8),B=ls[0];if(!B)return {S:[],idea:''};
+    if(!a?.pv?.length)return {S:[]};const c=turno(fen),me=mia?c:otro(c),tu=mia,ls=juega(fen,a.pv,8),B=ls[0];if(!B)return {S:[]};
     const L=logro(fen,a,{prev,am:a.am}),nB=san(B.san),sec=[],pon=(h,X)=>{X=X.filter(Boolean);if(X.length)sec.push({h,L:X})};
     const es=mv&&u_(mv)===u_(B),mal=mv&&!es&&b,cl=mal?clasUna(Wde(a,c),Wde(b,c),false):null,M=mal&&cl.drop>=5?motivo({fen,mv,a,b,mia,prev}):null,fin=L.n==='mate'&&B.san.includes('#');
     if(M)pon(tu?`Qué falla con ${san(mv.san)}`:`Qué falla con ${san(mv.san)}`,[M.que,doble(mv,b,c,me),...donde(mv,b,c,me,M.que),...cambios(fen,juega(mv.fen,b.pv,6).length?asentada(mv,b):mv.fen,c,me).con.filter(x=>x.k==='par'||x.k==='dob'&&!/columna/.test(M.que)).slice(0,1).map(x=>pun(x.t))]);
     const Q=quiere(fen,a,c,me,L);
     if(Q&&!fin)pon(tu?'Qué quiere el rival':'Qué quieres tú',[Q.t]);
-    else if(ame&&a.am&&!jaque(fen)&&Wde(a.am,otro(c))-Wde(a,otro(c))<4)pon('Qué quiere el rival',['Nada serio por ahora: aunque pasaras el turno, la partida casi no cambiaría.']);
+    else if(ame&&a.am&&!jaque(fen)&&Wde(a.am,otro(c))-Wde(a,otro(c))<4)pon('Qué quiere el rival',['No tiene amenazas inmediatas.']);
     /* qué consigue */
     const k=asienta(ls),mat=Math.abs(L.g||0)>=2||/mate|corona|tablas|unica/.test(L.n),D=fin||mat?{pro:[],con:[]}:cambios(fen,ls[k].fen,c,me),fr=Q&&!fin&&L.n!=='mate'?frena(fen,B,ls,Q,me):null,pre=fin||mat||/^(amenaza|recaptura|jaque)$/.test(L.n)||/\d+\.(?:…)?\S/.test(L.t)?null:prepara(B,a,c,L.t);
     const P=[...(fr&&!L.t.includes(san(Q.x.san))&&!(L.n==='defensa'&&Q.serio)?[fr]:[]),...(pre?[pre]:[]),...D.pro,...(fin||mat?[]:gestos(fen,B,c,me,L.t))].slice(0,3);
     const pr=[L.t,...P.map(p=>p.t)].filter(Boolean);
-    pon(`Qué consigue ${nB}`,pr.length?pr.map(pun):ls.length>2?[`No hay un golpe concreto. La idea de Stockfish es ${numera(fen,ls.slice(0,5))}.`]:[]);
+    pon(`Qué consigue ${nB}`,pr.length?pr.map(pun):ls.length>2?[`No hay una ganancia inmediata. Stockfish continúa con ${numera(fen,ls.slice(0,5))}.`]:[]);
     const Z=a.mate==null?balance(fen,a.pv,c):{},cu=Z.g<=-1&&!Z.lejos&&!Z.da&&Z.pe?.length?`${tu?'Pierdes':'El rival pierde'} ${trato(Z.pe,Z.ga)}: ${hasta(fen,Z.ls,Z.k)}. Aun así, según Stockfish todo lo demás sale peor.`:'';
     pon('A cambio',[cu,...D.con.slice(0,cu?1:2).map(x=>pun(x.t))]);
     if(!fin&&pr.length&&ls.length>2&&!/\d+\.(?:…)?\S/.test(L.t)){const n=ls[2],h=n&&!n.captured?hecho(ls[1].fen,u_(n)):'';pon('Cómo puede seguir',[`${numera(fen,ls.slice(0,5))}.${h?` ${san(n.san)} ${h}.`:''}`])}
@@ -140,8 +117,7 @@ const Detalle=(()=>{
     if(mal&&!M){const R=juega(mv.fen,b.pv,1)[0],h=hecho(fen,u_(mv)),l=R?logro(mv.fen,b,{prev:mv}):{t:''},C=cambios(fen,asentada(mv,b),c,me).con.slice(0,2);
       pon(tu?`Qué pasa con ${san(mv.san)}`:`Qué pasa con ${san(mv.san)}`,[h?`${san(mv.san)} ${h}.`:'',R?l.t?`${tu?'El rival responde':'Puedes responder'} ${san(R.san)}, que ${l.t}.`:C.length?`${tu?'El rival responde':'Puedes responder'} ${san(R.san)}.`:`Puede seguir ${numera(fen,[mv,...juega(mv.fen,b.pv,4)])}.`:'',...C.map(x=>pun(x.t))])}
     if(mal){const t=mide(fen,a,b,nB,san(mv.san),c,me,cl.drop);pon('Cuánta diferencia hay',[t||M?.estado||''])}
-    const idea=!tu&&!M?'':tu&&M&&FALLO[M.tema]||IDEA[clave_(L,P)]||'';
-    return {S:sec,idea,texto:sec.map(s=>`${s.h}: ${s.L.join(' ')}`).join('\n')}}
+    return {S:sec,texto:sec.map(s=>`${s.h}: ${s.L.join(' ')}`).join('\n')}}
   const asentada=(mv,b)=>{const ls=[mv,...juega(mv.fen,b.pv,6)];return ls[asienta(ls)].fen};
   /* pide al motor lo que falte y lo cuenta. busca(fen,opciones) → análisis (null si se cancela). x.u = la jugada que hay que explicar como buena, aunque Stockfish prefiera otra */
   async function pide(x,busca,cuenta=hazlo){
