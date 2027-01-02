@@ -1,5 +1,5 @@
 /* Guarda la app para usarla sin conexión. Sube V al publicar cambios; el motor (7 MB) y los rivales (4 MB) solo se bajan una vez. */
-const V='app-42',MOTOR='motor-18';
+const V='app-43',MOTOR='motor-18';
 const APP=['./','index.html','app.js','chess.js','logica.js','explica.js','cursos.js','ideas.js','desvios.js','medio.js','maia.js','plan.js','notacion.js','etapas.txt','tablero.js','motor.js','sonido.js','informe.js','detalle.js','fondo.js','nube.js','claude.js','merida.css','newsreader.woff2','literata.woff2','literata-i.woff2','estilo.css',
   'libros.html','libros.css','leer.css','libros.js','titulo.js','leer.js','leer-obra.js','epub.js','enlaza.js','jugada.js','lineas.js','diagrama.js','colores.js','figuras.js','figuras-red.js','marcas-red.js','piezas-red.js','red.js','pagina.js','tablero-libro.js','pdf-lib.js','pdf-lib-obra.js','pdf-libro.js','pdf-obra.js','pdf-pagina.js','libro.txt','manifest.webmanifest','icons/192.png'];
 const PESADO=['sf18.js','sf18.txt','maia/1100.bin','maia/1500.bin','maia/1900.bin'];

@@ -153,8 +153,8 @@ async function leeLib(){try{if(!(await indexedDB.databases()).some(d=>d.name===L
   try{LIB=await new Promise((ok,ko)=>{const r=db.transaction('ficha').objectStore('ficha').getAll();r.onsuccess=()=>ok(r.result.filter(f=>!f.prep).sort((a,b)=>(b.leido||0)-(a.leido||0)||b.alta-a.alta));r.onerror=()=>ko(r.error)})}finally{db.close()}}catch(e){}return LIB}
 const leyendo=()=>LIB.find(f=>f.leido&&f.sitio);
 function leeL(id){ve('libros');const t=()=>{const f=marco.contentWindow?.abreLibro;f?f(id):setTimeout(t,80)};t()}
-const punt=(t,d,l)=>`<button class="punt" data-l="${esc(l)}"><span>${esc(t)}</span><i></i><small>${esc(d)}</small></button>`;
-function pintaInd(){const ne=toca().length,np=vivas().filter(d=>d.lista&&!d.vista).length,f=()=>pon_($('i-lib'),LIB.slice(0,3).map(f=>punt(f.titulo,f.sitio?`página ${f.sitio.pag}`:'sin empezar','l:'+f.id)).join('')+miRep().map(c=>punt(c.n,domC(c)||vistasL(c).length?`${domC(c)} de ${c.l.length}`:'sin empezar','c:'+c.id)).join(''));
+const punt=(t,d,l)=>`<button class="punt" data-l="${esc(l)}"><span>${esc(t)}</span><small>${esc(d)}</small></button>`;
+function pintaInd(){const ne=toca().length,np=vivas().filter(d=>d.lista&&!d.vista).length,f=()=>pon_($('i-lib'),LIB.slice(0,3).map(f=>punt(f.titulo,f.sitio?`pág. ${f.sitio.pag}`:'','l:'+f.id)).join('')+miRep().map(c=>punt(c.n,domC(c)||vistasL(c).length?`${domC(c)} de ${c.l.length}`:'','c:'+c.id)).join(''));
   $('n-eje').textContent=ne?`${ne} por repasar`:'';const s=vivas().filter(d=>!d.lista).length;$('n-par').textContent=s?`${s} sin revisar`:'';f();leeLib().then(f)}
 /* Libros: una página aparte (libros.html), que se crea la primera vez y se queda viva para no perder el sitio */
 let marco=null;const TAP=['#2f5d56','#8e4a37','#3a4a6d','#56624a'];
@@ -613,20 +613,20 @@ function haz(k){const d=dia(),n=(d.ts.find(t=>t[0]===k)?.[1]||5)-hecho(d,k);
   if(k==='par'){$('d-jug').showModal();return}
   const p=sinVer();if(p)return abre(p.id);aviso('No quedan partidas por revisar.')}
 /* título, detalle y tablero de cada parte de la sesión. En los ejercicios no se pone flecha: sería la solución */
-const CARTEL={ape:()=>{const x=apeHoy();if(!x)return {t:'Tus aperturas',p:'Ya las tienes',f:INI};const l=x.p[0]==='ver'&&nuevaL(x.c)||x.c.l[0],z=antesL(l);return {t:x.c.n,p:x.p[1],...z}},
-  lin:n=>{const l=tocaL()[0];return {t:n===1?'Repaso de aperturas':'Repaso de aperturas',p:l?n===1?`De ${l.cu}`:`${n}, de tus aperturas`:'De tus aperturas',...iniL(l)}},
+const CARTEL={ape:()=>{const x=apeHoy();if(!x)return {t:'Tus aperturas',p:'Todos los pasos aprendidos',f:INI};const l=x.p[0]==='ver'&&nuevaL(x.c)||x.c.l[0],z=antesL(l);return {t:x.c.n,p:x.p[1],...z}},
+  lin:n=>{const L=tocaL().slice(0,n),C=[...new Set(L.map(l=>l.cu))];return {t:'Repaso de aperturas',p:L.length?`${L.length===1?'1 línea':L.length+' líneas'}: ${C.length>1?C.slice(0,-1).join(', ')+' y '+C.at(-1):C[0]}`:'Sin líneas pendientes',...iniL(L[0])}},
   rep:n=>{const c=toca()[0];return {t:nEj(n),p:'Sacados de tus errores',f:c?.fen||INI,g:c?.col==='b'}},
   eta:n=>{const e=focoHoy(),x=ejE(e);return {t:e.n,p:`${nEj(n)} de ${e.tema.n.toLowerCase()}`,f:x?.fen||e.jue?.[0]?.[1]||INI,g:x?.col==='b',a:x&&!e.ame&&!e.pen?x.pv[0]:''}},
   par:()=>({t:'Una partida',p:'De 10 o 15 minutos',f:INI}),
   rev:()=>{const d=sinVer();return d?{t:rival_(d),p:'Partida por revisar',f:finD(d),g:d.yo==='b'}:{t:'Revisar una partida',p:'La próxima que juegues',f:INI}}};
 const HECHO={ape:'Apertura',lin:"Repaso",rep:'Ejercicios',eta:'Tema',par:'Partida',rev:'Revisión'};
-const MIN={ape:()=>7,lin:n=>2*n,rep:n=>n,eta:n=>n,par:()=>15,rev:()=>5},mi_=n=>n>=60?'1 hora':n+' min',NUM_=['','Un','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho','Nueve','Diez'],nEj_=n=>`${NUM_[n]||n} ${n===1?'ejercicio':'ejercicios'}`;
+const MIN={ape:()=>7,lin:n=>2*n,rep:n=>n,eta:n=>n,par:()=>15,rev:()=>5},mi_=n=>n>=60?'1 hora':n+' min',nEj_=n=>`${n} ${n===1?'ejercicio':'ejercicios'}`;
 const FILA={ape:()=>apeHoy()?.c.n||'Tus aperturas',lin:()=>'Repaso de aperturas',rep:n=>nEj_(n)+' de tus partidas',eta:()=>focoHoy().n,par:()=>'Jugar una partida',rev:()=>{const d=sinVer();return d?`Repasar contra ${rival_(d)}`:'Repasar la partida'}};
 const lin_h=(k,t,d)=>`<button class="lin_" data-h="${k}"><span>${esc(t)}</span><small>${esc(d)}</small></button>`;
 function pintaHoy(){const d=dia(),con=vivas().some(d=>d.lista),r=Plan.racha(dias()),est=d.ts.map(([k,n])=>({k,n,x:Math.min(n,hecho(d,k))})),pen=est.filter(t=>t.x<t.n),hoy=cap(new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(new Date()));let P,f='',s=hoy;
   if(!con)P=primero();
   else if(!pen.length){s=r.n>1?`Hecho. Llevas ${r.n} días seguidos`:'Hecho';const z=focoHoy(),x=ejE(z),q=REM().find(y=>y.h!==2&&y.c.bw>=65&&gano(y.d)!=='g'&&gano(y.d)),b=leyendo();
-    P=q?{t:'Aquí ibas ganando',p:`Contra ${rival_(q.d)}. ¿La ganas ahora?`,f:q.c.fen,g:q.c.col==='b',b:'Jugarla',ir:()=>desde(q.c.fen,q.c.col,{pid:q.c.pid,ply:q.c.ply,v:Math.round(q.c.bw)})}:{t:z.n,p:z.tema.n,f:x?.fen||INI,g:x?.col==='b',b:'Practicar',k:'mas'};
+    P=q?{t:'Ventaja sin convertir',p:`Contra ${rival_(q.d)}. Juégala desde aquí.`,f:q.c.fen,g:q.c.col==='b',b:'Jugarla',ir:()=>desde(q.c.fen,q.c.col,{pid:q.c.pid,ply:q.c.ply,v:Math.round(q.c.bw)})}:{t:z.n,p:z.tema.n,f:x?.fen||INI,g:x?.col==='b',b:'Practicar',k:'mas'};
     f=(b?lin_h('leer','Seguir leyendo '+b.titulo,'Página '+b.sitio.pag):'')+(toca().length?lin_h('masr',nEj_(Math.min(8,toca().length))+' más',mi_(Math.min(8,toca().length))):'')+lin_h('prog','Ver cómo vas','')}
   else{const z=CARTEL[pen[0].k](pen[0].n);P={...z,k:pen[0].k,p:pen[0].x?`Llevas ${pen[0].x} de ${pen[0].n}`:z.p,b:est.some(t=>t.x)?'Seguir':'Empezar, '+mi_(d.min)};f=pen.slice(1).map(t=>lin_h(t.k,FILA[t.k](t.n),mi_(MIN[t.k](t.n-t.x)))).join('')}
   primero_=P.ir;$('h-fe').textContent=s;pon_($('h-por'),`<button class="port" data-h="${P.k||'ini'}" aria-hidden="true" tabindex="-1">${mini(P.f,{g:P.g,a:P.a})}</button><div class="pcab"><h2>${esc(P.t)}</h2><p>${esc(P.p)}</p><button class="pri gran" data-h="${P.k||'ini'}">${P.b||'Empezar'}</button></div>`);
