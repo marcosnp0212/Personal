@@ -1,21 +1,8 @@
 /* Lector de libros: texto del libro con sus diagramas como tableros y las jugadas enlazadas. */
-import {abre} from './epub.js';import {crea} from './enlaza.js';
+import {abre} from './epub.js';import {crea} from './enlaza.js';import {tablero} from './tablero.js';import {legales,jugada} from './jugada.js';
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e};
 const FLE=d=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
 const ESP={K:'R',Q:'D',R:'T',B:'A',N:'C'};
-const celda=s=>'abcdefgh'.indexOf(s[0])+(8-s[1])*8,sitio=(e,i)=>e.style.transform=`translate(${(i&7)*100}%,${(i>>3)*100}%)`;
-/* ---- tablero ---- */
-export function tablero(){
-  const t=el('div','tab'),fi=el('i','fi'),c=el('div','cua'),co=el('i','co');for(let k=8;k;k--)fi.append(el('b','',k));for(const k of 'abcdefgh')co.append(el('b','',k));t.append(fi,c,co);t.setAttribute('role','img');
-  const de=el('div','de'),a=el('div','a');de.hidden=a.hidden=true;let P=new Map();c.append(de);
-  return {el:t,pon(fen,j){const N=new Map();let i=0;for(const x of fen.split(' ')[0]){if(x==='/')continue;if(+x)i+=+x;else N.set(i++,x)}
-    const Q=new Map(),sobra=[];for(const [k,p] of P)if(N.get(k)===p.t)Q.set(k,p);else sobra.push([k,p]);
-    const ini=j?celda(j.de):-1,fin=j?celda(j.a):-1;
-    for(const [k,x] of N)if(!Q.has(k)){/* la pieza que llega es la que se fue, si la hay; primero la de la jugada */
-      let s=sobra.findIndex(q=>q[1].t===x&&(q[0]===ini&&k===fin||q[0]===fin&&k===ini));if(s<0)s=sobra.findIndex(q=>q[1].t===x);
-      if(s>=0){const [,p]=sobra.splice(s,1)[0];p.e.classList.add('mueve');sitio(p.e,k);Q.set(k,p)}
-      else{const e=el('div','f f-'+(x<'a'?x:'n'+x.toUpperCase()));sitio(e,k);c.append(e);Q.set(k,{e,t:x})}}
-    for(const [,p] of sobra)p.e.remove();P=Q;de.hidden=a.hidden=!j;if(j){sitio(de,ini);sitio(a,fin);c.append(a)}}}}
 /* ---- libro ---- */
 export async function importa(buf){
   const L=await abre(buf),C=[];let n=0;for(const h of L.orden){const b=await L.cap(h);if(!b.length)continue;C.push({h,b,ini:n});for(const x of b)n+=x.x?x.x.length:500}
@@ -30,8 +17,8 @@ export async function importa(buf){
     dia:s=>{if(!dia.has(s))dia.set(s,(async()=>{const b=await blob(s);return new Promise(r=>{esp.set(++id,r);obra.postMessage({id,blob:b})})})());return dia.get(s)},
     async lee(c){if(!c.enl){await Promise.all(c.b.map(async b=>{if(b.k==='d'&&!b.r){b.r=await this.dia(b.src);if(b.r?.ok&&b.r.seg>.25)b.fen=b.r.pos}}));c.enl=E.enlaza(c.b,es)}return c.enl},cierra(){obra.terminate();for(const u of url.values())URL.revokeObjectURL(u)}}}
 /* ---- pantalla ---- */
-export function lector(raiz,L,{alSalir,sitioIni}={}){
-  const v=el('div','lec');v.innerHTML='<div class="lec-t"><div class="lec-c"><div class="lec-a"><button class="vol"></button><div class="lec-m" role="group" aria-label="Diagramas"><button data-o="0" aria-pressed="true">Texto</button><button data-o="1" aria-pressed="false">Original</button></div></div><div class="txt"></div></div></div><button class="ov" aria-label="Abrir el índice"></button><div class="velo"></div><div class="hoja" role="dialog" aria-label="Índice"></div>';
+export function lector(raiz,L,{alSalir,alMover,alQuitar,sitio}={}){
+  const v=el('div','lec');v.innerHTML='<div class="lec-t"><div class="lec-c"><div class="lec-a"><button class="vol"></button><div class="lec-m" role="group" aria-label="Diagramas"><button data-o="0" aria-pressed="true">Texto</button><button data-o="1" aria-pressed="false">Original</button></div></div><div class="txt"></div></div></div><button class="ov" aria-label="Abrir el índice"></button><div class="pru" hidden><div class="pru-b"><div class="pru-t"></div><div class="pru-x"><p aria-live="polite"></p><div class="cor" hidden></div><div class="pru-p"><button class="at" aria-label="Deshacer"></button><button class="cer">Volver al libro</button><button class="gi" aria-label="Girar el tablero"></button></div></div></div></div><div class="velo"></div><div class="hoja" role="dialog" aria-label="Índice"></div>';
   raiz.append(v);const $=s=>v.querySelector(s),sc=$('.lec-t'),txt=$('.txt'),ov=$('.ov'),hoja=$('.hoja');$('.vol').textContent=L.titulo;$('.vol').onclick=()=>alSalir?.();
   let cap=null,G=null,orig=false,act=null,mov=null,vez=0,pos=[]; /* act: tablero que se mueve; mov: el que se abrió bajo una jugada */
   const spans=()=>txt.querySelectorAll('.j');
@@ -56,6 +43,24 @@ export function lector(raiz,L,{alSalir,sitioIni}={}){
   const nombre=n=>{const x=G.N[n],k=x.p-1;return `${(k>>1)+1}${k%2?'…':'.'}${x.san.replace(/[KQRBN]/g,c=>ESP[c])}`};
   function marca(n){for(const s of v.querySelectorAll('.j.on'))s.classList.remove('on');if(n!=null)v.querySelector(`.j[data-n="${n}"]`)?.classList.add('on')}
   function muestra(t,n){const x=G.N[n];t.cur=n;t.T.pon(x.fen,x);t.p.el.hidden=false;t.p.s.textContent=nombre(n);t.p.a.disabled=!t.fijo&&(x.pad==null||x.pad<0);t.p.z.disabled=sigue(n)==null;act=t;marca(n)}
+  /* ---- probar jugadas: el tablero sube arriba, en grande, y el texto sigue debajo ---- */
+  const pru=$('.pru'),PT=tablero();$('.pru-t').append(PT.el);let pr=null;
+  $('.pru .at').innerHTML=FLE(-1);$('.pru .gi').innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v15M3.500 15.500L7 19l3.500-3.500M17 20V5M13.500 8.500L17 5l3.500 3.500"/></svg>';
+  const pos0=f=>f.split(' ')[0],num=f=>{const q=f.split(' ');return q[5]+(q[1]==='w'?'.':'…')},esc=s=>s.replace(/[KQRBN]/g,c=>ESP[c]);
+  /* jugadas que el libro da en una posición */
+  const delLibro=f=>{const k=pos0(f),o=[];G.N.forEach((x,n)=>{if(pos0(x.ant)===k&&!o.some(q=>q.san===x.san))o.push({...x,n})});return o.sort((a,b)=>(G.sal[b.bl].may?1:0)-(G.sal[a.bl].may?1:0))};
+  const ply=(f,k)=>{const q=f.split(' ');q[1]=k%2?'b':'w';q[5]=(k>>1)+1;return q.join(' ')};
+  function prueba(t){const n=t.cur,x=n!=null?G.N[n]:null;let f=x?ply(x.fen,x.p):t.fen.split(' ')[0],lib=!x&&delLibro(f)[0];if(!x&&lib)f=ply(lib.ant,lib.p-1);
+    pr={P:[{f,j:x}],t,suelto:!x&&!lib,y:sc.scrollTop};pru.hidden=false;v.classList.add('con');PT.gira(false);PT.juega({de:c=>{if(!pr.suelto)return legales(pr.P.at(-1).f,c);/* no se sabe a quién le toca: decide la primera pieza */const p=pr.P.at(-1).f.split(' ')[0];for(const b of 'wb'){const q=`${p} ${b} - - 0 1`,l=legales(q,c);if(l.length){pr.f0=q;return l}}return []},mueve:pone});verPru()}
+  function pone(M,q){if(M.length>1){const c=$('.cor');c.replaceChildren(...M.map(m=>{const b=el('button','f-'+(m.ant.split(' ')[1]==='w'?'':'n')+/=(.)/.exec(m.san)[1]);b.setAttribute('aria-label','Coronar '+{Q:'dama',R:'torre',B:'alfil',N:'caballo'}[/=(.)/.exec(m.san)[1]]);b.onclick=()=>{c.hidden=true;pone([m])};return b}));c.hidden=false;PT.pon(pr.P.at(-1).f,pr.P.at(-1).j,true);return}
+    const m=M[0];if(pr.suelto){pr.suelto=false;pr.P[0].f=pr.f0}const l=delLibro(pr.P.at(-1).f);pr.P.push({f:m.fen,j:m,l,si:l.find(x=>x.san.replace('+','')===m.san.replace('+',''))});verPru(q)}
+  const t0=()=>pr.t.cur!=null?nombre(pr.t.cur):'';
+  function verPru(q){const u=pr.P.at(-1),p=$('.pru-x p');$('.cor').hidden=true;PT.pon(u.f,u.j,q);$('.pru .at').disabled=pr.P.length<2;p.replaceChildren();
+    const boton=(x,a)=>{const b=el('button','ver',num(a)+esc(x.san));b.onclick=()=>{const k=pr.P.length-1;pr.P.length=Math.max(1,k);const w=pr.P.at(-1);pr.P.push({f:ply(x.fen,x.p),j:x,l:delLibro(w.f),si:x});verPru()};return b};
+    if(pr.P.length<2){p.append(t0()?t0()+'. ':'','Mueve una pieza para probar.');return}
+    const a=pr.P.at(-2).f,n=num(a)+esc(u.j.san);if(u.si)p.append(el('b','',n),u.si.n===u.l[0].n?', como en el libro.':', que también sale en el libro.');else{p.append('Tu jugada: ',el('b','',n),'. ');if(u.l.length)p.append('En el libro: ',boton(u.l[0],a),'.')}}
+  $('.pru .at').onclick=()=>{if(pr.P.length>1){pr.P.pop();verPru()}};$('.pru .gi').onclick=()=>PT.gira(!PT.girado);
+  const dejaPru=()=>{if(!pr)return;const y=pr.y;pr=null;pru.hidden=true;v.classList.remove('con');PT.juega(null);sc.scrollTop=y};$('.pru .cer').onclick=dejaPru;
   function vuelve(t){t.cur=null;t.T.pon(t.fen);t.p.el.hidden=true;act=null;marca()}
   function toca(s){const n=+s.dataset.n,y=s.getBoundingClientRect().top;
     if(mov&&act===mov&&mov.cur===n){mov.e.remove();mov=act=null;marca();sc.scrollTop+=s.getBoundingClientRect().top-y;return}
@@ -67,12 +72,14 @@ export function lector(raiz,L,{alSalir,sitioIni}={}){
     muestra(t,n);sc.scrollTop+=s.getBoundingClientRect().top-y;
     /* que el tablero quede a la vista sin tapar la jugada */
     if(!t.fijo){const r=t.e.getBoundingClientRect(),f=r.bottom-(sc.clientHeight-74),h=Math.min(f,s.getBoundingClientRect().top-70);if(h>0)sc.scrollBy({top:h,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
-  txt.addEventListener('click',e=>{const s=e.target.closest('.j');if(s)toca(s)});txt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const s=e.target.closest('.j');if(s){e.preventDefault();toca(s)}}});
+  txt.addEventListener('click',e=>{const s=e.target.closest('.j');if(s){if(pr){dejaPru()}return toca(s)}const d=e.target.closest('.cua')&&e.target.closest('.dia');if(d){const t=mov?.e===d?mov:d.tb;if(t)prueba(t)}});txt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const s=e.target.closest('.j');if(s){e.preventDefault();toca(s)}}});
   for(const b of v.querySelectorAll('.lec-m button'))b.onclick=()=>{const o=b.dataset.o==='1';if(o===orig)return;orig=o;for(const x of v.querySelectorAll('.lec-m button'))x.setAttribute('aria-pressed',x===b);act=null;marca();cap.b.forEach((x,i)=>{if(x.k==='d'&&G)dibujo(pos[i],x,G.sal[i]?.d)})};
   const cierra=()=>v.classList.remove('ind');$('.velo').onclick=cierra;
-  ov.onclick=()=>{const k=L.caps.indexOf(cap);let aq=null;hoja.replaceChildren(el('h3','',L.titulo),...L.ind.flatMap(i=>{const c=L.caps.find(c=>c.hs.includes(i.h));if(!c)return[];const b=el('button','n'+Math.min(i.n,3));b.append(el('span','',i.t),el('i'),el('em','',L.pag(c.ini)));if(c===L.caps[k]&&!aq){aq=b;b.classList.add('aqui')}b.onclick=()=>{cierra();ve(c,i.a)};return[b]}));v.classList.add('ind');if(aq)hoja.scrollTop=aq.offsetTop-120};
-  function num(){if(!cap)return;let n=cap.ini,i=0;const h=sc.clientHeight*.4;let a=0,z=pos.length;while(a<z){const m=(a+z)>>1;pos[m].getBoundingClientRect().top<h?a=m+1:z=m}for(;i<a-1;i++)n+=cap.b[i].x?.length||500;const t=String(L.pag(n));if(ov.textContent!==t)ov.textContent=t}
-  let pend=0;sc.addEventListener('scroll',()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;num()})},{passive:true});
-  function ve(c,a){pinta(c);sc.scrollTop=0;if(a){const i=c.b.findIndex(b=>b.id?.includes(a));if(i>2)sc.scrollTop=pos[i].offsetTop-20}num()}
-  ve(sitioIni!=null?L.caps[sitioIni]:L.caps[0]);
-  return {v,ve,cierra(){v.remove()}}}
+  ov.onclick=()=>{const k=L.caps.indexOf(cap);let aq=null;hoja.replaceChildren(el('h3','',L.titulo),...L.ind.flatMap(i=>{const c=L.caps.find(c=>c.hs.includes(i.h));if(!c)return[];const b=el('button','n'+Math.min(i.n,3));b.append(el('span','',i.t),el('i'),el('em','',L.pag(c.ini)));if(c===L.caps[k]&&!aq){aq=b;b.classList.add('aqui')}b.onclick=()=>{cierra();ve(c,i.a)};return[b]}));if(alQuitar){const b=el('button','qui','Quitar este libro');let s=0;b.onclick=()=>{if(s)return alQuitar();s=1;b.textContent='Toca otra vez para quitarlo de este aparato'};hoja.append(b)}v.classList.add('ind');if(aq)hoja.scrollTop=aq.offsetTop-120};
+  /* dónde va: bloque de arriba y lo que se ha pasado de él */
+  const guarda=()=>{if(!cap||!alMover)return;const i=pos.findIndex(e=>e.offsetTop+e.offsetHeight>sc.scrollTop+8);if(i>=0)alMover({cap:L.caps.indexOf(cap),i,y:Math.round(sc.scrollTop-pos[i].offsetTop),pag:+ov.textContent||1,tit:cap.t})};let tg=0;
+  function cuenta(){if(!cap)return;let n=cap.ini,i=0;const h=sc.clientHeight*.4;let a=0,z=pos.length;while(a<z){const m=(a+z)>>1;pos[m].getBoundingClientRect().top<h?a=m+1:z=m}for(;i<a-1;i++)n+=cap.b[i].x?.length||500;const t=String(L.pag(n));if(ov.textContent!==t)ov.textContent=t}
+  let pend=0;sc.addEventListener('scroll',()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;cuenta();clearTimeout(tg);tg=setTimeout(guarda,400)})},{passive:true});
+  function ve(c,a,y){dejaPru();pinta(c);sc.scrollTop=0;if(y!=null){const e=pos[y[0]];if(e)sc.scrollTop=e.offsetTop+y[1]}else if(a){const i=c.b.findIndex(b=>b.id?.includes(a));if(i>2)sc.scrollTop=pos[i].offsetTop-20}cuenta();guarda()}
+  ve(L.caps[sitio?.cap]||L.caps[0],null,sitio?[sitio.i,sitio.y]:null);
+  return {v,ve,atras(){if(v.classList.contains('ind'))return cierra(),true;if(pr)return dejaPru(),true;return false},cierra(){guarda();clearTimeout(tg);v.remove()}}}

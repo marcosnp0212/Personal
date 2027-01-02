@@ -22,3 +22,15 @@ export function jugada(fen,san){
   for(const [i,q] of [[60,'KQ'],[4,'kq'],[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(de===i||a===i)for(const c of q)cas=cas.replace(c,'');
   let e='-';if(t==='P'&&Math.abs(a-de)===16)e=nom((a+de)/2);
   return {fen:`${cierra(T)} ${b?'b':'w'} ${cas||'-'} ${e} ${t==='P'||cap?0:+P[4]+1} ${+P[5]+(b?0:1)}`,de:nom(de),a:nom(a),san:R+(jaque(T,!b)?'+':''),ant:fen}}
+/* Jugadas legales de la pieza que está en «de»: [{a, san, cor}] (san corta, como se escribe) */
+export function legales(fen,de){
+  const P=fen.split(' '),T=abre(P[0]),i='abcdefgh'.indexOf(de[0])+(8-de[1])*8,x=T[i],b=P[1]==='w';if(!x||(x===x.toUpperCase())!==b)return [];const t=x.toUpperCase(),O=[];
+  const prueba=s=>{const r=jugada(fen,s);if(r&&r.de===de)O.push({...r,san:corta(fen,t,r)})};
+  if(t==='K')for(const s of ['O-O','O-O-O'])prueba(s);
+  for(let k=0;k<64;k++){if(k===i)continue;const a=nom(k);if(t!=='P'){if(SAL[t].length===8||col(i)===col(k)||i>>3===k>>3||Math.abs(col(i)-col(k))===Math.abs((i>>3)-(k>>3)))prueba(t+de+(T[k]?'x':'')+a)}
+    else if(Math.abs(col(i)-col(k))<=1){const s=(col(i)===col(k)?'':de[0]+'x')+a,f=a[1]==='8'||a[1]==='1';for(const c of f?'QRBN':' ')prueba(s+(f?'='+c:''))}}
+  return O}
+/* quita del nombre lo que no hace falta para saber qué pieza es */
+function corta(fen,t,r){if(t==='P'||r.san[0]==='O')return r.san;const x=r.san.includes('x')?'x':'',m=r.san.endsWith('+')?'+':'';for(const d of ['',r.de[0],r.de[1]]){const q=jugada(fen,t+d+x+r.a);if(q)return t+d+x+r.a+m}return r.san}
+export const hayJugada=fen=>{const P=fen.split(' ')[0],T=abre(P);for(let i=0;i<64;i++)if(T[i]&&legales(fen,nom(i)).length)return true;return false};
+export const enJaque=fen=>jaque(abre(fen.split(' ')[0]),fen.split(' ')[1]==='w');
