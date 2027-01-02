@@ -1,5 +1,5 @@
 /* Lector de libros: texto del libro con sus diagramas como tableros y las jugadas enlazadas. */
-import {abre} from './epub.js';import {crea} from './enlaza.js';import {tablero} from './tablero.js';import {legales,jugada} from './jugada.js';
+import {abre} from './epub.js';import {crea} from './enlaza.js';import {tablero} from './tablero-libro.js';import {legales,jugada} from './jugada.js';
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e};
 const FLE=d=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
 const ESP={K:'R',Q:'D',R:'T',B:'A',N:'C'};
