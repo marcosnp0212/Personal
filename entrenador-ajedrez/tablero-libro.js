@@ -13,7 +13,8 @@ export function tablero(){
     for(const [k,x] of N)if(!Q.has(k)){let s=sobra.findIndex(q=>q[1].t===x&&(q[0]===ini&&k===fin||q[0]===fin&&k===ini));if(s<0)s=sobra.findIndex(q=>q[1].t===x);
       if(s>=0){const p=sobra.splice(s,1)[0][1];p.e.classList.toggle('mueve',!quieto);p.e.style.scale='';sitio(p.e,k);Q.set(k,p)}
       else{const e=el('div','f f-'+(x<'a'?x:'n'+x.toUpperCase()));sitio(e,k);c.append(e);Q.set(k,{e,t:x})}}
-    for(const [,p] of sobra)p.e.remove();P=Q;for(const m of c.querySelectorAll('.mk'))m.remove();de.hidden=a.hidden=!j;if(j){sitio(de,ini);sitio(a,fin);c.append(a)}c.append(pts)}
+    c.querySelectorAll('.sale').forEach(e=>e.remove()); // la comida se queda debajo hasta que llega la otra
+    for(const [,{e}] of sobra){if(quieto||!j||sobra.length>1){e.remove();continue}c.prepend(e);e.offsetWidth;e.classList.add('sale');setTimeout(()=>e.remove(),200)}P=Q;for(const m of c.querySelectorAll('.mk'))m.remove();de.hidden=a.hidden=!j;if(j){sitio(de,ini);sitio(a,fin);c.append(a)}c.append(pts)}
   const elige=i=>{suelta();L=J.de(nom(i));if(!L.length)return false;sel=i;P.get(i).e.classList.add('alto');const ya=new Set();for(const m of L){if(ya.has(m.a))continue;ya.add(m.a);const k=celda(m.a),p=el('div',P.has(k)?'esq':'pto');sitio(p,k);pts.append(p)}return true};
   const lleva=(i,q)=>{const m=L.filter(m=>m.a===nom(i));if(!m.length)return false;suelta();J.mueve(m,q);return true};
   const donde=e=>{const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-1.5)/(r.width-3)*8),y=Math.floor((e.clientY-r.top-1.5)/(r.height-3)*8);return x<0||y<0||x>7||y>7?-1:v(y*8+x)};

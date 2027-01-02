@@ -14,3 +14,4 @@
 .vac{color:var(--sec)}.vac button,.lec .aviso button{color:var(--ver);font-weight:600;min-height:48px}
 .aviso{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:3;max-width:420px;margin:0 auto;background:var(--tin);color:var(--pag2);border-radius:8px;padding:14px 18px;font-size:15px;line-height:1.45;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s var(--sal),visibility .2s}.aviso.si{opacity:1;visibility:visible;transform:none}
 @media(min-width:800px){.fila>div{width:156px}.ley{grid-template-columns:200px 1fr}}
+.tapa.lar b{font-size:16px;line-height:1.16}.ley .tapa.lar b{font-size:17px}

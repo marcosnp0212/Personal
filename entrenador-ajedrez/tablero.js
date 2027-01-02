@@ -25,14 +25,16 @@ class Tablero{
       const x=c2?c2[1]:{k,el:Object.assign(document.createElement('i'),{className:'pz '+k})};
       if(!c2)this.pzs.append(x.el);this.pz.set(sq,x);
     }
-    lib.forEach(l=>l[1].el.remove());
+    // la pieza comida se queda debajo hasta que llega la que la come
+    this.pzs.querySelectorAll('.sale').forEach(e=>e.remove());
+    lib.forEach(([,{el}])=>{if(o.quieto||nl>2||!nf)return el.remove();this.pzs.prepend(el);el.offsetWidth;el.classList.add('sale');setTimeout(()=>el.remove(),200)});
     if(o.quieto)this.pzs.classList.add('quieto');
     for(const [sq,x] of this.pz)this.sit(x.el,sq);
     if(o.quieto){this.pzs.offsetWidth;this.pzs.classList.remove('quieto')}
     this.jaque=c.in_check()?[...nue].find(([,k])=>k===c.turn()+'k')?.[0]:null;
     // mate: el rey da un salto y su casilla queda en verde si lo das tú, en rojo si te lo dan
     this.mate=this.jaque&&c.in_checkmate()?{sq:this.jaque,bien:(c.turn()==='w')===!!o.gir}:null;
-    if(this.mate&&fA!==o.fen&&nl&&nl<=2&&this.el.offsetParent&&!matchMedia('(prefers-reduced-motion:reduce)').matches)this.pz.get(this.mate.sq)?.el.animate([{translate:'0 0'},{translate:'0 -24%',easing:'ease-in',offset:.4},{translate:'0 0',easing:'ease-out',offset:.72},{translate:'0 -6%',easing:'ease-in',offset:.86},{translate:'0 0'}],{duration:360,delay:170,easing:'cubic-bezier(.23,1,.32,1)'});
+    if(this.mate&&fA!==o.fen&&nl&&nl<=2&&this.el.offsetParent&&!document.documentElement.classList.contains('quieta'))this.pz.get(this.mate.sq)?.el.animate([{translate:'0 0'},{translate:'0 -24%',easing:'ease-in',offset:.4},{translate:'0 0',easing:'ease-out',offset:.72},{translate:'0 -6%',easing:'ease-in',offset:.86},{translate:'0 0'}],{duration:360,delay:170,easing:'cubic-bezier(.23,1,.32,1)'});
     // suena solo si el cambio es de una jugada, no al abrir otra posición
     if(!o.mudo&&fA!==o.fen&&nl&&nf&&nl<=2&&nf<=2&&this.el.offsetParent)Sonido.da(this.jaque?'jaque':nl===2&&nf===1?'captura':'mueve');
     this.el.style.touchAction=o.mover?'none':'manipulation';
@@ -67,7 +69,7 @@ class Tablero{
   }
   mueve(e){const a=this.arr;if(!a)return;if(!a.on&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<6)return;
     if(!a.on){a.on=true;a.el.classList.add('coge')}
-    const b=this.el.getBoundingClientRect(),q=b.width/8;a.el.style.transform=`translate(${e.clientX-b.left-q/2}px,${e.clientY-b.top-q*(e.pointerType==='touch'?.95:.5)}px) scale(1.35)`;
+    const b=this.el.getBoundingClientRect(),q=b.width/8;a.el.style.transform=`translate(${e.clientX-b.left-q/2}px,${e.clientY-b.top-q*(e.pointerType==='touch'?.95:.5)}px)`;
     let d=this.sqDe(e);if(d===a.sq||!this.legal().some(m=>m.from===a.sq&&m.to===d))d=null;if(d!==a.d){a.d=d;this.mar.querySelector('.h')?.remove();if(d)this.mar.insertAdjacentHTML('beforeend',`<i class="h" style="${this.en(d)}"></i>`)}}
   sube(e){const a=this.arr;this.arr=null;if(!a)return;a.el.classList.remove('coge');this.mar.querySelector('.h')?.remove();const sq=this.sqDe(e);
     if(!a.on){if(this.era){this.sel=null;this.pinta()}return}

@@ -1,4 +1,5 @@
 /* Pantalla de Libros. Los libros se guardan solo en este aparato: no se suben a ningún sitio. */
+import {limpia} from './titulo.js';
 import {importa,lector} from './leer.js';import {procesa,monta,abrePdf} from './pdf-libro.js';
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e};
 const COL=['#2f5d56','#8e4a37','#3a4a6d','#56624a','#3a322c','#b98a3c','#d8c6a0'],CLA=new Set(['#d8c6a0','#b98a3c']);
@@ -22,15 +23,16 @@ export async function anade(f){
   const pdf=u[0]===0x25&&u[1]===0x50;if(!pdf&&(u[0]!==0x50||u[1]!==0x4b))throw Error('Este archivo no es un PDF ni un EPUB');
   const h=new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),id=[...h.slice(0,9)].map(x=>x.toString(16).padStart(2,'0')).join(''),F=await fichas();if(F.some(x=>x.id===id))return {ficha:F.find(x=>x.id===id),ya:true};
   const color=()=>{const us=new Set(F.map(x=>x.color));return COL.find(c=>!us.has(c))||COL[F.length%COL.length]};
-  if(pdf){const fi={id,titulo:f.name.replace(/\.\w+$/,'').replace(/[_+]+/g,' ').replace(/\b[0-9a-f]{24,}\b/gi,'').replace(/^(?:ilide\.info|vdoc\.pub|pdfcoffee(?:\.com)?|dokumen\.pub|epdf\.\w+)[-\s]*/i,'').replace(/[-\s]+pr\s*$/,'').replace(/(?<=\p{L})-(?=\p{L})/gu,' ').replace(/\s+/g,' ').trim().replace(/^./,c=>c.toUpperCase())||'Libro',autor:'',color:color(),fen:'',pags:0,alta:Date.now(),leido:0,prep:1};await op(['ficha','bin'],'readwrite',(a,b)=>{a.put(fi);b.put({id,b:buf})});navigator.storage?.persist?.();return {ficha:fi,pdf:true}}
+  if(pdf){const fi={id,...limpia(f.name),color:color(),fen:'',pags:0,alta:Date.now(),leido:0,prep:1};await op(['ficha','bin'],'readwrite',(a,b)=>{a.put(fi);b.put({id,b:buf})});navigator.storage?.persist?.();return {ficha:fi,pdf:true}}
   const L=await importa(buf);if(!L.caps.length)throw Error('No encuentro texto en este libro');
   /* la posición de la portada: el primer diagrama bien leído con unas cuantas piezas */
   let fen='';let n=0;for(const c of L.caps){for(const b of c.b)if(b.k==='d'&&n<14){n++;const r=await L.dia(b.src);if(r?.ok&&r.seg>.5&&r.pos.replace(/[\d/]/g,'').length>6){fen=r.pos;n=99;break}}if(n>13)break}
-  const fi={id,titulo:L.titulo||f.name.replace(/\.\w+$/,''),autor:L.autor,color:color(),fen,pags:L.pag(L.letras),alta:Date.now(),leido:0};
+  const de=limpia(f.name),fi={id,titulo:L.titulo||de.titulo,autor:L.autor||de.autor,color:color(),fen,pags:L.pag(L.letras),alta:Date.now(),leido:0};
   await op(['ficha','bin'],'readwrite',(a,b)=>{a.put(fi);b.put({id,b:buf})});for(const [k,o] of abiertos)o.cierra(),abiertos.delete(k);abiertos.set(id,L);navigator.storage?.persist?.();return {ficha:fi}}
 /* las 5×4 casillas con más piezas */
 function trozo(fen){if(!fen)return [];const T=[];for(const x of fen){if(x==='/')continue;if(+x)for(let i=0;i<+x;i++)T.push('');else T.push(x)}let m=-1,o;for(let y=0;y<5;y++)for(let x=0;x<4;x++){let n=0;for(let a=0;a<4;a++)for(let b=0;b<5;b++)if(T[(y+a)*8+x+b])n++;if(n>m){m=n;o=[y,x]}}const r=[];for(let a=0;a<4;a++)for(let b=0;b<5;b++){const p=T[(o[0]+a)*8+o[1]+b];if(p)r.push([a,b,p])}return r}
-function tapa(f,al){const b=el('button','tapa'+(CLA.has(f.color)?' cl':''));b.style.backgroundColor=f.color;b.append(el('b','',f.titulo));const P=trozo(f.fen);if(P.length){const s=el('span');for(const [y,x,p] of P){const i=el('i','f-'+(p<'a'?p:'n'+p.toUpperCase()));i.style.cssText=`left:${x*20}%;top:${y*25}%`;s.append(i)}b.append(s)}b.setAttribute('aria-label','Abrir '+f.titulo);b.onclick=al;return b}
+const INI='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'; // mientras no se sabe qué posición trae el libro
+function tapa(f,al){const b=el('button','tapa'+(CLA.has(f.color)?' cl':''));b.style.backgroundColor=f.color;b.append(el('b','',f.titulo));if(f.titulo.length>34)b.classList.add('lar');const P=trozo(f.fen||INI);if(P.length){const s=el('span');for(const [y,x,p] of P){const i=el('i','f-'+(p<'a'?p:'n'+p.toUpperCase()));i.style.cssText=`left:${x*20}%;top:${y*25}%`;s.append(i)}b.append(s)}b.setAttribute('aria-label','Abrir '+f.titulo);b.onclick=al;return b}
 const hace=t=>{const d=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'Hoy':d===1?'Ayer':`Hace ${d} días`};
 /* raiz: dónde se pinta; cursos: [{titulo,color,fen,detalle,abre}] los pone la app */
 export function pantalla(raiz,{cursos=()=>[],alSalir,indice}={}){
